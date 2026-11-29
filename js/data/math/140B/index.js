@@ -161,7 +161,23 @@ const metadata = {
             "solution": "<div class='math-solution space-y-3 p-4 bg-blue-50 rounded-2xl border-2 border-blue-100'><div class='flex items-start gap-2'><span class='font-black text-blue-700 min-w-[100px]'>Lời giải:</span><span class='text-slate-700 text-xl font-bold'>Thời gian gặp nhau: 1200 : (1+3) = 300 giây = 5 phút. Hai bạn gặp nhau lúc 7 giờ 5 phút.</span></div><div class='flex items-start gap-2 justify-end mt-4 pt-2 border-t border-blue-200'><span class='font-black text-blue-800'>Đáp số:</span><span class='font-black text-blue-900 ml-2 text-2xl'>7 giờ 5 phút</span></div></div>"
         }
     ],
-    "quizPool": []
+    "quizPool": [
+        { "question": "Công thức tính vận tốc v khi biết quãng đường s và thời gian t là:", "options": ["v = s : t", "v = s x t", "v = t : s", "v = s + t"], "answer": 0 },
+        { "question": "Công thức tính quãng đường s khi biết vận tốc v và thời gian t là:", "options": ["s = v : t", "s = v x t", "s = t : v", "s = v + t"], "answer": 1 },
+        { "question": "Công thức tính thời gian t khi biết quãng đường s và vận tốc v là:", "options": ["t = v x s", "t = v : s", "t = s : v", "t = s - v"], "answer": 2 },
+        { "question": "Đổi 45 phút sang đơn vị giờ ta được:", "options": ["0,45 giờ", "0,75 giờ", "0,5 giờ", "1,25 giờ"], "answer": 1 },
+        { "question": "Một ô tô đi được 150 km trong 2 giờ 30 phút. Vận tốc của ô tô là:", "options": ["50 km/h", "55 km/h", "60 km/h", "65 km/h"], "answer": 2 },
+        { "question": "Một người đi xe đạp với vận tốc 12 km/h trong 1 giờ 30 phút. Quãng đường đi được là:", "options": ["15 km", "18 km", "20 km", "24 km"], "answer": 1 },
+        { "question": "Quãng đường AB dài 105 km. Một xe máy đi với vận tốc 42 km/h thì hết bao lâu?", "options": ["2 giờ", "2 giờ 15 phút", "2 giờ 30 phút", "3 giờ"], "answer": 2 },
+        { "question": "Vận tốc 36 km/h đổi sang đơn vị m/s là:", "options": ["3,6 m/s", "10 m/s", "12 m/s", "36 m/s"], "answer": 1 },
+        { "question": "Một con chim bay với vận tốc 15 m/s trong 1 phút. Quãng đường chim bay được là:", "options": ["150 m", "600 m", "900 m", "1 500 m"], "answer": 2 },
+        { "question": "Anh An đi bộ với vận tốc 4,5 km/h trong 20 phút. Quãng đường anh An đi được là:", "options": ["1,5 km", "2 km", "2,25 km", "9 km"], "answer": 0 },
+        { "question": "Một ca nô đi với vận tốc 24 km/h trên quãng đường sông dài 60 km. Thời gian ca nô đi hết quãng đường là:", "options": ["2 giờ", "2,5 giờ", "3 giờ", "3,5 giờ"], "answer": 1 },
+        { "question": "Đổi 1,4 giờ ra giờ và phút ta được:", "options": ["1 giờ 4 phút", "1 giờ 40 phút", "1 giờ 24 phút", "1 giờ 14 phút"], "answer": 2 },
+        { "question": "Một người đi xe máy khởi hành lúc 7 giờ 15 phút, đi hết 1 giờ 50 phút thì đến nơi. Thời điểm người đó đến nơi là:", "options": ["8 giờ 55 phút", "9 giờ 5 phút", "9 giờ 15 phút", "8 giờ 65 phút"], "answer": 1 },
+        { "question": "Hai bạn đi ngược chiều gặp nhau trên quãng đường 600 m với vận tốc 2 m/s và 3 m/s. Thời gian để hai bạn gặp nhau là:", "options": ["1 phút", "2 phút", "3 phút", "5 phút"], "answer": 1 },
+        { "question": "Một ô tô đi 60 km hết 1 giờ, sau đó đi tiếp 90 km hết 1,5 giờ. Vận tốc trung bình trên cả quãng đường là:", "options": ["50 km/h", "55 km/h", "60 km/h", "75 km/h"], "answer": 2 }
+    ]
 };
 
 export const lesson140B = {
@@ -223,7 +239,7 @@ export const lesson140B = {
                              isCorrect = (input === "7:05" || input === "7h05" || input.includes("7 giờ 5"));
                         }
 
-                        window.showMathFeedback(isCorrect, metadata.solution, metadata.guidance);
+                        window.showMathFeedback(isCorrect, metadata.answer, input, metadata.guidance, metadata.solution);
                         if (window.submitMathLesson) window.submitMathLesson("Bài 140B - ${ex.title}: " + input, "${ex.title}", "ans-140B-${index}");
                     };
                 `).join('\n')}

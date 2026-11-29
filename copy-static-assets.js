@@ -17,6 +17,10 @@ function copyDir(src, dest) {
         if (entry.isDirectory()) {
             copyDir(srcPath, destPath);
         } else {
+            // Skip sensitive/source spreadsheets and backup files from dist
+            if (/\.(xlsx|xls)$/i.test(entry.name) || /_backup\.json$/i.test(entry.name) || entry.name === 'students_import.json') {
+                continue;
+            }
             fs.copyFileSync(srcPath, destPath);
         }
     }

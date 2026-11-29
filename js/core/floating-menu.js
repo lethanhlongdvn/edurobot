@@ -120,9 +120,9 @@
 
             /* Thiết lập màu sắc */
             #${BTN_TRIGGER_ID} {
-                background: linear-gradient(135deg, #6366f1, #8b5cf6) !important; /* Indigo to Purple */
+                background: linear-gradient(135deg, #2563eb, #0284c7) !important; /* Blue to Sky */
                 font-size: 24px !important;
-                border-color: #c084fc !important;
+                border-color: #93c5fd !important;
             }
 
             #${BTN_TRIGGER_ID}.active {
@@ -390,10 +390,10 @@
                     </div>
                 </button>
                 <button class="edurobot-menu-item" onclick="${closeMenu} GameLibrary.openMatchingGame()">
-                    <div class="edurobot-menu-item-icon bg-purple-100 text-purple-600">🧩</div>
+                    <div class="edurobot-menu-item-icon bg-sky-100 text-sky-600">🧩</div>
                     <div class="edurobot-menu-item-text">
-                        <span class="edurobot-menu-item-title text-purple-700">Ghép Đôi Pro</span>
-                        <span class="edurobot-menu-item-desc text-purple-400">Trò chơi ghép hình, chữ đa môn học</span>
+                        <span class="edurobot-menu-item-title text-sky-700">Ghép Đôi Pro</span>
+                        <span class="edurobot-menu-item-desc text-sky-500">Trò chơi ghép hình, chữ đa môn học</span>
                     </div>
                 </button>
                 <button class="edurobot-menu-item" onclick="${closeMenu} if(window.QuestionBankAdmin) window.QuestionBankAdmin.renderModal(); else alert('Đang tải dữ liệu. Bạn thử lại nhé.')">

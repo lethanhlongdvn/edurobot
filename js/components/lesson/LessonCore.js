@@ -141,10 +141,10 @@ Nhiệm vụ của em là:
                 <div id="ai-chat-window" class="fixed inset-4 md:inset-auto md:bottom-32 md:right-8 md:w-[420px] md:h-[600px] bg-white dark:bg-slate-900 rounded-[28px] md:rounded-[40px] shadow-2xl border border-gray-100 dark:border-slate-800 hidden flex-col z-[2147483647] animate-scale-up overflow-hidden">
                     <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-5 md:p-6 text-white flex justify-between items-center shrink-0">
                         <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center text-2xl font-black">R</div>
+                            <div class="w-11 h-11 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center text-2xl font-black">E</div>
                             <div>
-                                <h3 class="text-base font-black leading-tight">Robot - Trợ lý của bạn</h3>
-                                <p class="text-[9px] font-bold uppercase tracking-widest opacity-70">Hỏi nhiều câu thoải mái nhé!</p>
+                                <h3 class="text-base font-black leading-tight">Thầy E - Trợ lý học tập</h3>
+                                <p class="text-[11px] font-bold uppercase tracking-widest opacity-80">Hỏi thầy bao nhiêu câu cũng được nhé!</p>
                             </div>
                         </div>
                         <button onclick="AIInteraction.toggleChat()" class="w-10 h-10 hover:bg-white/10 rounded-full transition-colors flex items-center justify-center text-xl">✕</button>
@@ -153,16 +153,27 @@ Nhiệm vụ của em là:
                         <div class="flex mb-3 animate-slide-up">
                             <div class="bg-white dark:bg-slate-800 border border-blue-50 dark:border-slate-700 p-4 rounded-2xl rounded-tl-none max-w-[85%] text-sm text-gray-700 dark:text-slate-200 font-medium shadow-sm leading-relaxed">
                                 <div class="flex items-center gap-2 mb-1">
-                                    <span class="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 tracking-widest">Robot</span>
+                                    <span class="text-xs font-black uppercase text-blue-600 dark:text-blue-400 tracking-widest">Thầy E</span>
                                 </div>
-                                <p class="mb-2">Chào bạn! Mình là **Robot**, mình rất vui được hỗ trợ bạn trong bài học <b>${lesson.title}</b> này.</p>
-                                <p>Bạn có thắc mắc gì về bài học hay cần mình hướng dẫn làm bài tập không? <b>Hỏi bao nhiêu câu cũng được nhé!</b> 😊</p>
+                                <p class="mb-2">Chào em! Thầy là <b>Thầy E</b>, thầy rất vui được đồng hành cùng em trong bài học <b>${lesson.title}</b> này.</p>
+                                <p>Em có thắc mắc gì về bài học hay cần thầy gợi ý cách làm bài tập không? <b>Em có thể bấm nhanh các nút gợi ý bên dưới hoặc gõ câu hỏi nhé!</b> 😊</p>
                             </div>
                         </div>
                     </div>
+                    <div class="px-4 pt-3 pb-2 bg-blue-50/60 dark:bg-slate-800/80 border-t border-blue-100/70 dark:border-slate-700 flex flex-wrap gap-2 shrink-0">
+                        ${subject.id === 'vietnamese' ? `
+                            <button onclick="AIInteraction.sendQuickPrompt('Thầy E giải thích giúp em các từ ngữ khó hoặc hình ảnh hay trong bài này ạ!')" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-600 rounded-full text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-all shadow-sm">📖 Giải nghĩa từ khó</button>
+                            <button onclick="AIInteraction.sendQuickPrompt('Thầy E gợi ý giúp em vài ý tưởng và từ ngữ hay để em tự viết câu văn nhé!')" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-600 rounded-full text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-all shadow-sm">✍️ Gợi ý ý tưởng viết</button>
+                            <button onclick="AIInteraction.sendQuickPrompt('Làm thế nào để em sửa câu văn trong bài này sinh động và giàu cảm xúc hơn ạ?')" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-600 rounded-full text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-all shadow-sm">✨ Cách làm câu hay hơn</button>
+                        ` : `
+                            <button onclick="AIInteraction.sendQuickPrompt('Thầy E ơi, nhắc giúp em công thức hoặc quy tắc cần dùng trong bài này với ạ!')" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-600 rounded-full text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-all shadow-sm">📐 Nhắc công thức</button>
+                            <button onclick="AIInteraction.sendQuickPrompt('Thầy E cho em 1 ví dụ tương tự (khác số liệu) để em hiểu cách làm nhé!')" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-600 rounded-full text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-all shadow-sm">💡 Cho 1 ví dụ tương tự</button>
+                            <button onclick="AIInteraction.sendQuickPrompt('Thầy E hướng dẫn em từng bước suy nghĩ để giải bài này mà không cần cho đáp án ạ!')" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-slate-600 rounded-full text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-all shadow-sm">🔍 Kiểm tra cách làm</button>
+                        `}
+                    </div>
                     <div class="p-4 bg-white dark:bg-slate-800 border-t border-gray-100 dark:border-slate-700 flex gap-2 shrink-0">
-                        <input id="ai-chat-input" type="text" placeholder="Hỏi Robot điều gì đó..." 
-                            class="flex-grow bg-gray-50 dark:bg-slate-900 border-2 border-gray-100 dark:border-slate-700 rounded-2xl px-5 py-3 text-sm font-bold text-gray-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-all placeholder:text-gray-300 outline-none"
+                        <input id="ai-chat-input" type="text" placeholder="Hỏi Thầy E điều gì đó..." 
+                            class="flex-grow bg-gray-50 dark:bg-slate-900 border-2 border-gray-100 dark:border-slate-700 rounded-2xl px-5 py-3 text-sm font-bold text-gray-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-all placeholder:text-gray-400 outline-none"
                             onkeypress="if(event.key === 'Enter') AIInteraction.sendAiMessage()">
                         <button onclick="AIInteraction.sendAiMessage()" class="w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200 transition-all active:scale-90 shrink-0">
                             <svg class="w-5 h-5 transform rotate-90" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>

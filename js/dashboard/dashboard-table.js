@@ -4,6 +4,16 @@
  */
 
 import { formatTimeTaken } from './utils.js';
+import { classifyStudentTT27 } from './dashboard-tt27.js';
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
 
 let currentSortKey = 'avgScore';
 let currentSortOrder = 'desc';
@@ -19,6 +29,7 @@ export function renderTable(dataList, exKeys, options = {}) {
         show120 = false,
         customCols = [], // { key, label, class }
         theme = 'orange', // 'orange' or 'blue'
+        subjectLabel = 'học tập',
         onSort = null
     } = options;
 
@@ -63,6 +74,7 @@ export function renderTable(dataList, exKeys, options = {}) {
 
     headerHtml += `
         <th class="p-6 text-xs font-black text-gray-400 uppercase tracking-widest text-center cursor-pointer hover:text-${themeColor}-500" data-sort="avgScore">Điểm TB ↕</th>
+        <th class="p-6 text-xs font-black text-gray-400 uppercase tracking-widest text-center">Mức đạt (TT27)</th>
     `;
 
     if (hasTime) {
@@ -82,14 +94,17 @@ export function renderTable(dataList, exKeys, options = {}) {
     // 3. Render Rows
     let rows = "";
     dataList.forEach((data, index) => {
-        const avgClass = data.avgScore >= 80 ? 'text-green-600' : (data.avgScore >= 50 ? 'text-orange-600' : 'text-red-600');
+        const avgClass = data.avgScore >= 85 ? 'text-emerald-600' : (data.avgScore >= 50 ? 'text-blue-600' : 'text-amber-600');
+        const tt27 = classifyStudentTT27(data, subjectLabel);
         
         let exCols = "";
         activeExKeys.forEach(ey => {
             const val = data.exercises[ey];
             let cell = '-';
             if (val !== undefined) {
-                cell = val >= 100 ? '<span class="text-green-500 text-xl">✅</span>' : '<span class="text-red-500 text-xl">❌</span>';
+                if (val >= 90) cell = '<span class="text-emerald-500 text-xl" title="Hoàn thành tốt">🌟</span>';
+                else if (val >= 50) cell = '<span class="text-emerald-500 text-xl" title="Hoàn thành">✅</span>';
+                else if (val > 0) cell = '<span class="text-amber-500 text-xl" title="Đang rèn luyện">🌱</span>';
             }
             exCols += `<td class="p-4 text-center font-black">${cell}</td>`;
         });
@@ -104,13 +119,18 @@ export function renderTable(dataList, exKeys, options = {}) {
         rows += `
             <tr class="hover:bg-${themeColor}-50/30 transition-colors border-b border-gray-100">
                 <td class="p-4 text-center text-gray-400 font-black">${index + 1}</td>
-                <td class="p-4 font-black text-gray-700">${data.studentName}</td>
+                <td class="p-4 font-black text-gray-700">${escapeHtml(data.studentName)}</td>
                 ${exCols}
                 ${hasLuyenTap ? `<td class="p-4 text-center bg-${themeColor}-50/10 font-black text-${themeColor}-700">${data.luyenTapScore !== undefined ? data.luyenTapScore + '%' : '-'}</td>` : ''}
                 ${hasCungCo ? `<td class="p-4 text-center font-black text-indigo-600">${data.cungCoScore !== null ? data.cungCoScore + '%' : '-'}</td>` : ''}
                 ${customColHtml}
                 ${hasVideo ? `<td class="p-4 text-center font-black">${data.hasVideo120 ? '<span class="text-blue-500 text-xl">🎥</span>' : '-'}</td>` : ''}
                 <td class="p-4 text-center bg-green-50/30 font-black ${avgClass} text-xl">${data.avgScore}%</td>
+                <td class="p-4 text-center">
+                    <span title="${escapeHtml(tt27.comment)}" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-black whitespace-nowrap ${tt27.badgeClass}">
+                        <span>${tt27.icon}</span> ${escapeHtml(tt27.label)}
+                    </span>
+                </td>
                 ${hasTime ? `<td class="p-4 text-center text-gray-400 font-bold">${formatTimeTaken(data.totalTime)}</td>` : ''}
             </tr>
         `;

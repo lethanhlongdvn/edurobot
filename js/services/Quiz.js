@@ -15,7 +15,7 @@ export const Quiz = {
                     </div>
 
                     <div class="flex items-center gap-2.5 flex-wrap justify-center">
-                        <button onclick="GameLibrary.play('EduCardScanner')" class="group flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-2xl font-black text-xs md:text-sm shadow-lg shadow-indigo-500/25 transition-all transform hover:-translate-y-0.5 active:scale-95 border border-white/20">
+                        <button onclick="GameLibrary.play('EduCardScanner')" class="group flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white rounded-2xl font-black text-xs md:text-sm shadow-lg shadow-indigo-500/25 transition-all transform hover:-translate-y-0.5 active:scale-95 border border-white/20">
                             <span class="text-base group-hover:scale-125 transition-transform">🎴</span>
                             <span>ĐẤU TRƯỜNG QUÉT THẺ (EDUCARD)</span>
                         </button>
@@ -59,9 +59,25 @@ export const Quiz = {
     score: 0,
     correctCount: 0,
     streak: 0,
+    wrongItems: [],
+    isRetryMode: false,
+    _activeLesson: null,
+    _currentShuffledOptions: [],
     isProcessing: false,
     audioCtx: null,
     _leaderboardUnsub: null,
+
+    _escapeHtml(str) {
+        if (typeof window !== 'undefined' && typeof window.escapeHTML === 'function') {
+            return window.escapeHTML(str);
+        }
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    },
 
     async initQuiz(lesson = null, retryCount = 0) {
         const targetLesson = lesson || window.currentLessonData;
@@ -98,6 +114,9 @@ export const Quiz = {
         Quiz.score = 0;
         Quiz.correctCount = 0;
         Quiz.streak = 0;
+        Quiz.wrongItems = [];
+        Quiz.isRetryMode = false;
+        Quiz._activeLesson = targetLesson;
         Quiz.startTime = Date.now();
 
         if (infoEl) {
@@ -143,11 +162,10 @@ export const Quiz = {
         const shuffledAnswerIdx = indices.indexOf(q.answer);
         // Lưu lại vị trí đáp án đúng đã trộn cho câu hiện tại
         Quiz._currentShuffledAnswer = shuffledAnswerIdx;
+        Quiz._currentShuffledOptions = shuffledOptions;
 
         const pFill = document.getElementById('quiz-progress-fill');
         if (pFill) pFill.style.width = `${((Quiz.currentIndex + 1) / Quiz.currentQuiz.length) * 100}%`;
-
-        console.log(`[Quiz] Câu ${Quiz.currentIndex + 1} - Đáp án gốc: ${q.answer} → Sau trộn: ${shuffledAnswerIdx}`);
 
         container.innerHTML = `
             <div class="animate-slide-in-right">
@@ -193,6 +211,17 @@ export const Quiz = {
             Quiz.showLottieFeedback(true);
             if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
         } else {
+            const q = Quiz.currentQuiz[Quiz.currentIndex];
+            const chosenText = Quiz._currentShuffledOptions?.[idx] || '';
+            if (q && !Quiz.wrongItems.some(w => w.question === q.question)) {
+                Quiz.wrongItems.push({
+                    question: q.question,
+                    options: q.options,
+                    answer: q.answer,
+                    chosenText
+                });
+            }
+            Quiz._saveToMistakeNotebook(q);
             Quiz.playSFX('wrong');
             Quiz.showLottieFeedback(false);
         }
@@ -208,9 +237,9 @@ export const Quiz = {
                     indicators[i].classList.add('bg-emerald-500', 'border-emerald-500', 'text-white');
                     indicators[i].innerHTML = '✓';
                 } else {
-                    btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/20');
-                    indicators[i].classList.add('bg-rose-500', 'border-rose-500', 'text-white');
-                    indicators[i].innerHTML = '✕';
+                    btn.classList.add('border-amber-500', 'bg-amber-50', 'dark:bg-amber-900/20');
+                    indicators[i].classList.add('bg-amber-500', 'border-amber-500', 'text-white');
+                    indicators[i].innerHTML = '!';
                 }
             }
             btn.classList.add('opacity-50');
@@ -224,23 +253,125 @@ export const Quiz = {
         }, isCorrect ? 1500 : 2500);
     },
 
+    _saveToMistakeNotebook(q) {
+        if (!q || !q.question) return;
+        try {
+            const key = 'edurobot_mistake_notebook';
+            const existing = JSON.parse(localStorage.getItem(key) || '[]');
+            const lesson = Quiz._activeLesson || window.currentLessonData || {};
+            const entry = {
+                question: q.question,
+                subject: window.router?.currentSubject || 'math',
+                period: String(lesson.period || lesson.id || ''),
+                title: lesson.title || '',
+                timestamp: Date.now()
+            };
+            const filtered = existing.filter(item => !(item.question === entry.question && item.period === entry.period));
+            filtered.unshift(entry);
+            localStorage.setItem(key, JSON.stringify(filtered.slice(0, 50)));
+        } catch (e) {
+            console.warn('[Quiz] Không thể lưu sổ tay lỗi sai:', e);
+        }
+    },
+
+    retryWrongQuestions() {
+        if (!Quiz.wrongItems || Quiz.wrongItems.length === 0) return;
+        const retryPool = Quiz.wrongItems.map(item => ({
+            question: item.question,
+            options: item.options,
+            answer: item.answer
+        }));
+        Quiz.isRetryMode = true;
+        Quiz.currentQuiz = retryPool;
+        Quiz.wrongItems = [];
+        Quiz.currentIndex = 0;
+        Quiz.correctCount = 0;
+        Quiz.score = 0;
+        Quiz.startTime = Date.now();
+        const infoEl = document.getElementById('quiz-pool-info');
+        if (infoEl) {
+            infoEl.innerText = `Chế độ rèn lại ${retryPool.length} câu chưa đúng — em hãy suy nghĩ thật kỹ nhé!`;
+        }
+        Quiz.renderCurrentQuestion();
+    },
+
     finishQuiz() {
         const timeTaken = Math.round((Date.now() - Quiz.startTime) / 1000);
         const container = document.getElementById('quiz-content');
         if (!container) return;
 
+        let tt27Badge = 'Cần cố gắng thêm 🌱';
+        let tt27Note = 'Đừng nản nhé! Em hãy xem lại phần Tìm hiểu bài rồi thử chinh phục lại các câu chưa đúng!';
+        let badgeColor = 'bg-amber-50 text-amber-700 border-amber-200';
+        if (Quiz.score >= 90) {
+            tt27Badge = 'Hoàn thành xuất sắc 🌟';
+            tt27Note = 'Em đã nắm rất vững kiến thức bài học hôm nay!';
+            badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        } else if (Quiz.score >= 70) {
+            tt27Badge = 'Hoàn thành tốt 👍';
+            tt27Note = 'Em làm bài rất tốt, chỉ cần rà lại vài câu nhỏ nữa thôi!';
+            badgeColor = 'bg-blue-50 text-blue-700 border-blue-200';
+        } else if (Quiz.score >= 50) {
+            tt27Badge = 'Hoàn thành 📘';
+            tt27Note = 'Em đã nắm được kiến thức cơ bản, hãy thử luyện lại các câu chưa đúng nhé!';
+            badgeColor = 'bg-sky-50 text-sky-700 border-sky-200';
+        }
+
+        const wrongCount = Quiz.wrongItems ? Quiz.wrongItems.length : 0;
+        const wrongListHtml = wrongCount > 0 ? `
+            <div class="mt-8 text-left bg-amber-50/70 dark:bg-slate-800/70 border-2 border-amber-200 dark:border-amber-800/40 rounded-3xl p-6 max-w-3xl mx-auto">
+                <h4 class="text-base md:text-lg font-black text-amber-800 dark:text-amber-300 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <span>📝</span> Các câu em cần suy nghĩ lại (${wrongCount} câu)
+                </h4>
+                <p class="text-xs md:text-sm font-bold text-amber-700/80 dark:text-amber-200/70 mb-4">
+                    Hệ thống không hiển thị sẵn đáp án để em tự rèn tư duy. Hãy bấm nút "Làm lại các câu sai" để thử sức lại nhé!
+                </p>
+                <div class="space-y-3">
+                    ${Quiz.wrongItems.map((item, i) => `
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-amber-100 dark:border-slate-700">
+                            <p class="font-bold text-gray-800 dark:text-slate-100 text-sm md:text-base mb-1">${i + 1}. ${Quiz._escapeHtml(item.question)}</p>
+                            <p class="text-xs md:text-sm font-bold text-amber-600 dark:text-amber-400">Em đã chọn: ${Quiz._escapeHtml(item.chosenText)}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        ` : '';
+
+        if (Quiz.isRetryMode) {
+            container.innerHTML = `
+                <div class="text-center animate-bounce-in py-8">
+                    <div class="text-7xl mb-4">${wrongCount === 0 ? '🌟' : '💪'}</div>
+                    <h3 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-2">Hoàn thành lượt rèn lại!</h3>
+                    <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-6">
+                        Em đã sửa đúng <span class="text-emerald-600 font-black">${Quiz.correctCount}/${Quiz.currentQuiz.length}</span> câu cần lưu ý.
+                    </p>
+                    <div class="flex flex-wrap gap-4 justify-center">
+                        ${wrongCount > 0 ? `<button onclick="Quiz.retryWrongQuestions()" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-4 rounded-full font-black text-base md:text-lg shadow-xl transition-all">🔁 Làm lại ${wrongCount} câu vẫn chưa đúng</button>` : ''}
+                        <button onclick="Quiz.initQuiz(Quiz._activeLesson)" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full font-black text-base md:text-lg shadow-xl transition-all">📝 Làm lại bài củng cố 10 câu</button>
+                    </div>
+                    ${wrongListHtml}
+                </div>
+            `;
+            if (wrongCount === 0 && typeof confetti === 'function') confetti({ particleCount: 120, spread: 70 });
+            return;
+        }
+
         container.innerHTML = `
-            <div class="text-center animate-bounce-in py-10">
-                <div class="text-8xl mb-6">🏆</div>
-                <h3 class="text-4xl font-black text-gray-900 dark:text-white mb-2">Thử thách kết thúc!</h3>
-                <p class="text-2xl text-gray-500 dark:text-gray-400 mb-8">
+            <div class="text-center animate-bounce-in py-8">
+                <div class="text-7xl md:text-8xl mb-4">🏆</div>
+                <h3 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-3">Thử thách kết thúc!</h3>
+                <div class="inline-block px-5 py-2 rounded-2xl border-2 ${badgeColor} font-black text-base md:text-lg mb-3">${tt27Badge}</div>
+                <p class="text-sm md:text-base font-bold text-gray-600 dark:text-gray-300 max-w-xl mx-auto mb-5">${tt27Note}</p>
+                <p class="text-xl md:text-2xl text-gray-500 dark:text-gray-400 mb-8">
                     Bạn đúng <span class="text-orange-600 font-black">${Quiz.correctCount}/${Quiz.currentQuiz.length}</span> câu. 
                     Điểm số: <span class="text-blue-600 font-black">${Quiz.score}</span>
                 </p>
-                <div class="flex gap-4 justify-center">
-                    <button id="btn-submit-final" onclick="Quiz.submitProgress(${timeTaken})" class="bg-blue-600 hover:bg-blue-700 text-white px-12 py-5 rounded-full font-black text-xl shadow-2xl transition-all transform hover:-translate-y-2">🚀 Nộp điểm</button>
-                    <button onclick="Quiz.initQuiz()" class="bg-gray-200 text-gray-700 px-12 py-5 rounded-full font-black text-xl shadow-2xl transition-all transform hover:-translate-y-2">🔄 Làm lại</button>
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button id="btn-submit-final" onclick="Quiz.submitProgress(${timeTaken})" class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-full font-black text-lg md:text-xl shadow-2xl transition-all transform hover:-translate-y-1">🚀 Nộp điểm</button>
+                    ${wrongCount > 0 ? `<button onclick="Quiz.retryWrongQuestions()" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-4 rounded-full font-black text-lg md:text-xl shadow-2xl transition-all transform hover:-translate-y-1">🔁 Làm lại các câu sai (${wrongCount})</button>` : ''}
+                    <button onclick="Quiz.initQuiz(Quiz._activeLesson)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-8 py-4 rounded-full font-black text-lg md:text-xl shadow-xl transition-all transform hover:-translate-y-1">🔄 Làm lại cả bài</button>
                 </div>
+                ${wrongListHtml}
             </div>
         `;
         if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 70 });
@@ -296,12 +427,13 @@ export const Quiz = {
 
                 const numExDisplay = Math.min(5, lesson.exercises?.length || 3);
                 const exIcons = ["📚", "📝", "✅", "🖊️", "🌟"];
-                const exColors = ["text-blue-600", "text-emerald-600", "text-orange-600", "text-rose-500", "text-purple-500"];
+                const exColors = ["text-blue-600", "text-emerald-600", "text-orange-600", "text-rose-500", "text-sky-500"];
 
                 const getIcon = (score) => {
                     if (score === undefined || score === null || (typeof score === 'number' && score === 0)) return '<span class="text-slate-300 text-xs">-</span>';
-                    if (score >= 100) return '<span class="text-base text-emerald-500">✅</span>';
-                    return '<span class="text-base text-red-500">❌</span>';
+                    if (score >= 90) return '<span class="text-base" title="Hoàn thành tốt">🌟</span>';
+                    if (score >= 50) return '<span class="text-base text-emerald-500" title="Hoàn thành">✅</span>';
+                    return '<span class="text-base" title="Đang rèn luyện">🌱</span>';
                 };
 
                 const formatTime = (s) => {
@@ -458,9 +590,9 @@ export const Quiz = {
         if (!layer) return;
         layer.classList.add('bg-black/10', 'backdrop-blur-[2px]');
         layer.innerHTML = `
-            <div class="animate-bounce-in flex flex-col items-center justify-center p-6 rounded-3xl bg-white/95 dark:bg-slate-900/95 border-4 ${correct ? 'border-emerald-500 shadow-emerald-500/30' : 'border-rose-500 shadow-rose-500/30'} shadow-2xl scale-110">
-                <span class="text-8xl md:text-[100px] mb-2 drop-shadow-md">${correct ? '✅' : '❌'}</span>
-                <span class="text-2xl md:text-3xl font-black uppercase ${correct ? 'text-emerald-600' : 'text-rose-600'} tracking-wider">${correct ? 'Tuyệt vời!' : 'Thử lại nhé!'}</span>
+            <div class="animate-bounce-in flex flex-col items-center justify-center p-6 rounded-3xl bg-white/95 dark:bg-slate-900/95 border-4 ${correct ? 'border-emerald-500 shadow-emerald-500/30' : 'border-amber-400 shadow-amber-400/30'} shadow-2xl scale-110">
+                <span class="text-8xl md:text-[100px] mb-2 drop-shadow-md">${correct ? '✅' : '🌱'}</span>
+                <span class="text-2xl md:text-3xl font-black uppercase ${correct ? 'text-emerald-600' : 'text-amber-600'} tracking-wider">${correct ? 'Tuyệt vời!' : 'Cố gắng thêm chút nhé!'}</span>
             </div>
         `;
         setTimeout(() => { 

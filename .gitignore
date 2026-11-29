@@ -120,8 +120,12 @@ __temp_*
 
 # Firebase credentials (DO NOT COMMIT!)
 serviceAccount.json
+*-firebase-adminsdk-*.json
 students_import.json
 .env
+
+# Nested duplicate repo folder
+edurobot/
 
 
 # Local Netlify folder

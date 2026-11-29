@@ -3,14 +3,16 @@
  * Handles data fetching, processing, and rendering for teacher-toan.html
  */
 
-import { parseScore, formatTimeTaken, getExpectedExKeys } from './utils.js';
+import { parseScore, formatTimeTaken, getExpectedExKeys, showToast } from './utils.js';
 import { mathManifest } from '../data/math/manifest.js';
 import { renderScoreChart as renderScoreChartModule } from './dashboard-chart.js';
 import { exportToExcel as excelExport, exportPracticeToExcel } from './dashboard-export.js';
 import { renderTable, sortData } from './dashboard-table.js';
 import { processRawData, calculateSummaryStats } from './dashboard-data.js';
+import { classifyStudentTT27, calculateTT27Summary, renderTT27FilterBar, buildParentZaloSummary } from './dashboard-tt27.js';
 
 let allQuizData = [];
+let currentTT27Filter = 'ALL';
 let rawStudents = [];
 let rawCungCo = [];
 let rawLuyenTapEssays = [];
@@ -196,6 +198,26 @@ export function initRealtime() {
 /**
  * Processes raw data and renders dashboard table and stats.
  */
+function getFilteredMathData() {
+    if (currentTT27Filter === 'ALL') return allQuizData;
+    return allQuizData.filter(d => classifyStudentTT27(d, 'Toán học').code === currentTT27Filter);
+}
+
+function copyMathZaloReport(filters) {
+    const text = buildParentZaloSummary(allQuizData, 'Toán học', {
+        className: filters?.class === '__lop5chon__' ? '5 Chọn' : filters?.class,
+        week: filters?.week,
+        period: filters?.period
+    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Đã sao chép báo cáo gửi phụ huynh!'))
+            .catch(() => prompt('Sao chép báo cáo Zalo lớp:', text));
+    } else {
+        prompt('Sao chép báo cáo Zalo lớp:', text);
+    }
+}
+
 export function renderStats() {
     const ind = document.getElementById('loading-indicator');
     if (ind) ind.classList.remove('hidden');
@@ -226,13 +248,26 @@ export function renderStats() {
 
         const customCols = show120 ? [
             { key: 'score120B', label: '120B', class: 'text-blue-600' },
-            { key: 'score120C', label: '120C', class: 'text-purple-600' }
+            { key: 'score120C', label: '120C', class: 'text-sky-600' }
         ] : [];
 
-        renderTable(uniqueData, sortedExKeys, { 
+        const tt27Summary = calculateTT27Summary(uniqueData);
+        renderTT27FilterBar(
+            'tt27-summary-bar',
+            tt27Summary,
+            currentTT27Filter,
+            (code) => {
+                currentTT27Filter = code;
+                renderStats();
+            },
+            () => copyMathZaloReport(filters)
+        );
+
+        renderTable(getFilteredMathData(), sortedExKeys, { 
             show120, 
             customCols,
             theme: 'orange',
+            subjectLabel: 'Toán học',
             onSort: (key) => sortTableBy(key) 
         });
         
@@ -307,13 +342,14 @@ export function sortTableBy(key) {
     const show120 = window.lastShow120;
     const customCols = show120 ? [
         { key: 'score120B', label: '120B', class: 'text-blue-600' },
-        { key: 'score120C', label: '120C', class: 'text-purple-600' }
+        { key: 'score120C', label: '120C', class: 'text-sky-600' }
     ] : [];
 
-    renderTable(allQuizData, window.currentSortedExKeys, { 
+    renderTable(getFilteredMathData(), window.currentSortedExKeys, { 
         show120, 
         customCols,
         theme: 'orange',
+        subjectLabel: 'Toán học',
         onSort: (k) => sortTableBy(k)
     });
 }

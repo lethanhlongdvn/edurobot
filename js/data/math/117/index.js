@@ -36,7 +36,12 @@ const metadata = {
         { "question": "Để tính diện tích cần sơn 4 bức tường, ta tính diện tích gì?", "options": ["Toàn phần", "Xung quanh", "Mặt đáy", "Thể tích"], "answer": 1, "level": "medium" },
         { "question": "HHCN có 8 đỉnh và bao nhiêu cạnh?", "options": ["6", "10", "12", "14"], "answer": 2, "level": "medium" },
         { "question": "Diện tích toàn phần luôn luôn ... diện tích xung quanh.", "options": ["Lớn hơn", "Nhỏ hơn", "Bằng", "Không so sánh được"], "answer": 0, "level": "easy" },
-        { "question": "Muốn tính diện tích 2 đáy HHCN, ta lấy d x r rồi nhân với mấy?", "options": ["1", "2", "3", "4"], "answer": 1, "level": "easy" }
+        { "question": "Muốn tính diện tích 2 đáy HHCN, ta lấy d x r rồi nhân với mấy?", "options": ["1", "2", "3", "4"], "answer": 1, "level": "easy" },
+        { "question": "Diện tích xung quanh hình hộp chữ nhật có chiều dài 8 dm, chiều rộng 4 dm, chiều cao 5 dm là?", "options": ["60 dm²", "120 dm²", "160 dm²", "80 dm²"], "answer": 1, "level": "medium" },
+        { "question": "Diện tích xung quanh hình hộp chữ nhật có chiều dài 4,5 m, chiều rộng 3,5 m, chiều cao 2 m là?", "options": ["16 m²", "32 m²", "24 m²", "64 m²"], "answer": 1, "level": "medium" },
+        { "question": "Một hình hộp chữ nhật có Sxq = 72 cm², chu vi đáy là 18 cm. Chiều cao của hình hộp chữ nhật là:", "options": ["4 cm", "6 cm", "8 cm", "9 cm"], "answer": 0, "level": "hard" },
+        { "question": "Khi giữ nguyên chiều dài và chiều rộng, tăng chiều cao hình hộp chữ nhật lên 3 lần thì diện tích xung quanh:", "options": ["Không thay đổi", "Tăng lên 2 lần", "Tăng lên 3 lần", "Tăng lên 9 lần"], "answer": 2, "level": "hard" },
+        { "question": "Một phòng học dạng HHCN dài 8 m, rộng 6 m, cao 3,5 m. Diện tích 4 bức tường (chưa trừ cửa) là?", "options": ["49 m²", "98 m²", "146 m²", "168 m²"], "answer": 1, "level": "hard" }
     ]
 };
 

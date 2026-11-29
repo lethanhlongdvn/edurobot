@@ -66,6 +66,30 @@ def format_dob(val) -> str:
     return val_str
 
 
+def _extract_school_name(rows: list, default_school: str) -> str:
+    """Tự động nhận diện tên trường từ các dòng đầu của sheet Excel."""
+    for row in rows[:5]:
+        for cell in row:
+            if not cell:
+                continue
+            text = str(cell).strip()
+            low = text.lower()
+            if "trường" in low and ("tiểu học" in low or "th " in low):
+                cleaned = re.sub(r'^trường\s+', '', text, flags=re.IGNORECASE).strip()
+                # Chuẩn hóa chữ hoa toàn bộ (VD: TIỂU HỌC ĐỖ VĂN NẠI -> Tiểu học Đỗ Văn Nại)
+                if cleaned.isupper():
+                    words = cleaned.split()
+                    titled = []
+                    for i, w in enumerate(words):
+                        if i > 0 and w.lower() in ("học", "cơ", "sở", "phổ", "thông"):
+                            titled.append(w.lower())
+                        else:
+                            titled.append(w.capitalize())
+                    return " ".join(titled)
+                return cleaned
+    return default_school
+
+
 def parse_excel_file(file_path: str, default_school: str = "Tiểu học Đỗ Văn Nại", default_class: str = None) -> list:
     """Đọc và trích xuất danh sách học sinh từ file Excel (.xlsx)"""
     if not openpyxl:
@@ -81,10 +105,15 @@ def parse_excel_file(file_path: str, default_school: str = "Tiểu học Đỗ V
         if match:
             file_class = f"{match.group(1)}/{match.group(2)}"
 
-    for sheet in wb.worksheets:
+    # Nếu là file export chuẩn CSDL ngành có sheet DanhSachHocSinh thì chỉ đọc sheet đó
+    sheets_to_read = [wb["DanhSachHocSinh"]] if "DanhSachHocSinh" in wb.sheetnames else wb.worksheets
+
+    for sheet in sheets_to_read:
         rows = list(sheet.iter_rows(values_only=True))
         if not rows:
             continue
+
+        detected_school = _extract_school_name(rows, default_school)
 
         # Tìm dòng tiêu đề cột
         header_row_idx = -1
@@ -96,7 +125,8 @@ def parse_excel_file(file_path: str, default_school: str = "Tiểu học Đỗ V
             "dob": -1,
             "gender": -1,
             "class": -1,
-            "school": -1
+            "school": -1,
+            "status": -1
         }
 
         for idx, row in enumerate(rows):
@@ -107,26 +137,32 @@ def parse_excel_file(file_path: str, default_school: str = "Tiểu học Đỗ V
                     if cell is None:
                         continue
                     c_text = str(cell).strip().lower()
-                    if c_text in ["stt", "số tt", "số thứ tự"]:
+                    if col_indices["stt"] == -1 and c_text in ["stt", "số tt", "số thứ tự"]:
                         col_indices["stt"] = c_idx
-                    elif any(c_text == k for k in ["họ và tên", "họ tên", "họ tên học sinh", "tên học sinh"]):
+                    elif col_indices["name"] == -1 and any(k in c_text for k in ["họ và tên", "họ tên", "tên học sinh"]) and not any(ex in c_text for ex in ["cha", "mẹ", "bảo hộ", "giám hộ"]):
                         col_indices["name"] = c_idx
-                    elif any(c_text == k for k in ["họ và chữ lót", "họ lót", "họ đệm", "họ"]):
+                    elif col_indices["last_name"] == -1 and any(c_text == k for k in ["họ và chữ lót", "họ lót", "họ đệm", "họ"]):
                         col_indices["last_name"] = c_idx
-                    elif any(c_text == k for k in ["tên", "tên gọi"]):
+                    elif col_indices["first_name"] == -1 and any(c_text == k for k in ["tên", "tên gọi"]):
                         col_indices["first_name"] = c_idx
-                    elif any(c_text == k for k in ["ngày sinh", "ngaysinh", "ngày tháng năm sinh", "ns"]):
+                    elif col_indices["dob"] == -1 and (any(k in c_text for k in ["ngày sinh", "ngaysinh", "ngày tháng năm sinh"]) or c_text == "ns"):
                         col_indices["dob"] = c_idx
-                    elif any(c_text == k for k in ["nữ", "giới tính", "phái", "nam/nữ"]):
+                    elif col_indices["gender"] == -1 and any(k in c_text for k in ["nữ", "giới tính", "phái", "nam/nữ"]):
                         col_indices["gender"] = c_idx
-                    elif any(c_text == k for k in ["lớp", "class", "tên lớp"]):
+                    elif col_indices["class"] == -1 and (("lớp" in c_text and "chuyển" not in c_text and "mg" not in c_text) or c_text in ["class", "tên lớp"]):
                         col_indices["class"] = c_idx
-                    elif any(c_text == k for k in ["trường", "school", "trường học"]):
+                    elif col_indices["school"] == -1 and (any(k in c_text for k in ["tên trường", "trường học", "school"]) or c_text == "trường") and "ngày" not in c_text:
                         col_indices["school"] = c_idx
+                    elif col_indices["status"] == -1 and "trạng thái" in c_text:
+                        col_indices["status"] = c_idx
                 break
 
         if header_row_idx == -1:
             header_row_idx = 0
+
+        sheet_rows = []
+        has_x_gender = False
+        has_explicit_nam = False
 
         # Đọc từng dòng học sinh
         for r_idx in range(header_row_idx + 1, len(rows)):
@@ -135,16 +171,19 @@ def parse_excel_file(file_path: str, default_school: str = "Tiểu học Đỗ V
                 continue
 
             full_name = ""
-            if col_indices["name"] != -1 and row[col_indices["name"]]:
+            if col_indices["name"] != -1 and col_indices["name"] < len(row) and row[col_indices["name"]]:
                 full_name = str(row[col_indices["name"]]).strip()
             elif col_indices["last_name"] != -1 and col_indices["first_name"] != -1:
                 last = str(row[col_indices["last_name"]]).strip() if row[col_indices["last_name"]] else ""
                 first = str(row[col_indices["first_name"]]).strip() if row[col_indices["first_name"]] else ""
                 full_name = f"{last} {first}".strip()
 
-            # Bỏ qua nếu là học sinh đã chuyển đi
+            # Bỏ qua nếu là học sinh đã chuyển đi / nghỉ học
+            status_val = ""
+            if col_indices["status"] != -1 and col_indices["status"] < len(row) and row[col_indices["status"]]:
+                status_val = str(row[col_indices["status"]]).strip().lower()
             row_text = " ".join([str(c).lower() for c in row if c is not None])
-            if "chuyển đi" in row_text:
+            if any(k in status_val for k in ["chuyển đi", "nghỉ học", "bỏ học", "thôi học"]) or "chuyển đi" in row_text:
                 continue
 
             # Bỏ qua dòng nếu không có tên hoặc tên là số/tiêu đề
@@ -154,45 +193,75 @@ def parse_excel_file(file_path: str, default_school: str = "Tiểu học Đỗ V
             dob_val = row[col_indices["dob"]] if col_indices["dob"] != -1 and col_indices["dob"] < len(row) else ""
             dob = format_dob(dob_val)
 
-            gender = "N/A"
-            if col_indices["gender"] != -1 and col_indices["gender"] < len(row) and row[col_indices["gender"]]:
-                g_val = str(row[col_indices["gender"]]).strip().lower()
-                if g_val in ["x", "nữ", "nu", "1", "female"]:
-                    gender = "Nữ"
-                elif g_val in ["nam", "male", "0"]:
-                    gender = "Nam"
+            raw_gender = ""
+            if col_indices["gender"] != -1 and col_indices["gender"] < len(row) and row[col_indices["gender"]] is not None:
+                raw_gender = str(row[col_indices["gender"]]).strip().lower()
+            if raw_gender == "x":
+                has_x_gender = True
+            elif "nam" in raw_gender:
+                has_explicit_nam = True
 
             student_class = file_class or "5/1"
             if col_indices["class"] != -1 and col_indices["class"] < len(row) and row[col_indices["class"]]:
                 student_class = str(row[col_indices["class"]]).strip()
 
-            school = default_school
+            school = detected_school
             if col_indices["school"] != -1 and col_indices["school"] < len(row) and row[col_indices["school"]]:
                 school = str(row[col_indices["school"]]).strip()
 
-            email = generate_student_email(full_name, student_class)
+            sheet_rows.append({
+                "name": full_name,
+                "dob": dob,
+                "raw_gender": raw_gender,
+                "studentClass": student_class,
+                "school": school
+            })
 
-            # Đảm bảo email duy nhất
+        existing_emails = {st["email"] for st in students}
+        for item in sheet_rows:
+            g_val = item["raw_gender"]
+            if g_val in ["x", "nữ", "nu", "1", "female"]:
+                gender = "Nữ"
+            elif g_val in ["nam", "male", "0"]:
+                gender = "Nam"
+            elif has_x_gender and not has_explicit_nam and g_val == "":
+                gender = "Nam"
+            else:
+                gender = "N/A"
+
+            email = generate_student_email(item["name"], item["studentClass"])
             base_email = email
             counter = 1
-            existing_emails = [st["email"] for st in students]
             while email in existing_emails:
                 counter += 1
                 name_part, domain_part = base_email.split("@")
                 email = f"{name_part}{counter}@{domain_part}"
+            existing_emails.add(email)
 
             students.append({
-                "stt": len(students) + 1,
-                "name": full_name,
-                "dob": dob,
-                "studentClass": student_class,
-                "school": school,
+                "stt": 0,
+                "name": item["name"],
+                "dob": item["dob"],
+                "studentClass": item["studentClass"],
+                "school": item["school"],
                 "email": email,
-                "tempPassword": "123456",
                 "approved": True,
                 "role": "student",
                 "gender": gender
             })
+
+    # Sắp xếp ổn định theo lớp và đánh số STT riêng cho từng lớp (1..N) để tương thích ArUco (0..49)
+    def class_sort_key(st):
+        parts = re.findall(r'\d+', st.get("studentClass", ""))
+        return tuple(int(p) for p in parts) if parts else (999,)
+
+    students.sort(key=class_sort_key)
+    class_counters = {}
+    for idx, st in enumerate(students):
+        cls = st["studentClass"]
+        class_counters[cls] = class_counters.get(cls, 0) + 1
+        st["stt"] = class_counters[cls]
+        st["globalStt"] = idx + 1
 
     return students
 
@@ -263,24 +332,38 @@ def parse_raw_text(text: str, default_class: str = "5/1", default_school: str = 
 
 
 def save_student_data(students_list: list, root_dir: str = "."):
-    """Lưu danh sách học sinh vào students_data.json và data/students_data.json"""
+    """Lưu danh sách học sinh bản public an toàn (không chứa ngày sinh / mật khẩu)"""
+    public_students = []
     for idx, s in enumerate(students_list):
-        s["stt"] = idx + 1
+        public_students.append({
+            "stt": s.get("stt", idx + 1),
+            "globalStt": s.get("globalStt", idx + 1),
+            "name": s["name"],
+            "studentClass": s["studentClass"],
+            "school": s["school"],
+            "email": s["email"],
+            "approved": s.get("approved", True),
+            "role": s.get("role", "student"),
+            "gender": s.get("gender", "N/A")
+        })
 
     target_paths = [
         os.path.join(root_dir, "students_data.json"),
         os.path.join(root_dir, "data", "students_data.json"),
-        os.path.join(root_dir, "dist", "students_data.json"),
-        os.path.join(root_dir, "dist", "data", "students_data.json")
     ]
+    if os.path.isdir(os.path.join(root_dir, "dist")):
+        target_paths.extend([
+            os.path.join(root_dir, "dist", "students_data.json"),
+            os.path.join(root_dir, "dist", "data", "students_data.json"),
+        ])
 
     for p in target_paths:
         d = os.path.dirname(p)
         if d:
             os.makedirs(d, exist_ok=True)
         with open(p, "w", encoding="utf-8") as f:
-            json.dump(students_list, f, ensure_ascii=False, indent=2)
-        print(f"✅ Đã ghi thành công {len(students_list)} học sinh vào: {p}")
+            json.dump(public_students, f, ensure_ascii=False, indent=2)
+        print(f"✅ Đã ghi thành công {len(public_students)} học sinh (đã lọc PII) vào: {p}")
 
 
 if __name__ == "__main__":

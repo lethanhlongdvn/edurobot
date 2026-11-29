@@ -13,15 +13,17 @@ export const Lesson = {
     ...LessonSpeech
 };
 
-// Init Fill-Blanks slot click handler and Image Zoom
+// Init Fill-Blanks slot click handler, Touch Drag-Drop and Image Zoom
 if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
         if (Lesson._initFillBlanksSlotClick) Lesson._initFillBlanksSlotClick();
+        if (Lesson._initTouchDragDrop) Lesson._initTouchDragDrop();
         if (Lesson._initImageZoom) Lesson._initImageZoom();
     });
     // Also try immediate init in case DOM is already loaded
     if (document.readyState !== 'loading') {
         if (Lesson._initFillBlanksSlotClick) Lesson._initFillBlanksSlotClick();
+        if (Lesson._initTouchDragDrop) Lesson._initTouchDragDrop();
         if (Lesson._initImageZoom) Lesson._initImageZoom();
     }
 }

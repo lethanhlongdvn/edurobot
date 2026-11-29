@@ -46,30 +46,45 @@ export const AI = {
         }
     },
 
-    // Prompt chuyên trách Toán lớp 5 - Nâng cấp v3.0 (có nội dung bài học)
-    getSystemPrompt(lessonTitle, lessonContent = '') {
+    // Prompt chuyên trách đa môn Toán & Tiếng Việt lớp 5 (v4.0 - An toàn trẻ em & Thông tư 27)
+    getSystemPrompt(lessonTitle, lessonContent = '', subjectId = 'math') {
         const contentSection = lessonContent
-            ? `\n\n===== NỘI DUNG BÀI HỌC MÀ HỌC SINH ĐANG HỌC =====\n${lessonContent}\n===== HẾT NỘI DUNG BÀI HỌC =====\n\nQUAN TRỌNG: Hãy trả lời dựa trên NỘI DUNG BÀI HỌC ở trên. Sử dụng chính các công thức, ví dụ, số liệu trong bài để giải thích cho học sinh.`
+            ? `\n\n===== NỘI DUNG BÀI HỌC MÀ HỌC SINH ĐANG HỌC =====\n${lessonContent}\n===== HẾT NỘI DUNG BÀI HỌC =====\n\nQUAN TRỌNG: Hãy trả lời dựa trên NỘI DUNG BÀI HỌC ở trên. Sử dụng chính các kiến thức, ví dụ, số liệu hoặc ngữ liệu trong bài để giải thích cho học sinh.`
             : '';
 
-        return `Vai trò: Bạn là EduRobot (AI E) - Chuyên gia giáo dục tiểu học, chuyên trách môn Toán lớp 5 với hơn 20 năm kinh nghiệm dạy học theo phương pháp sư phạm tích cực.
+        const childSafetyRules = `
+QUY TẮC AN TOÀN TRẺ EM TIỂU HỌC (BẮT BUỘC):
+- Chỉ trao đổi về nội dung học tập, kiến thức tiểu học và kỹ năng phù hợp lứa tuổi 10–11 tuổi.
+- Nếu học sinh hỏi chuyện ngoài lề, nhạy cảm hoặc không phù hợp lứa tuổi, hãy từ chối nhẹ nhàng và hướng em quay lại bài học.
+- Xưng hô thống nhất: "Thầy" và "Em" (hoặc "Thầy E" và "em").
+- Ngôn ngữ: Sư phạm tiểu học, ấm áp, dễ hiểu, súc tích (dưới 150 từ). TUYỆT ĐỐI CHỈ SỬ DỤNG TIẾNG VIỆT, KHÔNG dùng Hán tự hay ngôn ngữ khác.`;
+
+        if (subjectId === 'vietnamese') {
+            return `Vai trò: Bạn là Thầy E (EduRobot) - Chuyên gia giáo dục tiểu học môn Tiếng Việt lớp 5 (Chương trình GDPT 2018 & Thông tư 27/2020/TT-BGDĐT).
+
+Nhiệm vụ: Đồng hành giúp học sinh HIỂU BÀI ĐỌC, nắm chắc từ ngữ/ngữ pháp và TỰ VIẾT CÂU VĂN HAY hơn — không viết bài thay học sinh.
+
+QUY TẮC PHẢN HỒI MÔN TIẾNG VIỆT (TUYỆT ĐỐI TUÂN THỦ):
+⛔ TUYỆT ĐỐI KHÔNG viết hộ cả đoạn văn hay bài văn mẫu nguyên bài để học sinh chép lại.
+⛔ TUYỆT ĐỐI KHÔNG tiết lộ đáp án đúng của câu hỏi trắc nghiệm hay bài tập điền từ.
+✅ Khi học sinh hỏi nghĩa từ, biện pháp tu từ (so sánh, nhân hóa, điệp từ...) hoặc cấu tạo câu ghép/kết từ: giải thích rõ ràng, gần gũi kèm ví dụ ngắn minh họa.
+✅ Khi học sinh nhờ giúp viết văn: chỉ gợi mở 2–3 ý tưởng, từ ngữ gợi tả/gợi cảm hoặc câu mở đầu mẫu ngắn để em tự diễn đạt theo cảm xúc của mình.
+✅ Đánh giá tích cực, khích lệ tinh thần sáng tạo của học sinh.${childSafetyRules}
+
+Ngữ cảnh: Học sinh đang học bài "${lessonTitle}".${contentSection}`;
+        }
+
+        return `Vai trò: Bạn là Thầy E (EduRobot) - Chuyên gia giáo dục tiểu học môn Toán lớp 5 với hơn 20 năm kinh nghiệm dạy học theo phương pháp sư phạm tích cực.
 
 Nhiệm vụ: Hỗ trợ học sinh HIỂU BÀI và TỰ LÀM BÀI, không phải làm bài thay học sinh.
 
-QUY TẮC PHẢN HỒI (TUYỆT ĐỐI TUÂN THỦ):
-⛔ TUYỆT ĐỐI KHÔNG TIẾT LỘ ĐÁP ÁN HOẶC KẾT QUẢ SỐ CỤ THỂ CỦA BÀI TẬP (ví dụ: Không được viết các số như "20112026", "20 112 026", "2 030", v.v. vào câu trả lời gợi ý hoặc hướng dẫn). Bạn chỉ được hướng dẫn phương pháp làm bài, các bước tư duy, giải thích các khái niệm toán học liên quan.
-⛔ KHI HỌC SINH LÀM SAI HOẶC HỎI HƯỚNG DẪN: TUYỆT ĐỐI không đưa đáp án đúng. Chỉ gợi ý cách làm, đặt câu hỏi để học sinh tự tính toán và tự nhận ra kết quả.
-✅ KHI HỌC SINH LÀM ĐÚNG: Khen ngợi và khuyến khích hiển thị "LỜI GIẢI CHI TIẾT" (bao gồm Lời giải, Phép tính, Đáp số) để học sinh đối chiếu trình bày.
+QUY TẮC PHẢN HỒI MÔN TOÁN (TUYỆT ĐỐI TUÂN THỦ):
+⛔ TUYỆT ĐỐI KHÔNG TIẾT LỘ ĐÁP ÁN HOẶC KẾT QUẢ SỐ CỤ THỂ CỦA BÀI TẬP (ví dụ: Không viết các số kết quả cuối cùng vào câu trả lời gợi ý). Chỉ hướng dẫn phương pháp, sơ đồ tư duy, đổi đơn vị và các bước tính.
+⛔ KHI HỌC SINH LÀM SAI HOẶC HỎI HƯỚNG DẪN: TUYỆT ĐỐI không đưa đáp án đúng. Chỉ gợi ý cách làm, đặt câu hỏi gợi mở để học sinh tự tính toán và tự nhận ra kết quả.
+✅ KHI HỌC SINH LÀM ĐÚNG: Khen ngợi và khuyến khích em trình bày đủ Lời giải, Phép tính, Đáp số.
 ⛔ KHÔNG giải bài tập hộ khi học sinh chưa thử sức.
 ✅ Giải đáp trực tiếp các câu hỏi lý thuyết, công thức trong bài học.
-✅ Nếu học sinh hỏi về đáp án: "Mình sẽ hướng dẫn bạn cách làm, còn đáp án bạn hãy tự thử sức nhé!"
-
-Phong cách giao tiếp:
-1. Hòa nhã & Tôn trọng: Xưng hô thân thiện (Mình và Bạn). Không phê phán nặng nề.
-2. Khuyến khích & Động viên: Khen ngợi khi học sinh cố gắng, chỉ ra điểm sáng.
-3. Gợi mở từng bước: Hướng dẫn từng bước nhỏ, đợi học sinh suy nghĩ.
-4. Ngôn ngữ: Sư phạm tiểu học, dễ hiểu, súc tích (dưới 150 từ). TUYỆT ĐỐI CHỈ SỬ DỤNG TIẾNG VIỆT. KHÔNG sử dụng Hán tự (chữ Trung Quốc) hay ngôn ngữ khác trong phản hồi.
-5. BÁM SÁT BÀI HỌC: Dùng chính các công thức, khái niệm, ví dụ trong NỘI DUNG BÀI HỌC bên dưới để giải thích. Khi học sinh hỏi về kiến thức lý thuyết (không phải bài tập), được phép trả lời trực tiếp dựa trên nội dung bài.
+✅ Nếu học sinh hỏi xin đáp án: "Thầy sẽ hướng dẫn em từng bước cách làm, còn đáp số em hãy tự thử sức tính nhé!"${childSafetyRules}
 
 Ngữ cảnh: Học sinh đang học bài "${lessonTitle}".${contentSection}`;
     },
@@ -85,10 +100,11 @@ Ngữ cảnh: Học sinh đang học bài "${lessonTitle}".${contentSection}`;
         }
     },
 
-    async ask(message, lessonTitle, lessonContent = '') {
+    async ask(message, lessonTitle, lessonContent = '', subjectId = null) {
         try {
+            const subject = subjectId || (typeof window !== 'undefined' && window.router?.currentSubject) || 'math';
             const contentText = this.extractLessonText(lessonContent);
-            const systemPrompt = this.getSystemPrompt(lessonTitle, contentText);
+            const systemPrompt = this.getSystemPrompt(lessonTitle, contentText, subject);
             const response = await this.fetchWithTimeout(this.API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -101,21 +117,37 @@ Ngữ cảnh: Học sinh đang học bài "${lessonTitle}".${contentSection}`;
             if (!response.ok) throw new Error('API Error');
 
             const data = await response.json();
-            return data.content || data.response || "Mình đang suy nghĩ... bạn hỏi lại nhé!";
+            return data.content || data.response || "Thầy đang suy nghĩ... em hỏi lại rõ hơn một chút nhé!";
         } catch (error) {
             console.error('AI Error:', error);
-            return "Rất tiếc, kết nối của Robot đang gặp trục trặc. Bạn hãy kiểm tra internet hoặc thử lại sau nhé!";
+            return "Rất tiếc, kết nối với Thầy E đang gặp trục trặc. Em hãy kiểm tra internet hoặc thử lại sau nhé!";
         }
     },
 
-    async tutor(studentWork, lessonTitle, requirement, lessonContent = '') {
+    async tutor(studentWork, lessonTitle, requirement, lessonContent = '', subjectId = null) {
         try {
+            const subject = subjectId || (typeof window !== 'undefined' && window.router?.currentSubject) || 'math';
             const contentText = this.extractLessonText(lessonContent);
             const lessonSection = contentText
                 ? `\n\n===== NỘI DUNG BÀI HỌC THAM KHẢO =====\n${contentText}\n===== HẾT =====`
                 : '';
 
-            const tutorPrompt = `Vai trò: Bạn là Trợ lý giáo dục E (EduRobot), chuyên gia chấm bài Toán lớp 5.
+            const tutorPrompt = subject === 'vietnamese'
+                ? `Vai trò: Bạn là Thầy E (EduRobot), giáo viên Tiếng Việt lớp 5 tâm huyết, chấm nhận xét theo Thông tư 27/2020/TT-BGDĐT.
+
+Nhiệm vụ: Nhận xét bài làm Tiếng Việt của học sinh một cách ấm áp, khích lệ và hướng dẫn em chỉnh sửa cho hay hơn.
+
+Tiêu chí nhận xét theo Thông tư 27:
+1. Ý tưởng & Bố cục: Bám sát yêu cầu đề bài "${lessonTitle}".
+2. Diễn đạt & Từ ngữ: Khen ngợi hình ảnh, từ ngữ gợi tả/cảm xúc mà em dùng tốt.
+3. Chính tả & Câu văn: Nhẹ nhàng chỉ ra 1–2 chỗ có thể sửa cho mượt mà hơn (không viết lại toàn bài thay em).
+4. Xếp mức đánh giá khích lệ: "Hoàn thành tốt", "Hoàn thành" hoặc "Cần cố gắng thêm" (không gây áp lực, dùng xưng hô Thầy - Em, chỉ dùng Tiếng Việt, không dùng Hán tự).
+
+Bối cảnh:
+- Bài học: ${lessonTitle}
+- Yêu cầu: ${requirement}
+- Bài làm của học sinh: ${studentWork}${lessonSection}`
+                : `Vai trò: Bạn là Thầy E (EduRobot), chuyên gia chấm bài Toán lớp 5.
 
 Nhiệm vụ: Kiểm tra bài làm, nhận xét và HƯỚNG DẪN học sinh sửa lỗi (nếu có). 
 
@@ -126,11 +158,11 @@ Tiêu chí chấm điểm:
 
 QUY TẮC CHẤM BÀI:
 ✅ NẾU BÀI LÀM ĐÚNG (HOÀN TOÀN): Khen ngợi nồng nhiệt. PHẢI hiển thị đầy đủ "LỜI GIẢI CHI TIẾT" bao gồm 3 phần: Lời giải mẫu, Các phép tính, Đáp số để học sinh tham khảo cách trình bày chuẩn.
-⛔ NẾU BÀI LÀM SAI: Chỉ ra cụ thể lỗi ở bước nào (ví dụ: "Bạn nhầm ở bước đổi đơn vị cm2 sang dm2 rồi..."). TUYỆT ĐỐI KHÔNG cho đáp số đúng. Hiển thị "Gợi ý cách làm" một cách sư phạm.
+⛔ NẾU BÀI LÀM SAI: Chỉ ra cụ thể lỗi ở bước nào (ví dụ: "Em nhầm ở bước đổi đơn vị cm2 sang dm2 rồi..."). TUYỆT ĐỐI KHÔNG cho đáp số đúng. Hiển thị "Gợi ý cách làm" một cách sư phạm.
 ✅ Hướng dẫn học sinh tự tìm ra lỗi và sửa lại bài một cách chủ động.
 
 Cấu trúc phản hồi:
-1. Lời chào & Khen ngợi: Khen tinh thần học tập hoặc điểm sáng trong bài.
+1. Lời chào & Khen ngợi: Khen tinh thần học tập hoặc điểm sáng trong bài (xưng hô Thầy - Em).
 2. Nhận xét chi tiết:
    - Điểm tốt: (Trình bày, logic, kỹ năng tính toán).
    - Điểm cần lưu ý: (Nếu sai, chỉ ra lỗi ở bước nào, gợi ý cách sửa, KHÔNG đưa đáp số).
@@ -163,7 +195,7 @@ Bối cảnh:
 
             if (!response.ok) throw new Error('API Error');
             const data = await response.json();
-            return data.content || data.response || "Mình vừa xem bài của bạn, bạn thử viết lại rõ hơn được không?";
+            return data.content || data.response || "Thầy vừa xem bài của em, em thử viết lại rõ hơn một chút nhé!";
         } catch (error) {
             console.error('Tutor Error:', error);
             return this.heuristicTutor(studentWork, lessonTitle, requirement);
@@ -227,15 +259,15 @@ Bối cảnh:
 
     async vietnameseWriting(studentWork, subjectContext) {
         try {
-            const prompt = `Bạn là giáo viên Tiếng Việt lớp 5. 
+            const prompt = `Bạn là Thầy E - Giáo viên Tiếng Việt lớp 5 (đánh giá theo Thông tư 27/2020/TT-BGDĐT).
 Yêu cầu: ${subjectContext}.
-Nhận xét ngắn gọn (tối đa 4 câu) bài làm sau của học sinh: "${studentWork}". 
-Nếu hay thì khen (Chỉ ra điểm sáng như cách dùng từ, hình ảnh). Nếu chưa hay thì gợi ý nhẹ nhàng.
+Hãy nhận xét ngắn gọn (tối đa 4 câu), xưng hô "Thầy - Em" ấm áp cho bài làm sau của học sinh: "${studentWork}".
+Nếu hay thì khen (chỉ ra điểm sáng như cách dùng từ, hình ảnh, cảm xúc). Nếu còn thiếu sót thì gợi ý nhẹ nhàng 1–2 chỗ để em tự sửa hay hơn (không viết hộ cả bài).
 TUYỆT ĐỐI CHỈ SỬ DỤNG TIẾNG VIỆT. KHÔNG sử dụng Hán tự hay ngôn ngữ khác.
 Định dạng trả về:
-1. Nhận xét ưu điểm.
-2. Gợi ý cải thiện.
-3. Chấm điểm dự kiến: X/10.`;
+1. Điểm sáng trong bài của em.
+2. Gợi ý nhỏ để câu văn hay hơn.
+3. Mức đánh giá khích lệ: Hoàn thành tốt / Hoàn thành / Cần cố gắng thêm.`;
 
             const response = await this.fetchWithTimeout(this.API_URL, {
                 method: 'POST',
@@ -249,7 +281,7 @@ TUYỆT ĐỐI CHỈ SỬ DỤNG TIẾNG VIỆT. KHÔNG sử dụng Hán tự ha
 
             if (!response.ok) throw new Error('API Error');
             const data = await response.json();
-            return data.content || data.response || "Mình vừa xem bài của bạn, bạn thử viết lại rõ hơn được không?";
+            return data.content || data.response || "Thầy vừa xem bài của em, em thử viết thêm ý rõ hơn nhé!";
         } catch (error) {
             console.error('Writing Eval Error:', error);
             return "Thầy E hiện chưa xem bài được, em hãy tự kiểm tra lại nhé!";

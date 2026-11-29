@@ -4,6 +4,7 @@
  */
 
 import { formatTimeTaken } from './utils.js';
+import { classifyStudentTT27 } from './dashboard-tt27.js';
 
 /**
  * Downloads dashboard data as an Excel file.
@@ -13,16 +14,21 @@ import { formatTimeTaken } from './utils.js';
 export function exportToExcel(allQuizData, subjectTitle) {
     if (!allQuizData || !allQuizData.length) return;
 
-    const data = allQuizData.map((d, i) => ({
-        "TT": i + 1,
-        "Họ và Tên": d.studentName,
-        "Lớp": "'" + d.studentClass,
-        "Trường": d.school,
-        "Luyện tập": d.luyenTapScore || 0,
-        "Củng cố": d.cungCoScore || 0,
-        "Trung bình": d.avgScore,
-        "Thời gian": formatTimeTaken(d.totalTime)
-    }));
+    const data = allQuizData.map((d, i) => {
+        const tt27 = classifyStudentTT27(d, subjectTitle || 'học tập');
+        return {
+            "TT": i + 1,
+            "Họ và Tên": d.studentName,
+            "Lớp": "'" + d.studentClass,
+            "Trường": d.school,
+            "Luyện tập": d.luyenTapScore || 0,
+            "Củng cố": d.cungCoScore || 0,
+            "Trung bình": d.avgScore,
+            "Mức đạt (TT27)": tt27.label,
+            "Gợi ý nhận xét (TT27)": tt27.comment,
+            "Thời gian": formatTimeTaken(d.totalTime)
+        };
+    });
 
     const ws = XLSX.utils.json_to_sheet(data);
     const wb = XLSX.utils.book_new();

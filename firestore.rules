@@ -69,7 +69,26 @@ service cloud.firestore {
     // Match stars tracking collection
     match /stars/{email} {
       allow read: if true;
-      allow write: if isTeacherOrAdmin() || (isAuthenticated() && request.auth.token.email.toLowerCase() == email.toLowerCase());
+      allow create: if isTeacherOrAdmin() || (
+        isAuthenticated() &&
+        request.auth.token.email.toLowerCase() == email.toLowerCase() &&
+        request.resource.data.totalStars is number &&
+        request.resource.data.totalStars >= 0 &&
+        request.resource.data.totalStars <= 15
+      );
+      allow update: if isTeacherOrAdmin() || (
+        isAuthenticated() &&
+        request.auth.token.email.toLowerCase() == email.toLowerCase() &&
+        request.resource.data.totalStars is number &&
+        request.resource.data.totalStars >= 0 &&
+        (
+          !('totalStars' in resource.data)
+            ? request.resource.data.totalStars <= 15
+            : (request.resource.data.totalStars >= resource.data.totalStars &&
+               request.resource.data.totalStars - resource.data.totalStars <= 15)
+        )
+      );
+      allow delete: if isTeacherOrAdmin();
     }
 
     // Match score and learning progress (diem_tieng_viet_lop5)

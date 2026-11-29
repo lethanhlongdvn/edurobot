@@ -4,6 +4,33 @@ import { AI } from '../core/ai.js';
 export const AIInteraction = {
     quizStates: {},
 
+    escapeHtml(str) {
+        if (typeof window !== 'undefined' && typeof window.escapeHTML === 'function') {
+            return window.escapeHTML(str);
+        }
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    },
+
+    formatSafeAiText(text) {
+        const cleaned = String(text ?? '').replace(/[\u4e00-\u9fa5]/g, '');
+        return AIInteraction.escapeHtml(cleaned)
+            .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+            .replace(/\n/g, '<br>');
+    },
+
+    sendQuickPrompt(promptText) {
+        const input = document.getElementById('ai-chat-input');
+        if (!input) return;
+        input.value = promptText;
+        AIInteraction.sendAiMessage();
+    },
+
     getLessonTitle() {
         let lessonData = window.currentLessonData;
         if (!lessonData) {
@@ -128,7 +155,7 @@ export const AIInteraction = {
         chatMessages.innerHTML += `
             <div class="flex justify-end mb-4 animate-slide-up">
                 <div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[80%] text-sm font-medium shadow-md">
-                    ${message}
+                    ${AIInteraction.escapeHtml(message)}
                 </div>
             </div>
         `;
@@ -151,22 +178,23 @@ export const AIInteraction = {
         chatMessages.scrollTop = chatMessages.scrollHeight;
 
         try {
-            const response = await AI.ask(message, lessonTitle, lessonContent);
+            const subjectId = window.router?.currentSubject || 'math';
+            const response = await AI.ask(message, lessonTitle, lessonContent, subjectId);
             document.getElementById(loadingId).remove();
 
             chatMessages.innerHTML += `
                 <div class="flex mb-4 animate-slide-up">
                     <div class="bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-4 rounded-2xl rounded-tl-none max-w-[85%] text-sm text-gray-700 dark:text-slate-200 font-medium shadow-sm leading-relaxed">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 tracking-widest">Robot</span>
+                            <span class="text-xs font-black uppercase text-blue-600 dark:text-blue-400 tracking-widest">Thầy E</span>
                         </div>
-                        ${response}
+                        ${AIInteraction.formatSafeAiText(response)}
                     </div>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
         } catch (e) {
-            document.getElementById(loadingId).innerText = "Lỗi kết nối Robot!";
+            document.getElementById(loadingId).innerText = "Lỗi kết nối Thầy E!";
         }
     },
 
@@ -196,7 +224,7 @@ export const AIInteraction = {
         chatMessages.innerHTML += `
             <div class="flex justify-end mb-4 animate-slide-up">
                 <div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[80%] text-sm font-medium shadow-md">
-                    ${displayMessage}
+                    ${AIInteraction.escapeHtml(displayMessage)}
                 </div>
             </div>
         `;
@@ -217,27 +245,28 @@ export const AIInteraction = {
 
         try {
             // Gửi message thực tế (bao gồm cả displayMessage và hiddenContext)
+            const subjectId = window.router?.currentSubject || 'math';
             const fullPrompt = hiddenContext ? `${displayMessage}\n\n${hiddenContext}` : displayMessage;
-            const response = await AI.ask(fullPrompt, lessonTitle, lessonContent);
+            const response = await AI.ask(fullPrompt, lessonTitle, lessonContent, subjectId);
             document.getElementById(loadingId).remove();
 
             chatMessages.innerHTML += `
                 <div class="flex mb-4 animate-slide-up">
                     <div class="bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-4 rounded-2xl rounded-tl-none max-w-[85%] text-sm text-gray-700 dark:text-slate-200 font-medium shadow-sm leading-relaxed">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 tracking-widest">Robot</span>
+                            <span class="text-xs font-black uppercase text-blue-600 dark:text-blue-400 tracking-widest">Thầy E</span>
                         </div>
-                        ${response}
+                        ${AIInteraction.formatSafeAiText(response)}
                     </div>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
         } catch (e) {
-            document.getElementById(loadingId).innerText = "Lỗi kết nối Robot!";
+            document.getElementById(loadingId).innerText = "Lỗi kết nối Thầy E!";
         }
     },
 
-    renderTutor(id, requirement, placeholder = "Con hãy nhập câu trả lời hoặc nội dung bài làm vào đây nhé...") {
+    renderTutor(id, requirement, placeholder = "Em hãy nhập câu trả lời hoặc nội dung bài làm vào đây nhé...") {
         return `
             <div class="tutor-container my-12 animate-fade-in" id="tutor-${id}">
                 <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-[48px] p-10 md:p-14 border border-blue-100/50 relative overflow-hidden group">
@@ -247,7 +276,7 @@ export const AIInteraction = {
                             <div class="w-24 h-24 bg-blue-600 rounded-[32px] flex items-center justify-center text-5xl font-black text-white shadow-xl shadow-blue-900/5 transform group-hover:rotate-6 transition-transform">E</div>
                         </div>
                         <div class="flex-grow text-center md:text-left">
-                            <h4 class="text-2xl font-black text-blue-900 mb-4 tracking-tight">EduRobot đang đợi bài của bạn!</h4>
+                            <h4 class="text-2xl font-black text-blue-900 mb-4 tracking-tight">Thầy E đang đợi bài của em!</h4>
                             <p class="text-blue-700/70 font-bold uppercase text-[10px] tracking-[0.2em] mb-8">${requirement}</p>
                              <div class="flex flex-col md:flex-row gap-5">
                                 <textarea id="tutor-input-${id}" placeholder="${placeholder}" 
@@ -299,7 +328,8 @@ export const AIInteraction = {
                 </div>
             `;
 
-            const feedback = await AI.tutor(studentWork, lessonTitle, requirement, lessonContent);
+            const subjectId = window.router?.currentSubject || 'math';
+            const feedback = await AI.tutor(studentWork, lessonTitle, requirement, lessonContent, subjectId);
 
             responseBox.innerHTML = `
                 <div class="bg-white dark:bg-slate-800 border-2 border-blue-500 p-6 rounded-[28px] shadow-lg shadow-blue-100 dark:shadow-blue-900/20 animate-slide-up relative">
@@ -443,8 +473,9 @@ export const AIInteraction = {
             const lessonData = window.currentLessonData || {};
             const lessonContent = AIInteraction.getCurrentSlideContent(lessonData);
 
+            const subjectId = window.router?.currentSubject || 'math';
             // Gọi AI chấm bài (Đã được cập nhật prompt ở ai.js)
-            let response = await AI.tutor(prompt, lessonTitle, "Chấm bài làm của học sinh", lessonContent);
+            let response = await AI.tutor(prompt, lessonTitle, "Chấm bài làm của học sinh", lessonContent, subjectId);
             
             // --- NEW: Lọc bỏ ký tự lạ (Hán tự) nếu AI lỡ tay trả về ---
             const chineseRegex = /[\u4e00-\u9fa5]/g;
@@ -641,7 +672,7 @@ export const AIInteraction = {
         chatArea.innerHTML += `
             <div class="flex justify-end animate-slide-up">
                 <div class="bg-blue-500 text-white p-4 rounded-2xl rounded-tr-none text-sm font-bold shadow-lg">
-                    ${answer}
+                    ${AIInteraction.escapeHtml(answer)}
                 </div>
             </div>
         `;
