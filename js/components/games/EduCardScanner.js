@@ -520,8 +520,8 @@ export const EduCardScanner = {
 
                     if (detected.length > 0) {
                         detected.forEach(marker => {
-                            // Find student with matching STT in current class
-                            const student = this.students.find(s => s.stt === marker.id);
+                            // Find student with matching STT in current class (ArUco marker ID = (stt - 1) % 50)
+                            const student = this.students.find(s => ((s.stt - 1) % 50) === marker.id);
                             if (student) {
                                 const isNew = !this.submissions[student.stt];
                                 this.submissions[student.stt] = {

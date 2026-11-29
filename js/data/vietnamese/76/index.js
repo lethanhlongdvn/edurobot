@@ -195,6 +195,126 @@ export const lesson076 = {
                         "Viết câu cực dài"
                 ],
                 "answer": 1
+        },
+        {
+                "question": "Đoạn văn thể hiện tình cảm, cảm xúc về một sự việc thường mở đầu bằng nội dung gì?",
+                "options": [
+                        "Giới thiệu sự việc và nêu ấn tượng chung của bản thân",
+                        "Liệt kê đầy đủ thời gian biểu trong ngày",
+                        "Kể lại một câu chuyện khác không liên quan",
+                        "Nêu lời khuyên cho mọi người"
+                ],
+                "answer": 0
+        },
+        {
+                "question": "Khi phát hiện đoạn văn bị 'lặp ý', em cần chỉnh sửa bằng cách nào?",
+                "options": [
+                        "Viết thêm thật nhiều câu giống nhau",
+                        "Lược bỏ hoặc gộp những câu có ý trùng lặp lại cho gọn",
+                        "Xóa toàn bộ bài viết đi",
+                        "Đổi tên nhân vật trong bài"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Trong phần thân đoạn văn nêu cảm xúc về một sự việc, em nên tập trung vào yếu tố nào?",
+                "options": [
+                        "Kể dàn trải mọi chi tiết vụn vặt",
+                        "Chọn những chi tiết nổi bật (khung cảnh, hoạt động) gắn với cảm xúc của em",
+                        "Chỉ tả màu sắc của đồ vật",
+                        "Chỉ ghi lại lời đối thoại"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Từ ngữ nào sau đây phù hợp để bộc lộ cảm xúc vui tươi, háo hức?",
+                "options": [
+                        "Ngại ngùng, chán nản",
+                        "Rộn ràng, náo nức, hân hoan",
+                        "Lặng lẽ, u sầu",
+                        "Bực bội, cáu gắt"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Nếu đoạn văn của em chưa nêu rõ ấn tượng chung ở câu mở đầu, em nên sửa như thế nào?",
+                "options": [
+                        "Giữ nguyên vì không cần thiết",
+                        "Bổ sung câu mở đầu giới thiệu sự việc và cảm xúc khái quát",
+                        "Chuyển câu kết lên làm câu mở đầu",
+                        "Thay bằng dấu chấm than"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Câu văn nào thể hiện rõ tình cảm, cảm xúc của người viết?",
+                "options": [
+                        "Hôm qua trường em tổ chức hội chợ.",
+                        "Hội chợ xuân ở trường thật rộn ràng, khiến lòng em lâng lâng niềm vui khó tả.",
+                        "Trường em có 15 gian hàng.",
+                        "Các bạn đến trường lúc 7 giờ sáng."
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Khi chỉnh sửa lỗi dùng từ chưa phù hợp, việc đầu tiên em nên làm là gì?",
+                "options": [
+                        "Đọc kĩ lại câu văn trong ngữ cảnh để xem từ đó có đúng nghĩa và đúng sắc thái cảm xúc không",
+                        "Xóa hết các tính từ trong bài",
+                        "Thay mọi từ bằng từ địa phương",
+                        "Đếm số chữ trong câu"
+                ],
+                "answer": 0
+        },
+        {
+                "question": "Phần kết thúc đoạn văn thể hiện tình cảm, cảm xúc thường nêu điều gì?",
+                "options": [
+                        "Khẳng định lại cảm xúc, suy nghĩ sâu sắc hoặc mong muốn gắn với sự việc",
+                        "Giới thiệu lại thời gian bắt đầu sự việc",
+                        "Bắt đầu kể một sự việc mới",
+                        "Liệt kê tên tất cả mọi người"
+                ],
+                "answer": 0
+        },
+        {
+                "question": "Khi viết lại câu văn tả khung cảnh có sử dụng biện pháp so sánh hoặc nhân hóa, bài viết sẽ như thế nào?",
+                "options": [
+                        "Khó hiểu và dài dòng hơn",
+                        "Sinh động, giàu hình ảnh và gợi cảm xúc hơn",
+                        "Mất đi tính chân thực",
+                        "Bị sai bố cục đoạn văn"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Lỗi chính tả và lỗi đặt dấu câu thuộc nhóm tiêu chí nào khi tự đánh giá bài viết?",
+                "options": [
+                        "Tìm ý cho bài văn",
+                        "Trình bày và diễn đạt",
+                        "Lập dàn ý chi tiết",
+                        "Chọn đề tài"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Thái độ cần có khi nghe thầy cô và bạn bè nhận xét, góp ý cho đoạn văn của mình là:",
+                "options": [
+                        "Không cần quan tâm đến góp ý",
+                        "Lắng nghe, ghi chép lại những điểm cần sửa để hoàn thiện bài viết",
+                        "Giữ nguyên bài cũ không sửa",
+                        "Chỉ sửa khi có điểm kém"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Trong ví dụ 'Đất trời như được gột rửa và trở nên tinh khiết lạ thường', tác giả đã sử dụng cách diễn đạt nào?",
+                "options": [
+                        "Liệt kê số liệu",
+                        "Hình ảnh gợi tả sinh động giúp bộc lộ cảm xúc",
+                        "Câu hỏi tu từ",
+                        "Câu cầu khiến"
+                ],
+                "answer": 1
         }
 ]
 };

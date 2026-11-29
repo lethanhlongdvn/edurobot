@@ -13,7 +13,7 @@ const metadata = {
             "title": "Bài 1. Viết số",
             "statement": "Viết số gồm 3 chục triệu, 8 nghìn, 2 chục và 1 đơn vị.",
             "answer": "30008021",
-            "guidance": "Số gồm 3 chục triệu (30 000 000), 8 nghìn (8 000), 2 chục (20) và 1 đơn vị (1).",
+            "guidance": "Em hãy xác định từng lớp (lớp triệu, lớp nghìn, lớp đơn vị) và điền chữ số 0 vào các hàng bị khuyết nhé!",
             "solution": "Số viết là: 30 008 021."
         },
         {
@@ -22,7 +22,7 @@ const metadata = {
             "title": "Bài 1. Đọc số",
             "statement": "Đọc số: 30 008 021",
             "answer": "Ba mươi triệu không trăm linh tám nghìn không trăm hai mươi mốt",
-            "guidance": "Đọc theo các lớp: triệu (30), nghìn (008), đơn vị (021). Lưu ý số 0 ở hàng trăm nghìn và chục nghìn đọc là 'không trăm linh'.",
+            "guidance": "Đọc theo các lớp: lớp triệu, lớp nghìn, lớp đơn vị. Lưu ý chữ số 0 ở hàng trăm nghìn và chục nghìn đọc là 'không trăm linh' (hoặc 'không trăm lẻ').",
             "solution": "Đọc là: Ba mươi triệu không trăm linh tám nghìn không trăm hai mươi mốt."
         },
         {
@@ -31,7 +31,7 @@ const metadata = {
             "title": "Bài 1. Viết số",
             "statement": "Viết số gồm 8 trăm nghìn, 2 chục nghìn, 1 chục và 5 đơn vị.",
             "answer": "820015",
-            "guidance": "Số gồm 8 trăm nghìn (800 000), 2 chục nghìn (20 000), 1 chục (10) và 5 đơn vị (5).",
+            "guidance": "Em hãy tách số theo lớp nghìn và lớp đơn vị, chú ý hàng nào không được nhắc tới thì viết chữ số 0 nhé!",
             "solution": "Số viết là: 820 015."
         },
         {
@@ -40,7 +40,7 @@ const metadata = {
             "title": "Bài 1. Đọc số",
             "statement": "Đọc số: 820 015",
             "answer": "Tám trăm hai mươi nghìn không trăm mười lăm",
-            "guidance": "Đọc theo các lớp: nghìn (820), đơn vị (015).",
+            "guidance": "Đọc lần lượt từ lớp nghìn rồi đến lớp đơn vị; chú ý chữ số 0 ở hàng trăm đọc là 'không trăm'.",
             "solution": "Đọc là: Tám trăm hai mươi nghìn không trăm mười lăm."
         },
         {
@@ -49,7 +49,7 @@ const metadata = {
             "title": "Bài 1. Viết số",
             "statement": "Viết số gồm 1 triệu, 2 trăm nghìn, 3 trăm, 2 chục và 4 đơn vị.",
             "answer": "1200324",
-            "guidance": "Số gồm 1 triệu (1 000 000), 2 trăm nghìn (200 000), 3 trăm (300), 2 chục (20) và 4 đơn vị (4).",
+            "guidance": "Em hãy đặt đúng chữ số vào từng hàng từ lớp triệu đến lớp đơn vị, nhớ viết chữ số 0 ở hàng chục nghìn và hàng nghìn nhé!",
             "solution": "Số viết là: 1 200 324."
         },
         {
@@ -58,7 +58,7 @@ const metadata = {
             "title": "Bài 1. Đọc số",
             "statement": "Đọc số: 1 200 324",
             "answer": "Một triệu hai trăm nghìn ba trăm hai mươi tư",
-            "guidance": "Đọc theo các lớp: triệu (1), nghìn (200), đơn vị (324). Lưu ý số 4 ở cuối đọc là 'tư'.",
+            "guidance": "Đọc lần lượt từ lớp triệu, lớp nghìn đến lớp đơn vị; lưu ý chữ số 4 đứng sau hàng chục từ 2 trở lên đọc là 'tư' (hoặc 'bốn').",
             "solution": "Đọc là: Một triệu hai trăm nghìn ba trăm hai mươi tư."
         },
         {
@@ -67,7 +67,7 @@ const metadata = {
             "title": "Bài 2a. Phân tích số",
             "statement": "504 842 = 500 000 + 4 000 + ? + 40 + 2",
             "answer": "800",
-            "guidance": "Số 8 ở hàng trăm nên có giá trị là 800.",
+            "guidance": "Em hãy đối chiếu từng hàng của số đã cho với tổng ở vế phải để tìm xem hàng trăm đang bị thiếu giá trị bao nhiêu nhé!",
             "solution": "Số cần điền là: 800."
         },
         {
@@ -76,7 +76,7 @@ const metadata = {
             "title": "Bài 2b. Phân tích số",
             "statement": "1 730 539 = 1 000 000 + ? + 30 000 + 500 + 30 + 9",
             "answer": "700000",
-            "guidance": "Số 7 ở hàng trăm nghìn nên có giá trị là 700 000.",
+            "guidance": "Em hãy quan sát chữ số ở hàng trăm nghìn trong số đã cho để xác định giá trị còn thiếu trong tổng nhé!",
             "solution": "Số cần điền là: 700 000."
         },
         {
@@ -85,7 +85,7 @@ const metadata = {
             "title": "Bài 2c. Phân tích số",
             "statement": "26 400 500 = 20 000 000 + 6 000 000 + 400 000 + ?",
             "answer": "500",
-            "guidance": "Số 5 ở hàng trăm nên có giá trị là 500.",
+            "guidance": "Em hãy tách số đã cho thành tổng theo từng hàng (chục triệu, triệu, trăm nghìn, trăm) để tìm số hạng cuối cùng còn thiếu nhé!",
             "solution": "Số cần điền là: 500."
         },
         {
@@ -94,7 +94,7 @@ const metadata = {
             "title": "Bài 3a. Viết số ngày lễ",
             "statement": "Ngày Nhà giáo Việt Nam năm nay là ngày 20 tháng 11 năm 2026. Rô-bốt sẽ viết được số nào?",
             "answer": "20112026",
-            "guidance": "Viết các số biểu diễn ngày (20), tháng (11), năm (2026) liên tiếp nhau: 20112026.",
+            "guidance": "Em hãy ghép lần lượt các chữ số biểu diễn ngày, tháng và năm lại liền nhau thành một số có 8 chữ số nhé!",
             "solution": "Rô-bốt sẽ viết được số: 20 112 026."
         },
         {
@@ -103,7 +103,7 @@ const metadata = {
             "title": "Bài 3b. Giá trị chữ số",
             "statement": "Hãy cho biết giá trị của từng chữ số 2 trong số mà Rô-bốt đã viết ở câu a.",
             "answer": ["20000000", "2000", "20"],
-            "guidance": "Xác định hàng của từng chữ số 2 trong số 20 112 026: Hàng chục triệu (20 000 000), hàng nghìn (2 000) và hàng chục (20).",
+            "guidance": "Em hãy tìm xem trong số 8 chữ số vừa viết có bao nhiêu chữ số 2, rồi xác định mỗi chữ số 2 đứng ở hàng nào để nêu đúng giá trị của nó nhé!",
             "solution": "Các giá trị lần lượt là: 20 000 000; 2 000; 20."
         },
         {
@@ -112,12 +112,12 @@ const metadata = {
             "title": "Bài 4. Tìm số trên mũ",
             "statement": "Ba số chẵn liên tiếp được viết vào 3 chiếc mũ, mỗi chiếc mũ được viết một số. Việt, Nam và Rô-bốt, mỗi bạn đội một chiếc mũ trên. Rô-bốt nhìn thấy số được viết trên mũ của Việt và Nam là 2 032 và 2 028. Hỏi chiếc mũ mà Rô-bốt đang đội được viết số nào?",
             "answer": "2,2032,2028,4,2030",
-            "guidance": "Hai số chẵn liên tiếp cách nhau 2 đơn vị. Em hãy lấy số chẵn lớn trừ đi số chẵn bé rồi tìm số ở giữa hai số chẵn đó nhé!",
+            "guidance": "Hai số chẵn liên tiếp cách nhau 2 đơn vị.<br>Em hãy kiểm tra hiệu giữa hai số trên mũ của Việt và Nam rồi tìm số chẵn nằm ở chính giữa nhé!",
             "solution": "Các số cần điền là: 2; 2 032; 2 028; 4; 2 030."
         }
     ],
     "quizPool": [
-        { "question": "Số 'Ba mươi triệu không nghìn tám trăm hai mươi mốt' viết là:", "options": ["30 008 021", "30 800 021", "30 008 210", "30 080 021"], "answer": 0 },
+        { "question": "Số 'Ba mươi triệu không trăm linh tám nghìn không trăm hai mươi mốt' viết là:", "options": ["30 008 021", "30 800 021", "30 008 210", "30 080 021"], "answer": 0 },
         { "question": "Trong số 820 015, chữ số 2 có giá trị là:", "options": ["20", "200", "20 000", "200 000"], "answer": 2 },
         { "question": "Số 1 200 324 đọc là:", "options": ["Một triệu hai trăm nghìn ba trăm hai mươi bốn", "Một triệu hai trăm ba mươi bốn", "Mười hai triệu ba trăm hai mươi bốn", "Một triệu hai trăm nghìn ba trăm hai bốn"], "answer": 0 },
         { "question": "Điền số vào chỗ trống: 504 842 = 500 000 + 4 000 + ... + 40 + 2", "options": ["8", "80", "800", "8 000"], "answer": 2 },
@@ -582,7 +582,13 @@ export const lesson1 = {
 
             function normalize(str) {
                 if (!str) return '';
-                return str.toLowerCase().replace(/\s+/g, '').replace(/,/g, '').replace(/\./g, '').trim();
+                return str.toLowerCase()
+                    .replace(/linh/g, 'lẻ')
+                    .replace(/tư/g, 'bốn')
+                    .replace(/\s+/g, '')
+                    .replace(/,/g, '')
+                    .replace(/\./g, '')
+                    .trim();
             }
 
             window.check_1_1b = function() {
@@ -672,7 +678,7 @@ export const lesson1 = {
             };
         </script>
     `,
-    "quizPool": [...metadata.quizPool].sort(() => Math.random() - 0.5).slice(0, 10),
+    "quizPool": metadata.quizPool,
     "metadata": metadata
 };
 

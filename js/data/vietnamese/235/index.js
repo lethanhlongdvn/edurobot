@@ -68,7 +68,7 @@ export const lesson235 = {
                 <div class="space-y-8">
                     <!-- Minh họa sách giáo khoa -->
                     <div class="w-full max-w-lg mx-auto aspect-[16/9] bg-gradient-to-br from-blue-50 to-sky-100 rounded-3xl border-4 border-white shadow-lg overflow-hidden relative group">
-                        <img src="assets/images/thanh_pho_mat_xda.png" alt="Mô hình thiết kế ô hướng dương che nắng tại Mát-xđa" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.src='placeholders/masdar_city.png'; this.onerror=null;">
+                        <img src="assets/images/thanh_pho_mat_xda.png" alt="Mô hình thiết kế ô hướng dương che nắng tại Mát-xđa" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.src='assets/images/235/masdar_city.png'; this.onerror=null;">
                     </div>
 
                     <h4 class="text-3xl md:text-4xl font-black text-blue-600 text-center leading-tight mb-8">

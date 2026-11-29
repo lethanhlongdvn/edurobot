@@ -70,11 +70,7 @@
             <div>
                 <label class="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2">Chọn Lớp học:</label>
                 <select id="classFilter" onchange="renderCards()" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 text-sm font-bold text-slate-700 focus:border-blue-500 outline-none">
-                    <option value="all">Tất cả các lớp (108 học sinh)</option>
-                    <option value="5/1">Lớp 5/1 (15 học sinh)</option>
-                    <option value="5/2">Lớp 5/2 (33 học sinh)</option>
-                    <option value="5/3">Lớp 5/3 (34 học sinh)</option>
-                    <option value="5/4">Lớp 5/4 (26 học sinh)</option>
+                    <option value="all">Đang tải danh sách lớp...</option>
                 </select>
             </div>
 
@@ -111,10 +107,29 @@
             try {
                 const res = await fetch('../students_data.json');
                 studentsList = await res.json();
+                populateClassFilter();
             } catch (e) {
                 console.error("Không nạp được students_data.json", e);
             }
             renderCards();
+        }
+
+        function populateClassFilter() {
+            const select = document.getElementById('classFilter');
+            if (!select) return;
+
+            const classCounts = {};
+            studentsList.forEach(s => {
+                const cls = s.studentClass || 'Khác';
+                classCounts[cls] = (classCounts[cls] || 0) + 1;
+            });
+
+            const sortedClasses = Object.keys(classCounts).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+            let optionsHtml = `<option value="all">Tất cả các lớp (${studentsList.length} học sinh)</option>`;
+            sortedClasses.forEach(cls => {
+                optionsHtml += `<option value="${cls}">Lớp ${cls} (${classCounts[cls]} học sinh)</option>`;
+            });
+            select.innerHTML = optionsHtml;
         }
 
         window.renderCards = function() {

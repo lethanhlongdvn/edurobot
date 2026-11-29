@@ -50,7 +50,7 @@ export const lesson156 = {
 
                     <!-- Minh họa Dế Choắt -->
                     <div class="text-center flex flex-col justify-center items-center bg-gray-50 rounded-3xl p-4 border border-gray-100">
-                        <img src="hinh_anh/tiengviet_5_2/156/de_choat.png" alt="Dế Choắt" class="max-h-48 object-contain rounded-2xl shadow-md border-2 border-white">
+                        <img src="assets/images/tiengviet_5_2/156/de_choat.png" alt="Dế Choắt" class="max-h-48 object-contain rounded-2xl shadow-md border-2 border-white">
                         <p class="text-gray-500 font-bold text-lg mt-2">Dế Choắt trong truyện Dế Mèn Phiêu Lưu Ký</p>
                     </div>
                 </div>
@@ -170,7 +170,7 @@ export const lesson156 = {
                             </div>
                         </div>
                         <div class="text-center hidden lg:block bg-white p-3 rounded-2xl shadow-sm border">
-                            <img src="hinh_anh/tiengviet_5_2/156/thach_sanh.png" alt="Thạch Sanh" class="max-h-36 object-contain rounded-xl">
+                            <img src="assets/images/tiengviet_5_2/156/thach_sanh.png" alt="Thạch Sanh" class="max-h-36 object-contain rounded-xl">
                         </div>
                     </div>
 
@@ -191,7 +191,7 @@ export const lesson156 = {
                             </div>
                         </div>
                         <div class="text-center hidden lg:block bg-white p-3 rounded-2xl shadow-sm border">
-                            <img src="hinh_anh/tiengviet_5_2/156/cay_sau_sau.png" alt="Cây sau sau" class="max-h-36 object-contain rounded-xl">
+                            <img src="assets/images/tiengviet_5_2/156/cay_sau_sau.png" alt="Cây sau sau" class="max-h-36 object-contain rounded-xl">
                         </div>
                     </div>
 

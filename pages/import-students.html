@@ -132,12 +132,11 @@
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-900/80 sticky top-0 uppercase tracking-widest text-[9px] font-black text-slate-400 border-b border-white/10">
                             <tr>
-                                <th class="p-3 text-center w-12">STT</th>
+                                <th class="p-3 text-center w-16">STT lớp</th>
                                 <th class="p-3">Họ và tên</th>
-                                <th class="p-3 text-center">Ngày sinh</th>
+                                <th class="p-3 text-center">Giới tính</th>
                                 <th class="p-3 text-center">Lớp</th>
-                                <th class="p-3">Email tạo tự động</th>
-                                <th class="p-3 text-center">Mật khẩu</th>
+                                <th class="p-3">Email đăng nhập</th>
                             </tr>
                         </thead>
                         <tbody id="student-preview-list" class="divide-y divide-white/5"></tbody>
@@ -218,7 +217,6 @@
 
             parsedStudents = [];
             const defaultSchool = document.getElementById('default-school').value.trim() || "Tiểu học Đỗ Văn Nại";
-            const defaultPassword = document.getElementById('default-password').value.trim() || "123456";
 
             for (let f of files) {
                 let inferredClass = "5/1";
@@ -227,27 +225,48 @@
 
                 const data = await f.arrayBuffer();
                 const workbook = XLSX.read(data, { cellDates: true });
+                const sheetsToRead = workbook.SheetNames.includes('DanhSachHocSinh')
+                    ? ['DanhSachHocSinh']
+                    : workbook.SheetNames;
 
-                for (const sheetName of workbook.SheetNames) {
+                for (const sheetName of sheetsToRead) {
                     const sheet = workbook.Sheets[sheetName];
                     const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
                     if (!rows || !rows.length) continue;
 
+                    let detectedSchool = defaultSchool;
+                    for (let r = 0; r < Math.min(5, rows.length); r++) {
+                        for (const cell of (rows[r] || [])) {
+                            if (!cell) continue;
+                            const t = String(cell).trim();
+                            if (t.toLowerCase().includes('trường') && t.toLowerCase().includes('tiểu học')) {
+                                detectedSchool = t.replace(/^trường\s+/i, '').trim();
+                                if (detectedSchool === detectedSchool.toUpperCase()) {
+                                    detectedSchool = detectedSchool
+                                        .toLowerCase()
+                                        .replace(/(^|\s)\S/g, l => l.toUpperCase())
+                                        .replace(/\bHọc\b/g, 'học');
+                                }
+                                break;
+                            }
+                        }
+                    }
+
                     let headerIdx = -1;
-                    let nameCol = -1, lastCol = -1, firstCol = -1, dobCol = -1, classCol = -1, genderCol = -1;
+                    let nameCol = -1, lastCol = -1, firstCol = -1, classCol = -1, genderCol = -1, statusCol = -1;
 
                     for (let i = 0; i < rows.length; i++) {
-                        const rowStr = rows[i].join(' ').toLowerCase();
+                        const rowStr = (rows[i] || []).join(' ').toLowerCase();
                         if (rowStr.includes('họ và tên') || rowStr.includes('họ tên') || rowStr.includes('tên học sinh')) {
                             headerIdx = i;
                             rows[i].forEach((c, idx) => {
                                 const txt = String(c || '').trim().toLowerCase();
-                                if (txt.includes('họ và tên') || txt.includes('họ tên')) nameCol = idx;
-                                else if (txt.includes('họ')) lastCol = idx;
-                                else if (txt === 'tên') firstCol = idx;
-                                else if (txt.includes('ngày sinh') || txt.includes('ngaysinh') || txt === 'ns') dobCol = idx;
-                                else if (txt.includes('lớp')) classCol = idx;
-                                else if (txt.includes('nữ') || txt.includes('giới tính')) genderCol = idx;
+                                if (nameCol === -1 && (txt.includes('họ và tên') || txt.includes('họ tên') || txt.includes('tên học sinh')) && !txt.includes('cha') && !txt.includes('mẹ') && !txt.includes('bảo hộ') && !txt.includes('giám hộ')) nameCol = idx;
+                                else if (lastCol === -1 && (txt === 'họ' || txt === 'họ đệm' || txt === 'họ lót')) lastCol = idx;
+                                else if (firstCol === -1 && txt === 'tên') firstCol = idx;
+                                else if (classCol === -1 && ((txt.includes('lớp') && !txt.includes('chuyển') && !txt.includes('mg')) || txt === 'class')) classCol = idx;
+                                else if (genderCol === -1 && (txt.includes('nữ') || txt.includes('giới tính'))) genderCol = idx;
+                                else if (statusCol === -1 && txt.includes('trạng thái')) statusCol = idx;
                             });
                             break;
                         }
@@ -255,9 +274,19 @@
 
                     if (headerIdx === -1) headerIdx = 0;
 
+                    const sheetRows = [];
+                    let hasXGender = false;
+                    let hasExplicitNam = false;
+
                     for (let r = headerIdx + 1; r < rows.length; r++) {
                         const row = rows[r];
                         if (!row || !row.length) continue;
+
+                        const statusVal = statusCol !== -1 && row[statusCol] ? String(row[statusCol]).trim().toLowerCase() : '';
+                        const rowText = row.join(' ').toLowerCase();
+                        if (statusVal.includes('chuyển đi') || statusVal.includes('nghỉ học') || statusVal.includes('bỏ học') || rowText.includes('chuyển đi')) {
+                            continue;
+                        }
 
                         let fullName = "";
                         if (nameCol !== -1 && row[nameCol]) fullName = String(row[nameCol]).trim();
@@ -267,18 +296,25 @@
 
                         if (!fullName || fullName.length < 2 || !isNaN(fullName)) continue;
 
-                        const dob = dobCol !== -1 ? formatDob(row[dobCol]) : "";
                         let studentClass = inferredClass;
                         if (classCol !== -1 && row[classCol]) studentClass = String(row[classCol]).trim();
 
-                        let gender = "N/A";
-                        if (genderCol !== -1 && row[genderCol]) {
-                            const g = String(row[genderCol]).toLowerCase();
-                            if (g === 'x' || g.includes('nữ')) gender = 'Nữ';
-                            else if (g.includes('nam')) gender = 'Nam';
-                        }
+                        const rawGender = (genderCol !== -1 && row[genderCol] !== undefined && row[genderCol] !== null)
+                            ? String(row[genderCol]).trim().toLowerCase()
+                            : '';
+                        if (rawGender === 'x') hasXGender = true;
+                        else if (rawGender.includes('nam')) hasExplicitNam = true;
 
-                        let email = generateEmail(fullName, studentClass);
+                        sheetRows.push({ fullName, studentClass, rawGender, school: detectedSchool });
+                    }
+
+                    for (const item of sheetRows) {
+                        let gender = "N/A";
+                        if (item.rawGender === 'x' || item.rawGender.includes('nữ') || item.rawGender === 'nu') gender = 'Nữ';
+                        else if (item.rawGender.includes('nam')) gender = 'Nam';
+                        else if (hasXGender && !hasExplicitNam && item.rawGender === '') gender = 'Nam';
+
+                        let email = generateEmail(item.fullName, item.studentClass);
                         let counter = 1;
                         const baseEmail = email;
                         while (parsedStudents.some(s => s.email === email)) {
@@ -288,13 +324,12 @@
                         }
 
                         parsedStudents.push({
-                            stt: parsedStudents.length + 1,
-                            name: fullName,
-                            dob: dob,
-                            studentClass: studentClass,
-                            school: defaultSchool,
+                            stt: 0,
+                            globalStt: 0,
+                            name: item.fullName,
+                            studentClass: item.studentClass,
+                            school: item.school,
                             email: email,
-                            tempPassword: defaultPassword,
                             approved: true,
                             role: 'student',
                             gender: gender
@@ -303,10 +338,18 @@
                 }
             }
 
+            parsedStudents.sort((a, b) => a.studentClass.localeCompare(b.studentClass, 'vi', { numeric: true }));
+            const classCounters = {};
+            parsedStudents.forEach((s, idx) => {
+                classCounters[s.studentClass] = (classCounters[s.studentClass] || 0) + 1;
+                s.stt = classCounters[s.studentClass];
+                s.globalStt = idx + 1;
+            });
+
             renderPreview();
         }
 
-        // Render bảng xem trước
+        // Render bảng xem trước (không hiển thị ngày sinh / mật khẩu)
         function renderPreview() {
             const tableContainer = document.getElementById('preview-table-container');
             const controls = document.getElementById('preview-controls');
@@ -323,22 +366,32 @@
             controls.classList.remove('hidden');
             countDisplay.textContent = `📋 Tìm thấy ${parsedStudents.length} học sinh`;
 
-            tbody.innerHTML = parsedStudents.map((s, idx) => `
+            tbody.innerHTML = parsedStudents.map((s) => `
                 <tr class="student-row">
-                    <td class="p-3 text-center text-slate-500 font-bold">${idx + 1}</td>
+                    <td class="p-3 text-center text-slate-400 font-bold">${s.stt}</td>
                     <td class="p-3 font-black text-white">${s.name}</td>
-                    <td class="p-3 text-center font-mono text-slate-400">${s.dob || '—'}</td>
+                    <td class="p-3 text-center font-bold text-slate-300">${s.gender || '—'}</td>
                     <td class="p-3 text-center font-bold text-blue-400">${s.studentClass}</td>
                     <td class="p-3 font-mono text-slate-300">${s.email}</td>
-                    <td class="p-3 text-center font-mono text-amber-400">${s.tempPassword}</td>
                 </tr>
             `).join('');
         }
 
-        // Tải file students_data.json về máy
+        // Tải file students_data.json bản public an toàn (đã lọc PII)
         function downloadJsonFile() {
             if (!parsedStudents.length) return;
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(parsedStudents, null, 2));
+            const cleanData = parsedStudents.map((s, idx) => ({
+                stt: s.stt,
+                globalStt: s.globalStt || (idx + 1),
+                name: s.name,
+                studentClass: s.studentClass,
+                school: s.school,
+                email: s.email,
+                approved: s.approved !== false,
+                role: s.role || 'student',
+                gender: s.gender || 'N/A'
+            }));
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cleanData, null, 2));
             const downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute("href", dataStr);
             downloadAnchor.setAttribute("download", "students_data.json");
@@ -347,7 +400,7 @@
             downloadAnchor.remove();
         }
 
-        // Nạp học sinh lên Firebase
+        // Nạp học sinh lên Firebase (không lưu tempPassword)
         async function uploadStudentsToFirebase() {
             if (!parsedStudents.length) return;
             if (!confirm(`Bạn có chắc chắn muốn nạp ${parsedStudents.length} học sinh này lên Firebase?`)) return;
@@ -368,13 +421,12 @@
                         displayName: s.name,
                         name: s.name,
                         email: s.email,
-                        dob: s.dob,
+                        stt: s.stt,
                         studentClass: s.studentClass,
                         school: s.school,
                         role: 'student',
                         approved: true,
-                        tempPassword: s.tempPassword,
-                        gender: s.gender,
+                        gender: s.gender || 'N/A',
                         createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
 

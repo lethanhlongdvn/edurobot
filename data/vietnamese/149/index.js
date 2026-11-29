@@ -106,6 +106,56 @@ export const lesson149 = {
                         "Nếu học giỏi thì có thưởng."
                 ],
                 "answer": 1
+        },
+        {
+                "question": "Trong câu ghép 'Nếu trời nắng đẹp thì lớp em sẽ đi tham quan.', cặp kết từ biểu thị quan hệ gì?",
+                "options": [
+                        "Nguyên nhân – Kết quả",
+                        "Điều kiện (giả thiết) – Kết quả",
+                        "Tương phản",
+                        "Tăng tiến"
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Các vế trong câu ghép 'Mặt trời lên, sương tan dần, chim hót líu lo.' được nối với nhau bằng cách nào?",
+                "options": [
+                        "Nối bằng cặp kết từ",
+                        "Nối bằng một kết từ",
+                        "Nối trực tiếp (dùng dấu phẩy)",
+                        "Nối bằng cặp từ hô ứng"
+                ],
+                "answer": 2
+        },
+        {
+                "question": "Cặp kết từ nào thích hợp để điền vào câu: '... đường xa ... các bạn vẫn đến lớp đúng giờ.'?",
+                "options": [
+                        "Vì ... nên ...",
+                        "Tuy ... nhưng ...",
+                        "Nếu ... thì ...",
+                        "Hễ ... là ..."
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Điền từ hô ứng thích hợp vào câu: 'Mưa ... to, gió ... thổi mạnh.'",
+                "options": [
+                        "tuy ... nhưng ...",
+                        "càng ... càng ...",
+                        "vì ... nên ...",
+                        "nếu ... thì ..."
+                ],
+                "answer": 1
+        },
+        {
+                "question": "Câu ghép nào dưới đây có 2 vế nối với nhau bằng một kết từ?",
+                "options": [
+                        "Trời nắng gắt, cây cối héo rũ.",
+                        "Lan chăm học nên bạn ấy đạt kết quả cao.",
+                        "Gió vừa thổi, lá đã rơi.",
+                        "Những bông hoa nở rộ trong vườn."
+                ],
+                "answer": 1
         }
 ]
 };

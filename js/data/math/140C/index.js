@@ -176,7 +176,23 @@ const metadata = {
             "solution": "<div class='math-solution space-y-4 p-8 bg-blue-50 rounded-[3rem] border-2 border-blue-100 shadow-sm text-xl md:text-3xl shadow-sm'><div class='font-black text-orange-700 underline mb-2'>Bài giải</div><div class='text-slate-800 font-bold'>Tổng vận tốc: 90 km/h. Thời gian đi: 180 : 90 = 2 giờ. Hai xe gặp nhau lúc:</div><div class='text-slate-900 font-black italic text-xl md:text-3xl'>8 giờ + 2 giờ = 10 giờ</div><div class='text-slate-900 font-black pt-4 border-t border-orange-200 mt-4'>Đáp số: 10 giờ</div></div>"
         }
     ],
-    "quizPool": []
+    "quizPool": [
+        { "question": "Một xe ô tô điện đi được 36 km trong 45 phút. Vận tốc của xe là:", "options": ["42 km/h", "48 km/h", "54 km/h", "60 km/h"], "answer": 1 },
+        { "question": "Một vận động viên chạy 100 m hết 12,5 giây. Vận tốc chạy của vận động viên là:", "options": ["8 m/s", "10 m/s", "12 m/s", "12,5 m/s"], "answer": 0 },
+        { "question": "Một tàu hỏa đi với vận tốc 54 km/h. Trong 2 giờ 20 phút tàu đi được:", "options": ["108 km", "118 km", "126 km", "135 km"], "answer": 2 },
+        { "question": "Đổi vận tốc 15 m/s sang đơn vị km/h ta được:", "options": ["45 km/h", "54 km/h", "60 km/h", "72 km/h"], "answer": 1 },
+        { "question": "Một xe tải đi 140 km với vận tốc 40 km/h. Thời gian xe tải đi hết quãng đường là:", "options": ["3 giờ", "3,5 giờ", "4 giờ", "4,5 giờ"], "answer": 1 },
+        { "question": "Thời gian 2,25 giờ bằng:", "options": ["2 giờ 15 phút", "2 giờ 25 phút", "2 giờ 30 phút", "2 giờ 45 phút"], "answer": 0 },
+        { "question": "Một người đi xe đạp với vận tốc 15 km/h trong 40 phút. Quãng đường đi được là:", "options": ["6 km", "10 km", "12 km", "15 km"], "answer": 1 },
+        { "question": "Hai tỉnh A và B cách nhau 180 km. Ô tô (50 km/h) và xe máy (40 km/h) đi ngược chiều cùng lúc. Sau bao lâu hai xe gặp nhau?", "options": ["1,5 giờ", "2 giờ", "2,5 giờ", "3 giờ"], "answer": 1 },
+        { "question": "Một ô tô xuất phát lúc 6 giờ 30 phút, đi với vận tốc 60 km/h trên quãng đường 150 km (không nghỉ). Ô tô đến nơi lúc:", "options": ["8 giờ 30 phút", "8 giờ 45 phút", "9 giờ", "9 giờ 30 phút"], "answer": 2 },
+        { "question": "Vận tốc của người đi bộ là 5 km/h, của người đi xe đạp là 15 km/h. Tỉ số vận tốc giữa người đi bộ và người đi xe đạp là:", "options": ["1/3", "1/2", "2/3", "3/1"], "answer": 0 },
+        { "question": "Trên cùng một quãng đường, nếu vận tốc tăng lên 2 lần thì thời gian đi sẽ:", "options": ["Tăng lên 2 lần", "Giảm đi 2 lần", "Không thay đổi", "Giảm đi 4 lần"], "answer": 1 },
+        { "question": "Một máy bay bay với vận tốc 720 km/h trong 1 giờ 15 phút. Quãng đường máy bay bay được là:", "options": ["750 km", "840 km", "900 km", "960 km"], "answer": 2 },
+        { "question": "Đổi 1 phút 30 giây sang đơn vị giây ta được:", "options": ["60 giây", "90 giây", "100 giây", "130 giây"], "answer": 1 },
+        { "question": "Ô tô đi 40 km đầu với vận tốc 40 km/h, đi 40 km sau với vận tốc 80 km/h. Tổng thời gian ô tô đã đi là:", "options": ["1 giờ", "1,5 giờ", "2 giờ", "2,5 giờ"], "answer": 1 },
+        { "question": "Một con báo chạy 1 200 m trong 40 giây. Vận tốc của con báo là:", "options": ["20 m/s", "25 m/s", "30 m/s", "40 m/s"], "answer": 2 }
+    ]
 };
 
 export const lesson140C = {
@@ -240,7 +256,7 @@ export const lesson140C = {
                              isCorrect = (input === "10" || input === "10:00" || input === "10h" || input.includes("10 giờ"));
                         }
 
-                        window.showMathFeedback(isCorrect, metadata.solution, metadata.guidance);
+                        window.showMathFeedback(isCorrect, metadata.answer, input, metadata.guidance, metadata.solution);
                         if (window.submitMathLesson) window.submitMathLesson("Bài 140C - ${ex.title}: " + input, "${ex.title}", "ans-140C-${index}");
                     };
                 `).join('\n')}

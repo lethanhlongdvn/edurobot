@@ -3,14 +3,16 @@
  * Handles data fetching, processing, and rendering for teacher-tiengviet.html
  */
 
-import { parseScore, formatTimeTaken } from './utils.js';
+import { parseScore, formatTimeTaken, showToast } from './utils.js';
 import { vietnameseManifest } from '../data/vietnamese/manifest.js';
 
 import { renderScoreChart as renderScoreChartModule } from './dashboard-chart.js';
 import { exportToExcel as excelExport } from './dashboard-export.js';
 import { renderTable, sortData } from './dashboard-table.js';
+import { classifyStudentTT27, calculateTT27Summary, renderTT27FilterBar, buildParentZaloSummary } from './dashboard-tt27.js';
 
 let allQuizData = [];
+let currentTT27Filter = 'ALL';
 let rawStudents = [];
 let rawCungCo = [];
 let rawLuyenTapEssays = [];
@@ -183,6 +185,26 @@ export function initRealtime() {
 /**
  * Main render function.
  */
+function getFilteredVnData() {
+    if (currentTT27Filter === 'ALL') return allQuizData;
+    return allQuizData.filter(d => classifyStudentTT27(d, 'Tiếng Việt').code === currentTT27Filter);
+}
+
+function copyVnZaloReport(filters) {
+    const text = buildParentZaloSummary(allQuizData, 'Tiếng Việt', {
+        className: filters?.class,
+        week: filters?.week,
+        period: filters?.period
+    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Đã sao chép báo cáo gửi phụ huynh!'))
+            .catch(() => prompt('Sao chép báo cáo Zalo lớp:', text));
+    } else {
+        prompt('Sao chép báo cáo Zalo lớp:', text);
+    }
+}
+
 export function renderStats() {
     const ind = document.getElementById('loading-indicator');
     if (ind) ind.classList.remove('hidden');
@@ -201,9 +223,22 @@ export function renderStats() {
         allQuizData = uniqueData;
         window.currentSortedExKeys = sortedExKeys;
 
+        const tt27Summary = calculateTT27Summary(uniqueData);
+        renderTT27FilterBar(
+            'tt27-summary-bar',
+            tt27Summary,
+            currentTT27Filter,
+            (code) => {
+                currentTT27Filter = code;
+                renderStats();
+            },
+            () => copyVnZaloReport(filters)
+        );
+
         // Render UI using shared Table module
-        renderTable(uniqueData, sortedExKeys, { 
+        renderTable(getFilteredVnData(), sortedExKeys, { 
             theme: 'blue',
+            subjectLabel: 'Tiếng Việt',
             onSort: (key) => sortTableBy(key) 
         });
         
@@ -346,8 +381,9 @@ function updateStatCards(uniqueData, filteredCount) {
 export function sortTableBy(key) {
     if (!allQuizData.length) return;
     sortData(allQuizData, key);
-    renderTable(allQuizData, window.currentSortedExKeys, { 
+    renderTable(getFilteredVnData(), window.currentSortedExKeys, { 
         theme: 'blue',
+        subjectLabel: 'Tiếng Việt',
         onSort: (k) => sortTableBy(k)
     });
 }

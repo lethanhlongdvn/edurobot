@@ -37,7 +37,12 @@ const metadata = {
         { "question": "Diện tích toàn phần của hình hộp chữ nhật có ba kích thước 2 cm, 3 cm, 4 cm là?", "options": ["52 cm²", "24 cm²", "48 cm²", "26 cm²"], "answer": 0, "level": "hard" },
         { "question": "Khi tăng cả ba kích thước của hình hộp chữ nhật lên 2 lần thì diện tích toàn phần tăng lên mấy lần?", "options": ["2 lần", "4 lần", "6 lần", "8 lần"], "answer": 1, "level": "hard" },
         { "question": "Một hình hộp chữ nhật có diện tích toàn phần 200 dm², diện tích xung quanh 120 dm². Diện tích một mặt đáy là?", "options": ["80 dm²", "40 dm²", "20 dm²", "60 dm²"], "answer": 1, "level": "medium" },
-        { "question": "Đơn vị đo diện tích nào sau đây là lớn nhất?", "options": ["dm²", "cm²", "m²", "mm²"], "answer": 2, "level": "easy" }
+        { "question": "Đơn vị đo diện tích nào sau đây là lớn nhất?", "options": ["dm²", "cm²", "m²", "mm²"], "answer": 2, "level": "easy" },
+        { "question": "Tính diện tích toàn phần hình hộp chữ nhật có Sxq = 84 dm² và diện tích một mặt đáy là 15 dm²:", "options": ["99 dm²", "114 dm²", "124 dm²", "168 dm²"], "answer": 1, "level": "easy" },
+        { "question": "Một bể cá không nắp dạng hình hộp chữ nhật dài 10 dm, rộng 5 dm, cao 4 dm. Diện tích kính làm bể là?", "options": ["120 dm²", "170 dm²", "220 dm²", "200 dm²"], "answer": 1, "level": "hard" },
+        { "question": "Diện tích toàn phần hình hộp chữ nhật có chiều dài 4 cm, chiều rộng 3 cm, chiều cao 5 cm là?", "options": ["70 cm²", "82 cm²", "94 cm²", "60 cm²"], "answer": 2, "level": "medium" },
+        { "question": "Một cái thùng tôn có nắp dài 6 dm, rộng 4 dm, cao 5 dm. Diện tích tôn cần dùng để làm thùng là?", "options": ["100 dm²", "124 dm²", "148 dm²", "120 dm²"], "answer": 2, "level": "medium" },
+        { "question": "Hình hộp chữ nhật có diện tích toàn phần 150 cm² và diện tích hai đáy là 50 cm². Diện tích xung quanh là?", "options": ["50 cm²", "100 cm²", "125 cm²", "200 cm²"], "answer": 1, "level": "medium" }
     ]
 };
 

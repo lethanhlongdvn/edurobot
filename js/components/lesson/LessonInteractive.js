@@ -1,25 +1,29 @@
 // js/components/lesson/LessonInteractive.js
 export const LessonInteractive = {
     // ========================================================================
-    // KÉO THẢ (Drag & Drop)
+    // KÉO THẢ & CHẠM CẢM ỨNG (Drag & Drop + Tap-to-Place)
     // ========================================================================
-    renderDragDropFormula(id, title, parts, options) {
-        // parts: array of strings with [[slot]] placeholders
-        // options: array of strings for the bank
-        const state = { parts, options };
-        const safeOptions = JSON.stringify(options).replace(/"/g, '&quot;');
+    _selectedDrag: null,
 
-        const contentHtml = parts.map((part, pIdx) => {
+    renderDragDropFormula(id, title, parts, options, expectedAnswers = null) {
+        if (typeof window !== 'undefined') {
+            window[`ddConfig_${id}`] = { expectedAnswers, title };
+        }
+
+        const contentHtml = parts.map((part) => {
             return part.replace(/\[\[slot\]\]/g, () => {
-                return `<div class="dd-slot inline-flex items-center justify-center min-w-[60px] h-10 border-2 border-dashed border-blue-300 rounded-lg bg-blue-50/50 mx-1 transition-all" 
-                    ondragover="event.preventDefault()" ondrop="Lesson.drop(event, '${id}')"></div>`;
+                return `<div class="dd-slot inline-flex items-center justify-center min-w-[72px] min-h-[44px] px-3 py-1 border-2 border-dashed border-blue-300 rounded-xl bg-blue-50/50 mx-1 cursor-pointer transition-all" 
+                    ondragover="event.preventDefault()" ondrop="Lesson.drop(event, '${id}')" onclick="Lesson.placeIntoSlot(this, '${id}')"></div>`;
             });
         }).join('<br>');
 
-        const optionsHtml = options.map((opt, oIdx) => `
-            <div class="dd-option px-4 py-2 bg-white border-2 border-blue-100 rounded-xl shadow-sm cursor-grab active:cursor-grabbing font-bold text-blue-600 hover:border-blue-400 hover:shadow-md transition-all whitespace-nowrap" 
-                draggable="true" ondragstart="Lesson.drag(event)" data-value="${opt}">${opt}</div>
-        `).join('');
+        const optionsHtml = options.map((opt) => {
+            const safeAttr = String(opt).replace(/"/g, '&quot;');
+            return `
+            <div class="dd-option px-4 py-2.5 bg-white border-2 border-blue-100 rounded-xl shadow-sm cursor-pointer md:cursor-grab active:cursor-grabbing font-bold text-blue-600 hover:border-blue-400 hover:shadow-md transition-all whitespace-nowrap select-none" 
+                draggable="true" ondragstart="Lesson.drag(event)" onclick="Lesson.selectDragOption(this, '${id}')" data-value="${safeAttr}">${opt}</div>
+        `;
+        }).join('');
 
         return `
         <div class="dd-exercise p-6 md:p-8 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-900 rounded-[32px] shadow-sm border border-blue-100 dark:border-slate-700 mt-6 animate-fade-in" id="dd-ex-${id}">
@@ -33,18 +37,77 @@ export const LessonInteractive = {
             </div>
 
             <div class="bg-blue-100/30 dark:bg-slate-800/30 p-4 rounded-2xl">
-                <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-3">🏷️ Kéo các nhãn này vào ô trống</p>
+                <p class="text-xs font-black text-blue-600 dark:text-blue-300 uppercase tracking-wider mb-3">🏷️ Kéo thả hoặc Chạm vào nhãn rồi chạm vào ô trống</p>
                 <div class="flex flex-wrap gap-3 justify-center">
                     ${optionsHtml}
                 </div>
             </div>
 
-            <div class="mt-8 flex items-center gap-4">
-                <button onclick="Lesson.clearSlots('${id}')" class="px-6 py-3 bg-white border-2 border-gray-200 text-gray-500 font-bold rounded-xl hover:bg-gray-50 transition-all font-bold">Làm lại</button>
+            <div class="mt-8 flex flex-wrap items-center gap-4">
+                <button onclick="Lesson.clearSlots('${id}')" class="px-6 py-3 bg-white border-2 border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition-all">Làm lại</button>
                 <button onclick="Lesson.checkDragDrop('${id}')" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-lg transition-all active:scale-95 text-lg">Kiểm Tra</button>
             </div>
         </div>
         `;
+    },
+
+    selectDragOption(el, id) {
+        if (!el) return;
+        const container = el.closest('.dd-exercise') || (id ? document.getElementById(`dd-ex-${id}`) : null);
+        if (this._selectedDrag && this._selectedDrag.el === el) {
+            el.classList.remove('ring-4', 'ring-amber-400', 'scale-105', 'border-amber-400');
+            this._selectedDrag = null;
+            return;
+        }
+        if (container) {
+            container.querySelectorAll('.dd-option').forEach(opt => {
+                opt.classList.remove('ring-4', 'ring-amber-400', 'scale-105', 'border-amber-400');
+            });
+        } else if (this._selectedDrag?.el) {
+            this._selectedDrag.el.classList.remove('ring-4', 'ring-amber-400', 'scale-105', 'border-amber-400');
+        }
+        el.classList.add('ring-4', 'ring-amber-400', 'scale-105', 'border-amber-400');
+        this._selectedDrag = { id: id || null, value: el.dataset.value || el.textContent.trim(), el };
+    },
+
+    placeIntoSlot(slot, id) {
+        if (!slot) return;
+        if (this._selectedDrag && (!id || !this._selectedDrag.id || this._selectedDrag.id === id)) {
+            const val = this._selectedDrag.value;
+            slot.innerText = val;
+            slot.dataset.value = val;
+            slot.classList.remove('border-dashed', 'bg-blue-50/50', 'bg-emerald-600', 'bg-amber-500');
+            slot.classList.add('bg-blue-600', 'text-white', 'border-solid', 'scale-105');
+            setTimeout(() => slot.classList.remove('scale-105'), 200);
+            this._selectedDrag.el.classList.remove('ring-4', 'ring-amber-400', 'scale-105', 'border-amber-400');
+            this._selectedDrag = null;
+            if (window.Quiz && typeof window.Quiz.playSFX === 'function') window.Quiz.playSFX('correct');
+        } else if (slot.dataset.value) {
+            slot.innerText = '';
+            delete slot.dataset.value;
+            slot.classList.add('border-dashed', 'bg-blue-50/50');
+            slot.classList.remove('bg-blue-600', 'text-white', 'border-solid', 'bg-emerald-600', 'bg-amber-500');
+        }
+    },
+
+    _initTouchDragDrop() {
+        if (typeof document === 'undefined' || document._edurobotTouchDragInit) return;
+        document._edurobotTouchDragInit = true;
+        document.addEventListener('click', (e) => {
+            const opt = e.target.closest('.dd-option');
+            if (opt && !opt.getAttribute('onclick')) {
+                const container = opt.closest('[id^="dd-ex-"]');
+                const exId = container ? container.id.replace('dd-ex-', '') : null;
+                this.selectDragOption(opt, exId);
+                return;
+            }
+            const slot = e.target.closest('.dd-slot');
+            if (slot && !slot.getAttribute('onclick')) {
+                const container = slot.closest('[id^="dd-ex-"]');
+                const exId = container ? container.id.replace('dd-ex-', '') : null;
+                this.placeIntoSlot(slot, exId);
+            }
+        });
     },
 
     drag(ev) {
@@ -60,7 +123,7 @@ export const LessonInteractive = {
         if (slot) {
             slot.innerText = data;
             slot.dataset.value = data;
-            slot.classList.remove('border-dashed', 'bg-blue-50/50');
+            slot.classList.remove('border-dashed', 'bg-blue-50/50', 'bg-emerald-600', 'bg-amber-500');
             slot.classList.add('bg-blue-600', 'text-white', 'border-solid', 'scale-105');
             setTimeout(() => slot.classList.remove('scale-105'), 200);
             if (window.Quiz && typeof window.Quiz.playSFX === 'function') window.Quiz.playSFX('correct');
@@ -74,14 +137,56 @@ export const LessonInteractive = {
             slot.innerText = '';
             delete slot.dataset.value;
             slot.classList.add('border-dashed', 'bg-blue-50/50');
-            slot.classList.remove('bg-blue-600', 'text-white', 'border-solid', 'bg-emerald-500', 'bg-red-500');
+            slot.classList.remove('bg-blue-600', 'text-white', 'border-solid', 'bg-emerald-500', 'bg-emerald-600', 'bg-amber-500', 'bg-red-500');
         });
+        container.querySelectorAll('.dd-option').forEach(opt => {
+            opt.classList.remove('ring-4', 'ring-amber-400', 'scale-105', 'border-amber-400');
+        });
+        if (this._selectedDrag?.id === id) this._selectedDrag = null;
     },
 
     checkDragDrop(id) {
-        // Logic check sẽ cần so sánh với data gốc, hiện tại module render truyền JSON vào script ẩn để Lesson có context
-        // Để đơn giản và nhanh, Lesson.js cũ check matching string, ta sẽ giữ logic đó
-        alert("Thầy E: 'Tính năng kiểm tra kéo thả đang được hoàn thiện dựa trên từng bài cụ thể. Em hãy tự kiểm tra xem đã hợp lý chưa nhé!'");
+        const container = document.getElementById(`dd-ex-${id}`);
+        if (!container) return;
+        const slots = Array.from(container.querySelectorAll('.dd-slot'));
+        const studentVals = slots.map(s => (s.dataset.value || s.innerText || '').trim());
+
+        if (studentVals.some(v => !v)) {
+            const msg = 'Em hãy điền đầy đủ tất cả các ô trống trước khi bấm kiểm tra nhé!';
+            if (typeof window.showMathFeedback === 'function') {
+                window.showMathFeedback(false, '', studentVals.join(', '), msg, '');
+            } else {
+                alert(msg);
+            }
+            return;
+        }
+
+        const cfg = typeof window !== 'undefined' ? window[`ddConfig_${id}`] : null;
+        if (cfg && Array.isArray(cfg.expectedAnswers) && cfg.expectedAnswers.length === slots.length) {
+            const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            let allCorrect = true;
+            slots.forEach((slot, idx) => {
+                const ok = norm(studentVals[idx]) === norm(cfg.expectedAnswers[idx]);
+                slot.classList.remove('bg-blue-600', 'bg-emerald-600', 'bg-amber-500');
+                slot.classList.add(ok ? 'bg-emerald-600' : 'bg-amber-500', 'text-white');
+                if (!ok) allCorrect = false;
+            });
+
+            const guidance = 'Có một số ô màu cam chưa khớp.<br>Em hãy đọc lại quy tắc trong phần Tìm hiểu bài, chạm vào ô chưa đúng để xóa và chọn lại nhãn phù hợp nhé!';
+            const solution = `Em đã ghép chính xác toàn bộ các vị trí:<br><b>${cfg.expectedAnswers.join(' • ')}</b><br>Tuyệt vời lắm!`;
+            if (typeof window.showMathFeedback === 'function') {
+                window.showMathFeedback(allCorrect, cfg.expectedAnswers.join(', '), studentVals.join(', '), guidance, solution);
+            }
+            if (window.Quiz && typeof window.Quiz.playSFX === 'function') {
+                window.Quiz.playSFX(allCorrect ? 'correct' : 'wrong');
+            }
+            return;
+        }
+
+        const fallbackSol = 'Em đã hoàn thành điền đầy đủ các ô!<br>Em hãy đọc nhẩm lại toàn bộ nội dung vừa ghép để kiểm tra sự hợp lý hoặc hỏi Thầy E nếu còn băn khoăn nhé.';
+        if (typeof window.showMathFeedback === 'function') {
+            window.showMathFeedback(true, '', studentVals.join(', '), '', fallbackSol);
+        }
     },
 
     // ========================================================================
