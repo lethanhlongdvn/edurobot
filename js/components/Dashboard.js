@@ -99,7 +99,7 @@ export const Dashboard = {
                     
                     <!-- Sidebar Bento Card -->
                     <aside class="lg:col-span-3 space-y-3">
-                        <div class="glass-card-premium p-3 shadow-xl shadow-indigo-500/5">
+                        <div class="hidden md:block glass-card-premium p-3 shadow-xl shadow-indigo-500/5">
                             <h3 class="text-xs font-black text-indigo-500 uppercase tracking-[0.15em] mb-3">Môn học</h3>
                             <nav class="space-y-1.5">
                                 ${subjects.filter(s => !s.externalUrl && (isAdmin || !s.hidden)).map(s => {
@@ -122,25 +122,26 @@ export const Dashboard = {
                             </nav>
                         </div>
                         
+                        <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 lg:gap-3">
                         <!-- Star Stats Bento Card -->
-                        <div class="glass-card-premium p-4 bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-200/20 group cursor-pointer" onclick="window.location.hash = (window.router && window.router.isAdmin()) ? '#/star-admin' : '#/honors'">
-                            <h3 class="text-xs font-black text-white/80 uppercase tracking-[0.12em] mb-2 flex justify-between items-center">
+                        <div class="glass-card-premium p-3 md:p-4 bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-xl shadow-orange-200/20 group cursor-pointer flex flex-col justify-between" onclick="window.location.hash = (window.router && window.router.isAdmin()) ? '#/star-admin' : '#/honors'">
+                            <h3 class="text-[11px] md:text-xs font-black text-white/90 uppercase tracking-[0.08em] md:tracking-[0.12em] mb-1.5 md:mb-2 flex justify-between items-center">
                                 Sao chăm ngoan
                                 ${isAdmin ? `<span onclick="event.stopPropagation(); window.location.hash='#/star-admin'" class="hover:scale-110 transition-transform cursor-pointer text-sm">⚙️</span>` : ''}
                             </h3>
                             ${(() => {
                                 const stats = window.StarService ? window.StarService.getStats() : { total: 0, week: 0 };
                                 return `
-                                    <div class="flex items-center gap-2.5 mb-2">
-                                        <span class="text-3xl animate-bounce-slow">⭐</span>
+                                    <div class="flex items-center gap-2 mb-1.5 md:mb-2">
+                                        <span class="text-2xl md:text-3xl animate-bounce-slow">⭐</span>
                                         <div>
-                                            <p class="text-2xl font-black leading-none">${stats.total}</p>
-                                            <p class="text-xs font-bold text-white/85 uppercase mt-0.5">Tổng số Sao</p>
+                                            <p class="text-xl md:text-2xl font-black leading-none">${stats.total}</p>
+                                            <p class="text-[10px] md:text-xs font-bold text-white/85 uppercase mt-0.5">Tổng số Sao</p>
                                         </div>
                                     </div>
-                                    <div class="flex justify-between items-center text-xs font-bold border-t border-white/25 pt-2" onclick="event.stopPropagation()">
-                                        <span>Tuần này: +${stats.week}</span>
-                                        <span onclick="document.getElementById('dashboard-leaderboard-card').classList.toggle('hidden')" class="bg-white/25 px-2.5 py-1 rounded-lg cursor-pointer hover:bg-white/40 active:scale-95 transition-transform select-none">
+                                    <div class="flex justify-between items-center gap-1 text-[11px] md:text-xs font-bold border-t border-white/25 pt-1.5 md:pt-2" onclick="event.stopPropagation()">
+                                        <span class="truncate">Tuần: +${stats.week}</span>
+                                        <span onclick="document.getElementById('dashboard-leaderboard-card').classList.toggle('hidden')" class="bg-white/25 px-2 py-1 rounded-lg cursor-pointer hover:bg-white/40 active:scale-95 transition-transform select-none shrink-0">
                                             Vinh danh 🏆
                                         </span>
                                     </div>
@@ -149,16 +150,17 @@ export const Dashboard = {
                         </div>
 
                         <!-- Mistake Notebook Bento Card -->
-                        <div id="dashboard-mistake-card" onclick="window.DashboardUtils && window.DashboardUtils.openMistakeNotebook()" class="glass-card-premium p-4 bg-gradient-to-br from-blue-50 to-amber-50/70 dark:from-slate-800 dark:to-slate-900 border border-blue-100 dark:border-slate-700 shadow-lg cursor-pointer hover:shadow-xl transition-all group">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <h3 class="text-xs font-black text-blue-700 dark:text-blue-300 uppercase tracking-[0.1em] flex items-center gap-1.5">
+                        <div id="dashboard-mistake-card" onclick="window.DashboardUtils && window.DashboardUtils.openMistakeNotebook()" class="glass-card-premium p-3 md:p-4 bg-gradient-to-br from-blue-50 to-amber-50/70 dark:from-slate-800 dark:to-slate-900 border border-blue-100 dark:border-slate-700 shadow-lg cursor-pointer hover:shadow-xl transition-all group flex flex-col justify-between">
+                            <div class="flex items-start justify-between gap-1.5 mb-1.5">
+                                <h3 class="text-[11px] md:text-xs font-black text-blue-700 dark:text-blue-300 uppercase tracking-[0.06em] md:tracking-[0.1em] flex items-center gap-1 leading-tight">
                                     <span>📓</span> Sổ tay lỗi sai của em
                                 </h3>
-                                <span id="mistake-notebook-badge" class="px-2 py-0.5 rounded-full text-xs font-black ${mistakeCount > 0 ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}">${mistakeCount}</span>
+                                <span id="mistake-notebook-badge" class="px-2 py-0.5 rounded-full text-[11px] md:text-xs font-black shrink-0 ${mistakeCount > 0 ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'}">${mistakeCount}</span>
                             </div>
-                            <p id="mistake-notebook-desc" class="text-xs font-bold ${mistakeCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'} leading-snug">
-                                ${mistakeCount > 0 ? `Có ${mistakeCount} câu cần ôn lại — bấm để xem ngay!` : 'Tuyệt vời! Chưa có câu nào cần ôn lại 🌟'}
+                            <p id="mistake-notebook-desc" class="text-[11px] md:text-xs font-bold ${mistakeCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'} leading-snug">
+                                ${mistakeCount > 0 ? `Có ${mistakeCount} câu cần ôn lại — bấm xem!` : 'Chưa có câu cần ôn lại 🌟'}
                             </p>
+                        </div>
                         </div>
  
                         <!-- Leaderboard Bento Card (Top 30%) - Mặc định ẩn, bấm Vinh danh mới hiện -->
@@ -181,10 +183,10 @@ export const Dashboard = {
                     <!-- Main Dashboard Bento -->
                     <div class="lg:col-span-9 space-y-3">
                         <!-- Filters Header -->
-                        <div class="glass-card-premium p-2.5 flex flex-wrap gap-1.5 justify-center items-center shadow-indigo-500/5">
+                        <div class="glass-card-premium p-2 sm:p-2.5 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 justify-start sm:justify-center items-center shadow-indigo-500/5">
                             ${Object.keys(router.periodRanges).map(period => `
                                 <button onclick="router.selectDashboardPeriod('${period}')" 
-                                    class="shrink-0 min-h-[40px] px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${activePeriod === period
+                                    class="shrink-0 min-h-[40px] px-3 sm:px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${activePeriod === period
                                         ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
                                         : 'text-indigo-900/60 dark:text-indigo-200/60 hover:text-indigo-600 hover:bg-white/50 dark:hover:bg-white/5'
                                     }">
@@ -194,12 +196,12 @@ export const Dashboard = {
                         </div>
 
                         <!-- Week Timeline Bento -->
-                        <div class="glass-card-premium p-3 shadow-indigo-500/5">
-                            <div class="flex items-center justify-between mb-2 overflow-x-auto no-scrollbar gap-2 px-1">
+                        <div class="glass-card-premium p-2.5 sm:p-3 shadow-indigo-500/5">
+                            <div id="dashboard-week-strip" class="flex items-center justify-start sm:justify-between mb-2 overflow-x-auto no-scrollbar gap-2 px-1">
                                 ${weeks.map(w => {
                                     const isActive = router.currentWeek === w;
                                     return `
-                                        <button onclick="router.selectDashboardWeek(${w})" 
+                                        <button onclick="router.selectDashboardWeek(${w})" ${isActive ? 'data-active-week="true"' : ''}
                                            class="flex items-center gap-1.5 shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl transition-all ${isActive 
                                                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-105' 
                                                 : 'bg-white/60 dark:bg-white/5 text-indigo-900/65 dark:text-indigo-200/65 border border-indigo-50 dark:border-white/5 hover:opacity-100'}">
@@ -238,19 +240,19 @@ export const Dashboard = {
             </div>
 
             <!-- Bottom Tab Bar (Mobile Only) -->
-            <nav class="fixed bottom-0 left-0 right-0 md:hidden glass-card-premium !rounded-t-xl !rounded-b-none border-t border-white/20 px-2 py-2 flex justify-around items-center z-50 shadow-[0_-8px_32px_rgba(79,70,229,0.15)]">
+            <nav id="mobile-bottom-nav" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));" class="fixed bottom-0 left-0 right-0 md:hidden glass-card-premium !rounded-t-2xl !rounded-b-none border-t border-white/30 dark:border-slate-700/70 px-2 pt-1.5 flex justify-around items-center z-50 shadow-[0_-8px_32px_rgba(79,70,229,0.15)]">
                 ${subjects.filter(s => !s.externalUrl && (isAdmin || !s.hidden)).map(s => {
                     const isActive = activeSubject === s.id;
                     const isLocked = (s.locked || (window.router && window.router.contentLocks && window.router.contentLocks.subjects[s.id])) && !isAdmin;
                     return `
                         <button onclick="${isLocked ? `alert('Môn học này hiện đang bị khóa!')` : `router.navigateSubject('${s.id}')`}" 
-                           class="flex flex-col items-center gap-1 min-w-[60px] min-h-[44px] justify-center relative ${isLocked ? 'opacity-50 grayscale cursor-not-allowed' : ''}">
-                            <div class="h-8 w-8 flex items-center justify-center rounded-lg transition-all ${isActive ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-105' : 'text-indigo-900/50 dark:text-indigo-200/50'}">
-                                <span class="text-lg">${s.icon}</span>
+                           class="tab-btn-bottom flex flex-col items-center gap-0.5 min-w-[72px] min-h-[44px] justify-center relative px-3 py-1 rounded-xl ${isLocked ? 'opacity-50 grayscale cursor-not-allowed' : 'active:scale-95 transition-transform'}">
+                            <div class="h-7 w-7 flex items-center justify-center rounded-lg transition-all ${isActive ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-105' : 'text-indigo-900/50 dark:text-indigo-200/50'}">
+                                <span class="text-base">${s.icon}</span>
                                 ${isLocked ? '<span class="absolute -top-1 -right-1 text-xs">🔒</span>' : ''}
                             </div>
-                            <p class="text-xs font-black uppercase tracking-wide ${isActive ? 'text-indigo-600' : 'text-indigo-900/60'}">
-                                ${s.shortName.split(' ')[0]}
+                            <p class="text-[11px] font-black uppercase tracking-wide ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-indigo-900/65 dark:text-slate-300'}">
+                                ${s.name}
                             </p>
                         </button>
                     `;
@@ -260,6 +262,10 @@ export const Dashboard = {
     },
 
     initDashboard() {
+        const activeWeekBtn = document.querySelector('#dashboard-week-strip [data-active-week="true"]');
+        if (activeWeekBtn && typeof activeWeekBtn.scrollIntoView === 'function') {
+            activeWeekBtn.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+        }
         if (!window.DashboardUtils) {
             window.DashboardUtils = {
                 allStudents: [],

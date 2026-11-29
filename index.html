@@ -3,7 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="icon" type="image/svg+xml" href="/assets/favicon-DLlbwQ4Q.svg">
     <title>Hệ thống Học tập EduRobot - Lớp 5</title>
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
@@ -16,8 +19,8 @@
     </script>
     <!-- Thư viện Xuất PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script type="module" crossorigin src="/assets/index-mEeE8GgE.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-B42gCSDg.css">
+  <script type="module" crossorigin src="/assets/index-0flGUr4n.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DeIhTFRO.css">
 </head>
 
 <body class="flex flex-col min-h-screen">
@@ -51,9 +54,9 @@
                     <div id="student-badge-li" class="hidden">
                         <div
                             class="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
-                            <span class="text-xs md:text-sm font-black truncate max-w-[180px] md:max-w-[260px]" id="student-badge-name"></span>
+                            <span class="text-xs md:text-sm font-black truncate max-w-[110px] sm:max-w-[180px] md:max-w-[260px]" id="student-badge-name"></span>
                             <button onclick="window.logoutStudent()" title="Đổi học sinh"
-                                class="ml-1 w-5 h-5 rounded-full bg-emerald-200 dark:bg-emerald-800 hover:bg-red-400 hover:text-white text-emerald-600 dark:text-emerald-300 flex items-center justify-center transition-colors text-[10px] font-black">✕</button>
+                                class="icon-btn-compact ml-1 w-6 h-6 shrink-0 rounded-full bg-emerald-200 dark:bg-emerald-800 hover:bg-red-400 hover:text-white text-emerald-600 dark:text-emerald-300 flex items-center justify-center transition-colors text-[10px] font-black">✕</button>
                         </div>
                     </div>
                     
@@ -107,13 +110,13 @@
                 </ul>
 
                 <!-- Menu Trực quan Rút gọn cho Mobile (Dấu Ba Chấm ...) -->
-                <div class="relative md:hidden">
-                    <button onclick="toggleMobileDropdownMenu()" title="Menu chức năng"
-                        class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xl active:scale-90 transition-transform border border-slate-200/50">
+                <div class="relative md:hidden" id="mobile-menu-wrapper">
+                    <button onclick="toggleMobileDropdownMenu(event)" title="Menu chức năng"
+                        class="icon-btn-compact w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xl active:scale-90 transition-transform border border-slate-200/50">
                         •••
                     </button>
                     <!-- Dropdown Menu con hiển thị khi nhấp chọn dấu ... -->
-                    <div id="mobile-menu-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl shadow-xl py-2 z-55">
+                    <div id="mobile-menu-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl shadow-xl py-2 z-[60]">
                         <a href="#" onclick="router.goHome(); toggleMobileDropdownMenu(); return false;" class="flex items-center gap-3 px-4 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
                             <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                             Trang chủ
@@ -142,7 +145,7 @@
 
 
     <!-- Slogan Banner: Compact & Elegant -->
-    <div class="bg-indigo-950/5 dark:bg-white/5 backdrop-blur-sm py-1 border-y border-indigo-100 dark:border-slate-800 relative z-20">
+    <div class="hidden md:block bg-indigo-950/5 dark:bg-white/5 backdrop-blur-sm py-1 border-y border-indigo-100 dark:border-slate-800 relative z-20">
         <div class="container mx-auto px-4 text-center">
             <p class="text-indigo-600 dark:text-indigo-400 text-[10px] font-black uppercase tracking-[0.4em] animate-pulse-slow">
                 Chinh phục tri thức • Vững bước tương lai
@@ -150,7 +153,7 @@
         </div>
     </div>
 
-    <main id="app-content" class="container mx-auto px-4 pt-1 flex-grow animate-fade-in pb-4 md:pb-2 relative z-30">
+    <main id="app-content" class="container mx-auto px-2 sm:px-4 pt-1 flex-grow animate-fade-in pb-24 md:pb-4 relative z-30">
         <!-- Dashboard Header -->
         <div class="flex justify-between items-end mb-2 px-2">
             <div>
@@ -173,7 +176,7 @@
     </main>
 
     <footer
-        class="py-6 px-4 mt-8 bg-white/40 dark:bg-slate-900/60 backdrop-blur-md border-t border-white/50 dark:border-slate-800 w-full flex-none">
+        class="pt-6 pb-24 md:pb-6 px-4 mt-8 bg-white/40 dark:bg-slate-900/60 backdrop-blur-md border-t border-white/50 dark:border-slate-800 w-full flex-none">
         <div class="container mx-auto text-center">
             <p class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-[0.3em] mb-2">© 2026
                 EduRobot - Hệ thống
@@ -197,7 +200,7 @@
     <!-- Student Info Modal -->
     <div id="student-modal"
         class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 w-[90%] max-w-md shadow-2xl scale-95 transition-transform duration-300 transform-gpu"
+        <div class="bg-white rounded-3xl p-6 sm:p-8 w-[90%] max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl scale-95 transition-transform duration-300 transform-gpu"
             id="student-modal-content">
             <h3 class="text-2xl font-black text-blue-800 mb-2 uppercase tracking-wide text-center">Bắt đầu nộp bài</h3>
             <p class="text-gray-500 text-sm font-medium mb-6 text-center italic">Bạn hãy nhập đúng thông tin để Thầy/Cô
@@ -319,7 +322,7 @@
         }
 
         function updateDarkModeIcon() {
-            const icon = document.getElementById('dark-mode-icon');
+            const icon = document.getElementById('dark-mode-icon-desktop') || document.getElementById('dark-mode-icon');
             if (!icon) return;
             const isDark = document.documentElement.classList.contains('dark');
             if (isDark) {
@@ -378,12 +381,21 @@
         }
 
         // Dropdown menu toggle for mobile
-        window.toggleMobileDropdownMenu = function () {
+        window.toggleMobileDropdownMenu = function (e) {
+            if (e) e.stopPropagation();
             const dropdown = document.getElementById('mobile-menu-dropdown');
             if (dropdown) {
                 dropdown.classList.toggle('hidden');
             }
         };
+
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('mobile-menu-wrapper');
+            const dropdown = document.getElementById('mobile-menu-dropdown');
+            if (dropdown && !dropdown.classList.contains('hidden') && wrapper && !wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
 
         // UI scripts for modals
         window.openTeacherAuthModal = function () {

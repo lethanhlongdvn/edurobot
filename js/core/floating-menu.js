@@ -95,8 +95,8 @@
 
             @media (max-width: 768px) {
                 #${GROUP_ID} {
-                    right: 16px !important;
-                    bottom: 16px !important;
+                    right: 12px !important;
+                    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
                     gap: 8px !important;
                 }
                 .edurobot-floating-btn {
@@ -111,10 +111,11 @@
                     border-width: 2px !important;
                 }
                 #${MENU_ID} {
-                    right: 16px !important;
-                    bottom: 260px !important;
-                    width: calc(100vw - 32px) !important;
+                    right: 12px !important;
+                    bottom: calc(134px + env(safe-area-inset-bottom, 0px)) !important;
+                    width: calc(100vw - 24px) !important;
                     max-width: 300px !important;
+                    max-height: calc(100dvh - 200px) !important;
                 }
             }
 

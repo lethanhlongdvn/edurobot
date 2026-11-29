@@ -3,18 +3,20 @@ import { AIInteraction } from '../components/AIInteraction.js';
 
 export const Quiz = {
     renderQuizContainer(lesson) {
+        const role = typeof localStorage !== 'undefined' ? localStorage.getItem('userRole') : '';
+        const isTeacherOrAdmin = role === 'admin' || role === 'teacher' || role === 'teacher-admin';
         return `
-            <div class="glass-card rounded-[40px] p-6 md:p-12 bg-white dark:bg-slate-900 min-h-[500px] animate-fade-in relative overflow-hidden">
+            <div class="glass-card rounded-2xl md:rounded-[40px] p-4 sm:p-6 md:p-12 bg-white dark:bg-slate-900 min-h-[380px] md:min-h-[500px] animate-fade-in relative overflow-hidden">
                 <div class="absolute -top-10 -right-10 w-40 h-40 bg-orange-50 dark:bg-orange-900/10 rounded-full blur-3xl opacity-50 border-orange-200 dark:border-orange-800/30"></div>
                 <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-50 dark:bg-blue-900/10 rounded-full blur-3xl opacity-50 border-blue-200 dark:border-blue-800/30"></div>
                 
-                <div id="quiz-header-stubs" class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-                    <div class="flex items-center gap-2 bg-orange-50 dark:bg-orange-900/20 px-4 py-2.5 rounded-2xl border border-orange-100 dark:border-orange-800/30">
-                        <span class="text-orange-500 text-base">ℹ️</span>
+                <div id="quiz-header-stubs" class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4 mb-4 md:mb-6">
+                    <div class="w-full md:w-auto flex items-center gap-2 bg-orange-50 dark:bg-orange-900/20 px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl border border-orange-100 dark:border-orange-800/30">
+                        <span class="text-orange-500 text-base shrink-0">ℹ️</span>
                         <span id="quiz-pool-info" class="text-xs md:text-sm font-black text-orange-700 dark:text-orange-300 uppercase tracking-tight">Đang chuẩn bị thử thách...</span>
                     </div>
 
-                    <div class="flex items-center gap-2.5 flex-wrap justify-center">
+                    <div class="${isTeacherOrAdmin ? 'flex' : 'hidden md:flex'} items-center gap-2.5 flex-wrap justify-center">
                         <button onclick="GameLibrary.play('EduCardScanner')" class="group flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white rounded-2xl font-black text-xs md:text-sm shadow-lg shadow-indigo-500/25 transition-all transform hover:-translate-y-0.5 active:scale-95 border border-white/20">
                             <span class="text-base group-hover:scale-125 transition-transform">🎴</span>
                             <span>ĐẤU TRƯỜNG QUÉT THẺ (EDUCARD)</span>
@@ -26,7 +28,7 @@ export const Quiz = {
                     </div>
                 </div>
 
-                <div id="quiz-progress-bar" class="w-full h-2 md:h-3 bg-gray-100 dark:bg-slate-800 rounded-full mb-8 overflow-hidden relative z-10">
+                <div id="quiz-progress-bar" class="w-full h-2 md:h-3 bg-gray-100 dark:bg-slate-800 rounded-full mb-4 md:mb-8 overflow-hidden relative z-10">
                     <div id="quiz-progress-fill" class="h-full bg-orange-500 rounded-full transition-all duration-500 w-[5%]"></div>
                 </div>
 
@@ -169,25 +171,25 @@ export const Quiz = {
 
         container.innerHTML = `
             <div class="animate-slide-in-right">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 dark:text-white leading-tight flex-1">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-4 mb-4 md:mb-8">
+                    <h3 class="text-lg sm:text-xl md:text-3xl font-bold text-gray-800 dark:text-white leading-snug md:leading-tight flex-1">
                         <span class="text-orange-500 font-black mr-2">Câu ${Quiz.currentIndex + 1}:</span> ${q.question}
                     </h3>
                     
-                    <div class="flex gap-3 shrink-0">
-                        <div class="flex flex-col items-center px-4 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border-2 border-blue-100 dark:border-blue-800/30 min-w-[80px]">
-                            <span class="text-[10px] font-black text-blue-400 uppercase tracking-widest leading-none mb-1">Điểm</span>
-                            <span class="text-2xl font-black text-blue-600 dark:text-blue-400 leading-none">${Quiz.score}</span>
+                    <div class="flex gap-3 shrink-0 self-end md:self-auto">
+                        <div class="flex flex-row md:flex-col items-center gap-2 md:gap-0 px-3 py-1.5 md:px-4 md:py-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl md:rounded-2xl border-2 border-blue-100 dark:border-blue-800/30 min-w-[76px] md:min-w-[80px]">
+                            <span class="text-[10px] font-black text-blue-400 uppercase tracking-widest leading-none md:mb-1">Điểm</span>
+                            <span class="text-xl md:text-2xl font-black text-blue-600 dark:text-blue-400 leading-none">${Quiz.score}</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3">
                     ${shuffledOptions.map((opt, idx) => `
-                        <button onclick="Quiz.selectAnswer(${idx})" class="quiz-opt-btn group relative w-full text-left p-5 rounded-[24px] border-2 border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:border-orange-400 hover:shadow-xl transition-all duration-300">
+                        <button onclick="Quiz.selectAnswer(${idx})" class="quiz-opt-btn group relative w-full text-left p-3.5 sm:p-4 md:p-5 min-h-[54px] rounded-2xl md:rounded-[24px] border-2 border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 hover:border-orange-400 hover:shadow-xl transition-all duration-300 active:scale-[0.98]">
                             <div class="flex items-center">
-                                <div class="w-10 h-10 border-2 border-gray-200 dark:border-slate-700 rounded-full flex-shrink-0 mr-4 group-hover:border-orange-500 flex items-center justify-center font-black text-gray-400 group-hover:text-orange-600 transition-colors opt-indicator">${String.fromCharCode(65 + idx)}</div>
-                                <span class="text-xl md:text-2xl font-bold text-gray-700 dark:text-slate-200 leading-tight group-hover:text-gray-900 transition-colors">${opt}</span>
+                                <div class="w-9 h-9 md:w-10 md:h-10 border-2 border-gray-200 dark:border-slate-700 rounded-full flex-shrink-0 mr-3 md:mr-4 group-hover:border-orange-500 flex items-center justify-center font-black text-gray-400 group-hover:text-orange-600 transition-colors opt-indicator">${String.fromCharCode(65 + idx)}</div>
+                                <span class="text-base sm:text-lg md:text-2xl font-bold text-gray-700 dark:text-slate-200 leading-snug md:leading-tight group-hover:text-gray-900 transition-colors">${opt}</span>
                             </div>
                         </button>
                     `).join('')}
