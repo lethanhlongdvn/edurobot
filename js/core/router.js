@@ -823,7 +823,7 @@ export const router = {
                     UI.renderEmptyContent();
 
                 html = `
-                    <div class="glass-card rounded-[40px] p-8 md:p-12 bg-white dark:bg-slate-900 min-h-[200px] animate-fade-in text-gray-700 dark:text-slate-200">
+                    <div class="glass-card rounded-2xl md:rounded-[40px] p-3 sm:p-5 md:p-12 bg-white dark:bg-slate-900 min-h-[200px] animate-fade-in text-gray-700 dark:text-slate-200">
                         <div id="lesson-study-container" class="lesson-body">${UI.parseTutor(studyContent)}</div>
                     </div>
                 `;
@@ -835,7 +835,7 @@ export const router = {
                 UI.renderEmptyPractice();
 
             html = `
-                <div class="glass-card rounded-[40px] p-8 md:p-12 bg-white dark:bg-slate-900 min-h-[200px] animate-fade-in text-gray-700 dark:text-slate-200">
+                <div class="glass-card rounded-2xl md:rounded-[40px] p-3 sm:p-5 md:p-12 bg-white dark:bg-slate-900 min-h-[200px] animate-fade-in text-gray-700 dark:text-slate-200">
                     <div id="lesson-practice-container" class="space-y-6">
                         ${UI.parseTutor(practiceContent)}
                     </div>
@@ -919,10 +919,10 @@ export const router = {
                 dotsHtml += '\n            ';
 
                 const ltNavHtml = `<div id="ltNav" style="position:sticky; bottom:0; display:flex; align-items:center; justify-content:center; gap:1.5rem; padding:0.75rem 1rem; background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border-top:1px solid rgba(59,130,246,0.12); z-index:50; box-shadow:0 -4px 20px rgba(0,0,0,0.06);">
-                    <button id="ltBtnTrai" data-no-normalize="true" aria-label="Trang trước" onclick="window.ltChuyenTrang(-1)" style="display:flex; align-items:center; justify-content:center; width:3.25rem; height:3.25rem; border-radius:50%; border:2px solid #bfdbfe; background:white; color:#2563eb; font-size:1.5rem; cursor:pointer; transition:all 0.2s; user-select:none; outline:none;">&#8592;</button>
+                    <button id="ltBtnTrai" class="icon-btn-compact ltMuiTen" data-no-normalize="true" aria-label="Trang trước" onclick="window.ltChuyenTrang(-1)" style="display:flex; align-items:center; justify-content:center; width:3.25rem; height:3.25rem; border-radius:50%; border:2px solid #bfdbfe; background:white; color:#2563eb; font-size:1.5rem; cursor:pointer; transition:all 0.2s; user-select:none; outline:none;">&#8592;</button>
                     <div style="display:flex;gap:0.5rem;align-items:center;">${dotsHtml}</div>
                     <span id="ltChiSoTrang" style="font-size:1rem; font-weight:700; color:#1e40af; min-width:5rem; text-align:center;">Trang 1 / ${totalPages}</span>
-                    <button id="ltBtnPhai" data-no-normalize="true" aria-label="Trang sau" onclick="window.ltChuyenTrang(1)" style="display:flex; align-items:center; justify-content:center; width:3.25rem; height:3.25rem; border-radius:50%; border:2px solid #bfdbfe; background:white; color:#2563eb; font-size:1.5rem; cursor:pointer; transition:all 0.2s; user-select:none; outline:none;">&#8594;</button>
+                    <button id="ltBtnPhai" class="icon-btn-compact ltMuiTen" data-no-normalize="true" aria-label="Trang sau" onclick="window.ltChuyenTrang(1)" style="display:flex; align-items:center; justify-content:center; width:3.25rem; height:3.25rem; border-radius:50%; border:2px solid #bfdbfe; background:white; color:#2563eb; font-size:1.5rem; cursor:pointer; transition:all 0.2s; user-select:none; outline:none;">&#8594;</button>
                 </div>`;
 
                 const wrapper = track.closest('div[class*="-mx-"]');
@@ -933,6 +933,7 @@ export const router = {
                 }
 
                 window._ltTrang = 0;
+                window._ltUserNavigated = false;
                 const _ltTongTrang = totalPages;
 
                 const ltCapNhat = () => {
@@ -957,19 +958,69 @@ export const router = {
                         btnPhai.disabled = (t === _ltTongTrang - 1);
                         btnPhai.style.opacity = (t === _ltTongTrang - 1) ? '0.3' : '1';
                     }
+                    if (window._ltUserNavigated) {
+                        window._ltUserNavigated = false;
+                        const vp = document.getElementById('ltViewport') || trackEl.parentElement;
+                        if (vp) {
+                            const rect = vp.getBoundingClientRect();
+                            if (rect.top < 80) {
+                                window.scrollTo({ top: Math.max(0, rect.top + window.scrollY - 120), behavior: 'smooth' });
+                            }
+                        }
+                    }
                 };
 
                 window.ltChuyenTrang = (delta) => {
                     const trangMoi = window._ltTrang + delta;
                     if (trangMoi < 0 || trangMoi >= _ltTongTrang) return;
                     window._ltTrang = trangMoi;
+                    window._ltUserNavigated = true;
                     ltCapNhat();
                 };
 
                 window.ltChuyenNhanh = (trangIndex) => {
                     window._ltTrang = trangIndex;
+                    window._ltUserNavigated = true;
                     ltCapNhat();
                 };
+
+                const swipeTarget = document.getElementById('ltViewport') || track.parentElement;
+                if (swipeTarget && !swipeTarget.dataset.swipeInit) {
+                    swipeTarget.dataset.swipeInit = '1';
+                    let touchStartX = 0;
+                    let touchStartY = 0;
+                    let touchIgnored = false;
+                    swipeTarget.addEventListener('touchstart', (e) => {
+                        if (!e.touches || e.touches.length !== 1) {
+                            touchIgnored = true;
+                            return;
+                        }
+                        const t = e.target;
+                        if (t && t.closest('input, textarea, select, button')) {
+                            touchIgnored = true;
+                            return;
+                        }
+                        let el = t;
+                        touchIgnored = false;
+                        while (el && el !== swipeTarget) {
+                            if (el.scrollWidth > el.clientWidth + 4 && !el.classList.contains('ltTrang')) {
+                                touchIgnored = true;
+                                break;
+                            }
+                            el = el.parentElement;
+                        }
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                    }, { passive: true });
+                    swipeTarget.addEventListener('touchend', (e) => {
+                        if (touchIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+                        const dx = e.changedTouches[0].clientX - touchStartX;
+                        const dy = e.changedTouches[0].clientY - touchStartY;
+                        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                            window.ltChuyenTrang(dx < 0 ? 1 : -1);
+                        }
+                    }, { passive: true });
+                }
 
                 const handleKeyDown = (e) => {
                     if (e.key === 'ArrowLeft') window.ltChuyenTrang(-1);
@@ -1149,7 +1200,7 @@ export const router = {
         
         _overlay.innerHTML = `
             <div id="math-modal-content" style="background:#fff; width:100%; max-width:700px; border-radius:2.5rem; padding:1.25rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); position:relative; animation:mathModalZoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); display:flex; flex-direction:column; max-height:90vh; box-sizing:border-box;">
-                <button id="math-modal-close-btn" style="position:absolute; top:1rem; right:1.5rem; font-size:1.75rem; font-weight:bold; color:#94a3b8; background:transparent; border:none; cursor:pointer; z-index:10; padding:0.25rem; line-height:1;">✕</button>
+                <button id="math-modal-close-btn" class="icon-btn-compact" style="position:absolute; top:0.75rem; right:1rem; width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:bold; color:#94a3b8; background:transparent; border:none; cursor:pointer; z-index:10; padding:0; line-height:1;">✕</button>
                 <div id="modal-header-container" style="display:none !important;">
                     <div id="modal-icon"></div>
                     <div id="modal-title"></div>
