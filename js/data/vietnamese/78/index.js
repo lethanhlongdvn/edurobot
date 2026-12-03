@@ -73,13 +73,33 @@ export const lesson78 = {
 
         <div class="space-y-8">
             <div class="w-full bg-emerald-50/10 p-6 md:p-10 rounded-[40px] border border-emerald-100/50 shadow-inner relative overflow-hidden">
-                <!-- Ảnh minh họa thế giới trang sách (bấm phóng to) -->
-                <div onclick="window.showMathFeedback('Thế giới trong trang sách', '🖼️', '&lt;div class=&quot;flex justify-center p-2&quot;&gt;&lt;img src=&quot;assets/images/tiengviet_5_1/78/78.png&quot; class=&quot;max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border-4 border-white&quot; alt=&quot;Thế giới trong trang sách&quot;&gt;&lt;/div&gt;')" class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-80 bg-white p-4 rounded-3xl border border-emerald-100 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-all overflow-hidden relative group border-4 border-white">
-                    <img src="assets/images/tiengviet_5_1/78/78.png" alt="Thế giới trong trang sách" class="w-full h-auto object-cover group-hover:scale-105 transition-all duration-500">
-                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-emerald-800 shadow-md">🔍 PHÓNG TO</span>
+                <!-- Khối minh họa: 2 nút chuyển đổi nhanh (Video minh họa / Tranh SGK) -->
+                <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] bg-white p-4 rounded-3xl border-4 border-white shadow-lg ring-1 ring-emerald-100 space-y-3">
+                    <div class="flex gap-2 bg-emerald-50/70 p-1.5 rounded-2xl border border-emerald-100">
+                        <button type="button" id="btn-vn78-video" onclick="window.switchMediaVn78('video')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-black transition-all bg-emerald-600 text-white shadow cursor-pointer">🎬 Video minh họa</button>
+                        <button type="button" id="btn-vn78-image" onclick="window.switchMediaVn78('image')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-black transition-all text-emerald-700 hover:bg-emerald-100/60 cursor-pointer">🖼️ Tranh SGK</button>
                     </div>
-                    <p class="text-[10px] text-gray-800 font-bold text-center mt-3 leading-tight">Thế giới trong trang sách mở ra bao ước mơ</p>
+
+                    <div id="panel-vn78-video" class="space-y-2.5 animate-in fade-in duration-300">
+                        <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                            <video id="vn78-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/78/78.png" class="w-full h-full object-cover">
+                                <source src="assets/video/the_gioi_trong_trang_sach.mp4" type="video/mp4">
+                                Trình duyệt của em không hỗ trợ phát video.
+                            </video>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <p class="text-xs text-gray-700 font-bold leading-tight">Video minh họa 16:9: Thế giới trong trang sách</p>
+                            <button type="button" onclick="window.fullscreenVideoVn78()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-black border border-emerald-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                        </div>
+                    </div>
+
+                    <div id="panel-vn78-image" onclick="window.showMathFeedback('Thế giới trong trang sách', '🖼️', '&lt;div class=&quot;flex justify-center p-2&quot;&gt;&lt;img src=&quot;assets/images/tiengviet_5_1/78/78.png&quot; class=&quot;max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border-4 border-white&quot; alt=&quot;Thế giới trong trang sách&quot;&gt;&lt;/div&gt;')" class="hidden cursor-pointer hover:scale-[1.02] active:scale-95 transition-all overflow-hidden relative group rounded-2xl animate-in fade-in duration-300">
+                        <img src="assets/images/tiengviet_5_1/78/78.png" alt="Thế giới trong trang sách" class="w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-all duration-500">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
+                            <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-emerald-800 shadow-md">🔍 PHÓNG TO</span>
+                        </div>
+                        <p class="text-[11px] text-gray-800 font-bold text-center mt-2.5 leading-tight">Thế giới trong trang sách mở ra bao ước mơ</p>
+                    </div>
                 </div>
 
                 <div id="bai-doc-trang-sach" class="serif-font text-gray-800 leading-relaxed space-y-6 text-justify text-xl md:text-4xl">
@@ -550,5 +570,44 @@ window.nopBai78Global = function() {
             '📖',
             '<div class="text-center p-6"><span class="text-7xl block mb-4">📖</span><p class="text-2xl md:text-3xl font-bold text-emerald-800">Chúc mừng em đã hoàn thành bài học hôm nay!</p><p class="text-lg text-gray-800 mt-3">Sách chính là thế giới kỳ diệu mở ra chân trời tri thức và ước mơ. Hãy duy trì thói quen đọc sách bổ ích hàng ngày nhé.</p></div>'
         );
+    }
+};
+
+window.switchMediaVn78 = function(mode) {
+    const videoPanel = document.getElementById('panel-vn78-video');
+    const imagePanel = document.getElementById('panel-vn78-image');
+    const videoBtn = document.getElementById('btn-vn78-video');
+    const imageBtn = document.getElementById('btn-vn78-image');
+    const videoEl = document.getElementById('vn78-story-video');
+    if (!videoPanel || !imagePanel || !videoBtn || !imageBtn) return;
+
+    const activeCls = ['bg-emerald-600', 'text-white', 'shadow'];
+    const inactiveCls = ['text-emerald-700', 'hover:bg-emerald-100/60'];
+
+    if (mode === 'image') {
+        if (videoEl && !videoEl.paused) videoEl.pause();
+        videoPanel.classList.add('hidden');
+        imagePanel.classList.remove('hidden');
+        imageBtn.classList.add(...activeCls);
+        imageBtn.classList.remove(...inactiveCls);
+        videoBtn.classList.remove(...activeCls);
+        videoBtn.classList.add(...inactiveCls);
+    } else {
+        imagePanel.classList.add('hidden');
+        videoPanel.classList.remove('hidden');
+        videoBtn.classList.add(...activeCls);
+        videoBtn.classList.remove(...inactiveCls);
+        imageBtn.classList.remove(...activeCls);
+        imageBtn.classList.add(...inactiveCls);
+    }
+};
+
+window.fullscreenVideoVn78 = function() {
+    const videoEl = document.getElementById('vn78-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
     }
 };
