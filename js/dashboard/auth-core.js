@@ -8,15 +8,17 @@
  * @param {Function} showDashboard 
  */
 export function initAuthObserver(showDashboard) {
-    if (typeof firebase === 'undefined') return;
+    if (typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
 
-    // 1. Check for legacy approval (trusted devices)
-    if (localStorage.getItem('userApproved') === 'true') {
-        console.log("[AuthCore] Legacy approval found, skipping login screen.");
-        // Give a tiny delay for other system components (like UI) to be ready
-        setTimeout(() => showDashboard(), 100);
-        return; 
-    }
+    const clearAuthCache = () => {
+        try {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userApproved');
+            localStorage.removeItem('teacherName');
+        } catch {
+            // ignore
+        }
+    };
 
     firebase.auth().onAuthStateChanged(async (user) => {
         if (user) {
@@ -25,10 +27,13 @@ export function initAuthObserver(showDashboard) {
                 const userDoc = await db.collection('users').doc(user.uid).get();
                 if (userDoc.exists) {
                     const userData = userDoc.data();
-                    if ((userData.role === 'teacher' || userData.role === 'admin') && userData.approved) {
+                    const isAllowedRole = ['teacher', 'admin', 'teacher-admin'].includes(userData.role);
+                    if (isAllowedRole && userData.approved === true) {
                         localStorage.setItem('userRole', userData.role);
                         localStorage.setItem('teacherName', userData.displayName || userData.name || 'Giáo viên');
                         localStorage.setItem('userApproved', 'true');
+                        const loginScreen = document.getElementById('login-screen');
+                        if (loginScreen) loginScreen.classList.add('hidden');
                         showDashboard();
                         return;
                     }
@@ -37,13 +42,12 @@ export function initAuthObserver(showDashboard) {
                 console.error("Auto-login authorization error:", e);
             }
         }
-        
-        // Show login screen if not authenticated or not authorized, 
-        // UNLESS we already showed the dashboard via legacy approval
-        if (localStorage.getItem('userApproved') !== 'true') {
-            const loginScreen = document.getElementById('login-screen');
-            if (loginScreen) loginScreen.classList.remove('hidden');
-        }
+
+        clearAuthCache();
+        const loginScreen = document.getElementById('login-screen');
+        if (loginScreen) loginScreen.classList.remove('hidden');
+        const dashboardEl = document.getElementById('dashboard');
+        if (dashboardEl) dashboardEl.classList.add('hidden');
     });
 }
 
@@ -98,7 +102,7 @@ export async function checkLogin(emailId, passwordId, buttonId, showDashboard) {
         }
         
         const userData = userDoc.data();
-        if (userData.role !== 'teacher' && userData.role !== 'admin') {
+        if (!['teacher', 'admin', 'teacher-admin'].includes(userData.role)) {
             await auth.signOut();
             throw new Error("Tài khoản không có quyền truy cập giáo viên.");
         }

@@ -403,6 +403,24 @@ window.submitMathLesson = async function (content, score, btnId, timeTaken = 0, 
         }, 5000);
     }
 
+    // ====== Ghi nhận tiến độ học tập cục bộ (áp dụng cho cả Khách & Học sinh) ======
+    if (window.ProgressService && window.currentLessonData) {
+        const subId = window.router?.currentSubject || 'math';
+        const periodId = String(window.currentLessonData.period || window.currentLessonData.id || window.router?.currentLessonPeriod || '');
+        if (periodId) {
+            const numericScore = Math.max(0, Math.min(100, Number(score) || 0));
+            const contentStr = String(content || '');
+            const isQuizSubmit = btnId === 'btn-submit-final' || contentStr.includes('Trắc nghiệm tổng:') || contentStr.includes('Củng cố:');
+            const res = isQuizSubmit
+                ? window.ProgressService.recordQuiz(subId, periodId, numericScore)
+                : window.ProgressService.recordPractice(subId, periodId, numericScore);
+            if (res?.justCompleted) {
+                const nextLesson = window.router?.getNextLesson?.(subId, periodId) || null;
+                window.ProgressService.triggerCelebration(window.currentLessonData.title || `Tiết ${periodId}`, nextLesson);
+            }
+        }
+    }
+
     if (!userRole || !userApproved) {
         // Tài khoản khách/chưa duyệt: Cho phép xem đáp án thoải mái, chỉ hiện toast nhắc nhở nhẹ nhàng không lưu điểm
         showEduRobotToast("Bạn đang dùng tài khoản Khách. Điểm số bài học sẽ không được lưu vào sổ điểm của lớp.");
@@ -1018,31 +1036,45 @@ document.addEventListener('DOMContentLoaded', () => {
         firebase.auth().onAuthStateChanged(async (user) => {
             console.log("Auth state changed:", user ? user.email : "Logged out");
             if (user) {
-                // Auto-restore login metadata if localStorage is cleared or out of sync
-                const userRole = localStorage.getItem('userRole');
-                const studentName = localStorage.getItem('eduMathName');
-                const teacherName = localStorage.getItem('teacherName');
-                
-                if (!userRole || (userRole === 'student' && !studentName) || ((userRole === 'teacher' || userRole === 'admin') && !teacherName)) {
-                    try {
-                        const db = window.db || firebase.firestore();
-                        const doc = await db.collection('users').doc(user.uid).get();
-                        if (doc.exists) {
-                            const data = doc.data();
-                            localStorage.setItem('userRole', data.role || 'student');
-                            localStorage.setItem('userApproved', data.approved ? 'true' : 'false');
-                            if (data.role === 'teacher' || data.role === 'admin') {
-                                localStorage.setItem('teacherName', data.displayName || data.name || user.email);
-                            } else {
-                                localStorage.setItem('eduMathName', data.name || data.displayName || user.email.split('@')[0]);
-                                localStorage.setItem('eduMathSchool', data.school || "");
-                                localStorage.setItem('eduMathClass', data.studentClass || "");
-                            }
-                            console.log("Đã tự động khôi phục thông tin đăng nhập từ Firestore.");
+                try {
+                    const db = window.db || firebase.firestore();
+                    const doc = await db.collection('users').doc(user.uid).get();
+                    if (doc.exists) {
+                        const data = doc.data();
+                        const role = data.role || 'student';
+                        const approved = !!data.approved;
+                        localStorage.setItem('userRole', role);
+                        localStorage.setItem('userApproved', approved ? 'true' : 'false');
+                        if (['teacher', 'admin', 'teacher-admin'].includes(role)) {
+                            localStorage.setItem('teacherName', data.displayName || data.name || user.email);
+                        } else {
+                            localStorage.setItem('eduMathName', data.name || data.displayName || user.email.split('@')[0]);
+                            localStorage.setItem('eduMathSchool', data.school || "");
+                            localStorage.setItem('eduMathClass', data.studentClass || "");
                         }
-                    } catch (e) {
-                        console.error("Lỗi tự động khôi phục thông tin đăng nhập:", e);
+                        if (window.router && typeof window.router.setVerifiedAuth === 'function') {
+                            window.router.setVerifiedAuth(role, approved);
+                        }
+                        if (window.ProgressService && typeof window.ProgressService.syncFromFirestore === 'function') {
+                            window.ProgressService.syncFromFirestore(user.uid);
+                        }
+                    } else {
+                        localStorage.removeItem('userRole');
+                        localStorage.removeItem('userApproved');
+                        localStorage.removeItem('teacherName');
+                        if (window.router && typeof window.router.setVerifiedAuth === 'function') {
+                            window.router.setVerifiedAuth(null, false);
+                        }
                     }
+                } catch (e) {
+                    console.error("Lỗi xác thực thông tin người dùng từ Firestore:", e);
+                }
+            } else {
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('userApproved');
+                localStorage.removeItem('teacherName');
+                if (window.router && typeof window.router.setVerifiedAuth === 'function') {
+                    window.router.setVerifiedAuth(null, false);
                 }
             }
             window.showStudentBadge();

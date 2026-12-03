@@ -377,6 +377,18 @@ export const Quiz = {
             </div>
         `;
         if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 70 });
+
+        if (typeof window !== 'undefined' && window.ProgressService && Quiz._activeLesson) {
+            const subId = (window.router && window.router.currentSubject) || 'math';
+            const periodId = String(Quiz._activeLesson.period || Quiz._activeLesson.id || '');
+            if (periodId) {
+                const res = window.ProgressService.recordQuiz(subId, periodId, Quiz.score);
+                if (res?.justCompleted) {
+                    const nextLesson = window.router?.getNextLesson?.(subId, periodId) || null;
+                    window.ProgressService.triggerCelebration(Quiz._activeLesson.title || `Tiết ${periodId}`, nextLesson);
+                }
+            }
+        }
     },
 
     submitProgress(time) {

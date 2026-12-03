@@ -1114,13 +1114,29 @@ body.mobile-mode select {
     min-height: 42px;
 }
 
-body.mobile-mode button:not(.icon-btn-compact):not(.ltMuiTen):not(.tab-btn):not(.tab-btn-bottom):not(.btn-check-e):not(.btn-tutor-e):not(.edurobot-floating-btn) {
+body.mobile-mode button:not(.icon-btn-compact):not(.ltMuiTen):not(.tab-btn):not(.tab-btn-bottom):not(.btn-check-e):not(.btn-tutor-e):not(.edurobot-floating-btn):not(.quiz-opt-btn) {
     min-height: 44px;
+}
+
+body.mobile-mode .quiz-opt-btn {
+    min-height: 54px !important;
 }
 
 body.mobile-mode #app-content {
     padding-left: 8px !important;
     padding-right: 8px !important;
+}
+
+body.mobile-mode #lesson-study-container table,
+body.mobile-mode #lesson-practice-container table {
+    max-width: 100%;
+    display: block;
+    overflow-x: auto;
+}
+
+body.mobile-mode #lesson-practice-container .math-exercise {
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 /* =========================================

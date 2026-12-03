@@ -104,4 +104,79 @@ test.describe('EduRobot Mobile Student Experience (375x667)', () => {
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1);
     expect(metrics.fontSize).toBeGreaterThanOrEqual(16);
   });
+
+  test('PWA manifest.json is served with standalone config and icons', async ({ page }) => {
+    const res = await page.request.get('/manifest.json');
+    expect(res.ok()).toBeTruthy();
+
+    const manifest = await res.json();
+    expect(manifest.short_name).toBe('EduRobot 5');
+    expect(manifest.display).toBe('standalone');
+    expect(Array.isArray(manifest.icons)).toBeTruthy();
+    expect(manifest.icons.length).toBeGreaterThan(0);
+
+    await page.goto('/');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.json');
+  });
+
+  test('Lesson.openZoom supports double-tap toggle and 2-finger pinch zoom on mobile without horizontal overflow', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#dashboard-lesson-list')).toBeVisible();
+
+    const zoomState = await page.evaluate(() => {
+      window.Lesson.openZoom('assets/images/logo.png', 'Minh họa');
+      const content = document.getElementById('edu-zoom-content');
+
+      // Double-tap simulation
+      const singleTouch = { clientX: 150, clientY: 200 };
+      window.Lesson._startDragTouch({ touches: [singleTouch], preventDefault: () => {} });
+      window.Lesson._endDrag();
+      window.Lesson._startDragTouch({ touches: [singleTouch], preventDefault: () => {} });
+      window.Lesson._endDrag();
+      const afterDoubleTapIn = window.Lesson._zoomLevel;
+
+      // Double-tap again to reset
+      window.Lesson._startDragTouch({ touches: [singleTouch], preventDefault: () => {} });
+      window.Lesson._endDrag();
+      window.Lesson._startDragTouch({ touches: [singleTouch], preventDefault: () => {} });
+      window.Lesson._endDrag();
+      const afterDoubleTapOut = window.Lesson._zoomLevel;
+
+      // 2-finger pinch zoom simulation
+      window.Lesson._startDragTouch({
+        touches: [{ clientX: 100, clientY: 200 }, { clientX: 180, clientY: 200 }],
+        preventDefault: () => {}
+      });
+      window.Lesson._handleDragMove({
+        type: 'touchmove',
+        touches: [{ clientX: 60, clientY: 200 }, { clientX: 220, clientY: 200 }],
+        preventDefault: () => {}
+      });
+      const afterPinch = window.Lesson._zoomLevel;
+      window.Lesson._endDrag();
+
+      const overflow = document.documentElement.scrollWidth <= window.innerWidth + 1;
+      const touchAction = content?.style.touchAction || '';
+      window.Lesson.closeZoom();
+
+      return { afterDoubleTapIn, afterDoubleTapOut, afterPinch, overflow, touchAction };
+    });
+
+    expect(zoomState.touchAction).toBe('none');
+    expect(zoomState.afterDoubleTapIn).toBeGreaterThan(2);
+    expect(zoomState.afterDoubleTapOut).toBe(1);
+    expect(zoomState.afterPinch).toBeGreaterThan(1.5);
+    expect(zoomState.overflow).toBe(true);
+  });
+
+  test('Teacher Math dashboard fits 375px mobile width without horizontal overflow', async ({ page }) => {
+    await page.goto('/pages/teacher-toan.html');
+    await expect(page.locator('#login-screen')).toBeVisible();
+
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth
+    }));
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1);
+  });
 });

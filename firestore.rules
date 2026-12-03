@@ -162,5 +162,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isTeacherOrAdmin();
     }
+
+    // Match student learning progress
+    match /student_progress/{uid} {
+      allow read: if isAuthenticated() && (request.auth.uid == uid || isTeacherOrAdmin());
+      allow write: if isAuthenticated() && (request.auth.uid == uid || isTeacherOrAdmin());
+    }
   }
 }
