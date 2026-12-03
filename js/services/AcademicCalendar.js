@@ -30,7 +30,12 @@ export const AcademicCalendar = {
         if (window.db || (typeof firebase !== 'undefined' && firebase.firestore)) {
             try {
                 const db = window.db || firebase.firestore();
-                const doc = await db.collection('app_settings').doc('academic_calendar').get();
+                const fetchDoc = db.collection('app_settings').doc('academic_calendar').get();
+                let timeoutId;
+                const timeoutPromise = new Promise((_, reject) => {
+                    timeoutId = setTimeout(() => reject(new Error('Firestore timeout (2500ms)')), 2500);
+                });
+                const doc = await Promise.race([fetchDoc, timeoutPromise]).finally(() => clearTimeout(timeoutId));
                 if (doc.exists) {
                     const firestoreData = doc.data();
                     this.config = { ...this.config, ...firestoreData };

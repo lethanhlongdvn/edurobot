@@ -78,16 +78,36 @@ export const lesson92 = {
 
         <div class="space-y-8">
             <div class="w-full bg-sky-50/10 p-6 md:p-8 rounded-[40px] border border-sky-100/50 shadow-inner relative overflow-hidden">
-                <!-- Ảnh minh họa cô gái Nga chơi đàn (bấm phóng to) -->
-                <div onclick="window.showMathFeedback('Cô gái Nga chơi đàn', '🎹', '&lt;div class=&quot;text-center p-4 bg-gradient-to-br from-sky-50 to-blue-50 rounded-[32px] border-4 border-white shadow-xl&quot;&gt;&lt;img src=&quot;assets/images/tiengviet_5_1/92/92.png&quot; class=&quot;max-h-[75vh] mx-auto rounded-2xl shadow-md object-contain&quot; alt=&quot;Cô gái Nga chơi đàn ba-la-lai-ca trên sông Đà&quot;&gt;&lt;/div&gt;')" class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-80 bg-white p-4 rounded-3xl border border-sky-100 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-all overflow-hidden relative group border-4 border-white">
-                    <img src="assets/images/tiengviet_5_1/92/92.png" alt="Cô gái Nga chơi đàn ba-la-lai-ca" class="w-full h-auto object-cover group-hover:scale-105 transition-all duration-500">
-                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-sky-800 shadow-md">🔍 PHÓNG TO</span>
+                <!-- Khối minh họa: 2 nút chuyển đổi nhanh (Video minh họa / Tranh SGK) -->
+                <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] bg-white p-4 rounded-3xl border-4 border-white shadow-lg ring-1 ring-sky-100 space-y-3">
+                    <div class="flex gap-2 bg-sky-50/70 p-1.5 rounded-2xl border border-sky-100">
+                        <button type="button" id="btn-vn92-video" onclick="window.switchMediaVn92('video')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-black transition-all bg-sky-600 text-white shadow cursor-pointer">🎬 Video minh họa</button>
+                        <button type="button" id="btn-vn92-image" onclick="window.switchMediaVn92('image')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-black transition-all text-sky-700 hover:bg-sky-100/60 cursor-pointer">🖼️ Tranh SGK</button>
                     </div>
-                    <p class="text-[10px] text-gray-800 font-bold text-center mt-3 leading-tight">Cô gái Nga chơi đàn bên sông Đà (Trang 122 SGK)</p>
+
+                    <div id="panel-vn92-video" class="space-y-2.5 animate-in fade-in duration-300">
+                        <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                            <video id="vn92-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/92/92.png" class="w-full h-full object-cover">
+                                <source src="assets/video/tieng_dan_ba_la_lai_ca_tren_song_da.mp4" type="video/mp4">
+                                Trình duyệt của em không hỗ trợ phát video.
+                            </video>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <p class="text-xs text-gray-700 font-bold leading-tight">Video minh họa 16:9: Tiếng đàn ba-la-lai-ca trên sông Đà</p>
+                            <button type="button" onclick="window.fullscreenVideoVn92()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-black border border-sky-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                        </div>
+                    </div>
+
+                    <div id="panel-vn92-image" onclick="window.showMathFeedback('Cô gái Nga chơi đàn', '🎹', '&lt;div class=&quot;text-center p-4 bg-gradient-to-br from-sky-50 to-blue-50 rounded-[32px] border-4 border-white shadow-xl&quot;&gt;&lt;img src=&quot;assets/images/tiengviet_5_1/92/92.png&quot; class=&quot;max-h-[75vh] mx-auto rounded-2xl shadow-md object-contain&quot; alt=&quot;Cô gái Nga chơi đàn ba-la-lai-ca trên sông Đà&quot;&gt;&lt;/div&gt;')" class="hidden cursor-pointer hover:scale-[1.02] active:scale-95 transition-all overflow-hidden relative group rounded-2xl animate-in fade-in duration-300">
+                        <img src="assets/images/tiengviet_5_1/92/92.png" alt="Cô gái Nga chơi đàn ba-la-lai-ca" class="w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-all duration-500">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
+                            <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-sky-800 shadow-md">🔍 PHÓNG TO</span>
+                        </div>
+                        <p class="text-[11px] text-gray-800 font-bold text-center mt-2.5 leading-tight">Cô gái Nga chơi đàn bên sông Đà (Trang 122 SGK)</p>
+                    </div>
                 </div>
 
-                <div id="vn92-poem-container" class="serif-font text-gray-800 leading-relaxed space-y-6 md:columns-2 gap-8 text-xl md:text-4xl">
+                <div id="vn92-poem-container" class="serif-font text-gray-800 leading-relaxed space-y-6 text-xl md:text-4xl">
                     <!-- Sẽ được điền bằng script tự động -->
                 </div>
             </div>
@@ -433,7 +453,7 @@ window.harnessPoemCheVn92 = function(percentage) {
     let html = "";
     for (let sIdx = 0; sIdx < poemDataVn92.length; sIdx++) {
         const stanza = poemDataVn92[sIdx];
-        let stanzaHtml = `<div class="mb-6 break-inside-avoid bg-sky-50/20 p-4 rounded-2xl border border-sky-100/50">`;
+        let stanzaHtml = `<div class="space-y-1">`;
         
         for (let lIdx = 0; lIdx < stanza.length; lIdx++) {
             const line = stanza[lIdx];
@@ -602,4 +622,43 @@ window.resetVn92 = function() {
     document.getElementById('fb-c3').classList.add('hidden');
     
     alert('Đã đặt lại toàn bộ câu hỏi!');
+};
+
+window.switchMediaVn92 = function(mode) {
+    const videoPanel = document.getElementById('panel-vn92-video');
+    const imagePanel = document.getElementById('panel-vn92-image');
+    const videoBtn = document.getElementById('btn-vn92-video');
+    const imageBtn = document.getElementById('btn-vn92-image');
+    const videoEl = document.getElementById('vn92-story-video');
+    if (!videoPanel || !imagePanel || !videoBtn || !imageBtn) return;
+
+    const activeCls = ['bg-sky-600', 'text-white', 'shadow'];
+    const inactiveCls = ['text-sky-700', 'hover:bg-sky-100/60'];
+
+    if (mode === 'image') {
+        if (videoEl && !videoEl.paused) videoEl.pause();
+        videoPanel.classList.add('hidden');
+        imagePanel.classList.remove('hidden');
+        imageBtn.classList.add(...activeCls);
+        imageBtn.classList.remove(...inactiveCls);
+        videoBtn.classList.remove(...activeCls);
+        videoBtn.classList.add(...inactiveCls);
+    } else {
+        imagePanel.classList.add('hidden');
+        videoPanel.classList.remove('hidden');
+        videoBtn.classList.add(...activeCls);
+        videoBtn.classList.remove(...inactiveCls);
+        imageBtn.classList.remove(...activeCls);
+        imageBtn.classList.add(...inactiveCls);
+    }
+};
+
+window.fullscreenVideoVn92 = function() {
+    const videoEl = document.getElementById('vn92-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
+    }
 };
