@@ -5,11 +5,17 @@ export const LessonMedia = {
     _zoomOffsetY: 0,
     _isDragging: false,
     _dragStart: { x: 0, y: 0 },
+    _pinchStartDist: 0,
+    _pinchStartLevel: 1,
+    _lastTapTime: 0,
 
     openZoom(src, caption) {
         this._zoomLevel = 1;
         this._zoomOffsetX = 0;
         this._zoomOffsetY = 0;
+        this._pinchStartDist = 0;
+        this._pinchStartLevel = 1;
+        this._lastTapTime = 0;
 
         const existing = document.getElementById('edu-zoom-modal');
         if (existing) existing.remove();
@@ -22,26 +28,25 @@ export const LessonMedia = {
         modal.innerHTML = `
             <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="Lesson.closeZoom()"></div>
             <div class="relative z-10 w-full h-full flex flex-col">
-                <div class="flex items-center justify-between p-4 shrink-0">
-                    <div class="flex items-center gap-2">
-                        <button onclick="Lesson.zoomIn()" class="w-12 h-12 bg-white/20 hover:bg-white/30 text-white rounded-2xl flex items-center justify-center text-2xl font-black backdrop-blur-md transition-all active:scale-90" title="Phóng to (Ctrl +)">🔍+</button>
-                        <button onclick="Lesson.zoomOut()" class="w-12 h-12 bg-white/20 hover:bg-white/30 text-white rounded-2xl flex items-center justify-center text-2xl font-black backdrop-blur-md transition-all active:scale-90" title="Thu nhỏ (Ctrl -)">🔍−</button>
-                        <button onclick="Lesson.zoomReset()" class="w-12 h-12 bg-white/20 hover:bg-white/30 text-white rounded-2xl flex items-center justify-center text-lg font-black backdrop-blur-md transition-all active:scale-90" title="Về gốc">↺</button>
-                        <span id="edu-zoom-level" class="ml-3 text-white/70 font-black text-sm backdrop-blur-md bg-white/10 px-3 py-1.5 rounded-xl">100%</span>
+                <div class="flex items-center justify-between p-3 sm:p-4 shrink-0 gap-2">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button onclick="Lesson.zoomIn()" class="w-11 h-11 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/30 text-white rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black backdrop-blur-md transition-all active:scale-90" title="Phóng to (Ctrl +)">🔍+</button>
+                        <button onclick="Lesson.zoomOut()" class="w-11 h-11 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/30 text-white rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black backdrop-blur-md transition-all active:scale-90" title="Thu nhỏ (Ctrl -)">🔍−</button>
+                        <button onclick="Lesson.zoomReset()" class="w-11 h-11 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/30 text-white rounded-2xl flex items-center justify-center text-lg font-black backdrop-blur-md transition-all active:scale-90" title="Về gốc">↺</button>
+                        <span id="edu-zoom-level" class="ml-1 sm:ml-3 text-white/90 font-black text-xs sm:text-sm backdrop-blur-md bg-white/10 px-2.5 sm:px-3 py-1.5 rounded-xl">100%</span>
                     </div>
-                    ${caption ? `<span class="text-white font-bold text-sm bg-white/10 px-4 py-2 rounded-xl backdrop-blur-md max-w-[40%] truncate">${caption}</span>` : ''}
-                    <button onclick="Lesson.closeZoom()" class="w-12 h-12 bg-red-500/80 hover:bg-red-600 text-white rounded-2xl flex items-center justify-center text-2xl font-black backdrop-blur-md transition-all active:scale-90" title="Đóng (Esc)">✕</button>
+                    ${caption ? `<span class="hidden md:inline-block text-white font-bold text-sm bg-white/10 px-4 py-2 rounded-xl backdrop-blur-md max-w-[40%] truncate">${caption}</span>` : ''}
+                    <button onclick="Lesson.closeZoom()" class="w-11 h-11 sm:w-12 sm:h-12 bg-red-500/80 hover:bg-red-600 text-white rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black backdrop-blur-md transition-all active:scale-90 shrink-0" title="Đóng (Esc)">✕</button>
                 </div>
-                <div id="edu-zoom-content" class="flex-grow flex items-center justify-center overflow-hidden px-4 pb-4" ${!isIframe ? 'onwheel="Lesson._handleZoomWheel(event)"' : ''}>
+                <div id="edu-zoom-content" class="flex-grow flex items-center justify-center overflow-hidden px-3 sm:px-4 pb-4" style="touch-action: none;" ${!isIframe ? 'onwheel="Lesson._handleZoomWheel(event)" ontouchstart="Lesson._startDragTouch(event)"' : ''}>
                     ${isIframe ? `
                         <iframe src="${src}" class="w-full h-full rounded-2xl border-2 border-white/20" allowfullscreen loading="lazy" style="min-height:80vh"></iframe>
                     ` : `
                         <img id="edu-zoom-img" src="${src}" alt="${caption || ''}" 
-                            class="max-w-none transition-transform duration-200 ease-out rounded-xl shadow-2xl select-none"
-                            style="transform: scale(1) translate(0px, 0px); cursor: grab;"
+                            class="max-w-[92vw] max-h-[82vh] object-contain transition-transform duration-200 ease-out rounded-xl shadow-2xl select-none"
+                            style="transform: scale(1) translate(0px, 0px); cursor: grab; touch-action: none;"
                             draggable="false"
                             onmousedown="Lesson._startDrag(event)"
-                            ontouchstart="Lesson._startDragTouch(event)"
                         />
                     `}
                 </div>
@@ -108,7 +113,32 @@ export const LessonMedia = {
     },
 
     _startDragTouch(event) {
+        if (event.touches.length === 2) {
+            event.preventDefault();
+            const t1 = event.touches[0];
+            const t2 = event.touches[1];
+            this._pinchStartDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+            this._pinchStartLevel = this._zoomLevel;
+            this._isDragging = false;
+            return;
+        }
         if (event.touches.length === 1) {
+            const now = Date.now();
+            if (now - this._lastTapTime < 300) {
+                event.preventDefault();
+                this._lastTapTime = 0;
+                this._isDragging = false;
+                if (this._zoomLevel > 1.05) {
+                    this._zoomLevel = 1;
+                    this._zoomOffsetX = 0;
+                    this._zoomOffsetY = 0;
+                } else {
+                    this._zoomLevel = 2.2;
+                }
+                this._updateZoomTransform();
+                return;
+            }
+            this._lastTapTime = now;
             const touch = event.touches[0];
             this._isDragging = true;
             this._dragStart = { x: touch.clientX - this._zoomOffsetX, y: touch.clientY - this._zoomOffsetY };
@@ -116,6 +146,15 @@ export const LessonMedia = {
     },
 
     _handleDragMove(event) {
+        if (event.type === 'touchmove' && event.touches.length === 2 && this._pinchStartDist > 0) {
+            event.preventDefault();
+            const t1 = event.touches[0];
+            const t2 = event.touches[1];
+            const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+            this._zoomLevel = Math.min(5, Math.max(0.5, this._pinchStartLevel * (dist / this._pinchStartDist)));
+            this._updateZoomTransform();
+            return;
+        }
         if (!this._isDragging) return;
         if (event.type === 'touchmove') {
             event.preventDefault();
@@ -131,6 +170,7 @@ export const LessonMedia = {
 
     _endDrag() {
         this._isDragging = false;
+        this._pinchStartDist = 0;
         const img = document.getElementById('edu-zoom-img');
         if (img) img.style.cursor = 'grab';
     },

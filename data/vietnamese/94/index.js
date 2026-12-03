@@ -72,7 +72,7 @@ export const lesson94 = {
             <!-- Cột phải: Ảnh minh họa SGK có Zoom -->
             <div class="flex flex-col items-center justify-center">
                 <div class="relative group cursor-pointer overflow-hidden rounded-[2rem] border-2 border-blue-200 shadow-md p-2 bg-white max-w-[280px]" 
-                     onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;text-center p-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/94/125.png&amp;quot; class=&amp;quot;max-h-[80vh] mx-auto rounded-2xl shadow-md object-contain&amp;quot; alt=&amp;quot;Trang 125 SGK&amp;quot;&gt;&lt;/div&gt;')">
+                     onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/94/125.png', 'Trang 125 Sách giáo khoa')">
                     <img src="assets/images/tiengviet_5_1/94/125.png" class="w-full h-auto rounded-[1.5rem] object-cover group-hover:scale-105 transition-transform duration-500" alt="SGK trang 125">
                     <div class="absolute inset-0 bg-blue-900/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-[1.5rem]">
                         <span class="px-4 py-2 bg-white/90 text-blue-600 font-black rounded-full shadow text-sm">🔍 PHÓNG TO</span>

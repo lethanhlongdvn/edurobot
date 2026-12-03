@@ -3,12 +3,31 @@ import { subjects, lessons } from '../data.js';
 import { UI } from '../components/ui-components.js';
 import { QuestionBankManager } from '../services/QuestionBankManager.js';
 import { AcademicCalendar } from '../services/AcademicCalendar.js';
+import { ProgressService } from '../services/ProgressService.js';
+import { LessonMetaService } from '../services/LessonMetaService.js';
+
+let searchDebounceTimer = null;
+
+function stripVietnameseTones(str) {
+    return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+}
 
 export const router = {
     currentSubject: 'math',
     currentWeek: 1,
     currentPeriod: 'GIỮA KỲ 1',
     currentLessonPeriod: null,
+    dashboardSearch: '',
+    dashboardStatusFilter: 'all',
+    verifiedRole: null,
+    verifiedApproved: false,
+    teacherPreviewAsStudent: typeof sessionStorage !== 'undefined' && sessionStorage.getItem('edurobot_teacher_preview') === 'true',
     periodRanges: {
         'GIỮA KỲ 1': { start: 1, end: 9 },
         'CUỐI KỲ 1': { start: 10, end: 18 },
@@ -16,10 +35,73 @@ export const router = {
         'CUỐI KỲ 2': { start: 28, end: 35 }
     },
     contentLocks: { subjects: {}, lessons: {} },
-    
+
+    isStaffVerified() {
+        return ['admin', 'teacher', 'teacher-admin'].includes(this.verifiedRole) && this.verifiedApproved === true;
+    },
+
     isAdmin() {
-        const role = localStorage.getItem('userRole');
-        return role === 'admin' || role === 'teacher' || role === 'teacher-admin';
+        return this.isStaffVerified() && !this.teacherPreviewAsStudent;
+    },
+
+    setVerifiedAuth(role, approved) {
+        this.verifiedRole = role || null;
+        this.verifiedApproved = !!approved;
+        if (!this.isStaffVerified()) {
+            this.teacherPreviewAsStudent = false;
+        }
+        this.updateTeacherModeUI();
+        const hash = window.location.hash || '#/';
+        if (hash === '#/' || hash === '' || hash === '#') {
+            this.renderHome(true);
+        }
+    },
+
+    toggleTeacherPreviewMode() {
+        if (!this.isStaffVerified()) return;
+        this.teacherPreviewAsStudent = !this.teacherPreviewAsStudent;
+        try {
+            sessionStorage.setItem('edurobot_teacher_preview', this.teacherPreviewAsStudent ? 'true' : 'false');
+        } catch {
+            // ignore
+        }
+        this.updateTeacherModeUI();
+        const hash = window.location.hash || '#/';
+        if (hash.startsWith('#/lesson/') && this.currentLessonPeriod) {
+            this.renderLesson(this.currentSubject, this.currentLessonPeriod, true);
+        } else {
+            this.renderHome(true);
+        }
+    },
+
+    updateTeacherModeUI() {
+        const controls = document.getElementById('teacher-mode-controls');
+        const mobilePortal = document.getElementById('mobile-teacher-portal-section');
+        const previewBtn = document.getElementById('btn-teacher-preview-toggle');
+        const mobilePreviewBtn = document.getElementById('mobile-btn-teacher-preview');
+        const isStaff = this.isStaffVerified();
+
+        if (controls) {
+            controls.classList.toggle('hidden', !isStaff);
+            controls.classList.toggle('md:flex', isStaff);
+        }
+        if (mobilePortal) {
+            mobilePortal.classList.toggle('hidden', !isStaff);
+        }
+        if (previewBtn && isStaff) {
+            if (this.teacherPreviewAsStudent) {
+                previewBtn.innerHTML = '<span>👀</span><span class="hidden lg:inline">Xem như HS</span>';
+                previewBtn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 font-black text-[11px] uppercase tracking-wider transition-all active:scale-95';
+            } else {
+                previewBtn.innerHTML = '<span>👩‍🏫</span><span class="hidden lg:inline">Chế độ GV</span>';
+                previewBtn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-black text-[11px] uppercase tracking-wider hover:bg-blue-100 transition-all active:scale-95';
+            }
+        }
+        if (mobilePreviewBtn && isStaff) {
+            mobilePreviewBtn.innerHTML = this.teacherPreviewAsStudent
+                ? '<span>👩‍🏫</span> Quay lại Chế độ GV'
+                : '<span>👀</span> Chuyển sang Xem như HS';
+        }
     },
 
     async init() {
@@ -28,6 +110,9 @@ export const router = {
         window.subjects = subjects;
         window.lessons = lessons;
         window.AcademicCalendar = AcademicCalendar;
+        window.ProgressService = ProgressService;
+        window.LessonMetaService = LessonMetaService;
+        window.QuestionBankManager = QuestionBankManager;
         if (!window.__lessonCache) window.__lessonCache = new Map();
 
         // 1. Tự động nhận diện thiết bị & áp dụng cấu hình lưu trữ
@@ -122,6 +207,26 @@ export const router = {
         // 1) showMathFeedback(isCorrect, rightAnswer, studentAnswer, guidance, solution)
         // 2) showMathFeedback(title, icon, bodyHTML)
         window.showMathFeedback = function(arg1, arg2, arg3, arg4, arg5) {
+            const fixDoubleEscapedHtml = (str) => {
+                if (typeof str !== 'string') return str;
+                if (str.includes('&quot;') && (str.includes('<img') || str.includes('<div'))) {
+                    return str.replace(/&quot;/g, '"');
+                }
+                return str;
+            };
+
+            // Guard against legacy image modal calls erroneously routed via showMathFeedback(true, '<div...><img ...></div>')
+            if (arg1 === true && typeof arg2 === 'string' && arg3 === undefined && arg4 === undefined && arg5 === undefined) {
+                const normalized = fixDoubleEscapedHtml(arg2);
+                const imgMatch = normalized.match(/<img[^>]+src=["']([^"']+)["'][^>]*>/i);
+                if (imgMatch && imgMatch[1] && window.Lesson && typeof window.Lesson.openZoom === 'function') {
+                    const altMatch = normalized.match(/alt=["']([^"']*)["']/i);
+                    window.Lesson.openZoom(imgMatch[1], altMatch ? altMatch[1] : '');
+                    return;
+                }
+                arg2 = normalized;
+            }
+
             const ov = document.getElementById('math-modal-overlay');
             const titleEl = document.getElementById('modal-title');
             const iconEl = document.getElementById('modal-icon');
@@ -189,7 +294,7 @@ export const router = {
                 titleEl.innerText = arg1 || "THẦY E";
                 iconEl.innerText = arg2 || "✨";
                 titleEl.style.color = "#2563eb";
-                bodyEl.innerHTML = arg3 || '';
+                bodyEl.innerHTML = fixDoubleEscapedHtml(arg3 || '');
             }
             ov.style.display = 'flex';
         };
@@ -346,11 +451,11 @@ export const router = {
             this.currentWeek = weekNum; // Đảm bảo luôn là kiểu number
         }
 
-        const filteredLessons = currentLessons.filter(l => parseInt(l.week) === this.currentWeek && (isAdmin || !l.hidden));
+        const weekLessons = currentLessons.filter(l => parseInt(l.week) === this.currentWeek && (isAdmin || !l.hidden));
+        const filteredLessons = this.getFilteredDashboardLessons();
 
         // Lấy bài học cuối cùng (Continue Learning)
-        const lastLessonData = localStorage.getItem('edurobot_last_lesson');
-        const lastLesson = lastLessonData ? JSON.parse(lastLessonData) : null;
+        const lastLesson = ProgressService.getLastVisited();
 
         container.innerHTML = UI.renderDashboard(
             subjects,
@@ -358,24 +463,117 @@ export const router = {
             this.currentPeriod,
             subjectWeeks,
             filteredLessons,
-            lastLesson
+            lastLesson,
+            { weekLessons }
         );
         if (UI.initDashboard) UI.initDashboard();
+        this.updateTeacherModeUI();
         window.scrollTo(0, 0);
+    },
+
+    getFilteredDashboardLessons() {
+        const isAdmin = this.isAdmin();
+        const currentLessons = (lessons[this.currentSubject] || []).filter(l => isAdmin || !l.hidden);
+        const query = stripVietnameseTones(this.dashboardSearch);
+        const statusFilter = this.dashboardStatusFilter || 'all';
+
+        let list = query
+            ? currentLessons.filter(l => {
+                const haystack = stripVietnameseTones(`${l.title || ''} tiet ${l.period || ''} tuan ${l.week || ''}`);
+                return haystack.includes(query);
+            })
+            : currentLessons.filter(l => parseInt(l.week) === this.currentWeek);
+
+        if (statusFilter !== 'all') {
+            list = list.filter(l => {
+                const prog = ProgressService.getLessonProgress(this.currentSubject, l.period || l.id);
+                if (statusFilter === 'completed') return prog.completed;
+                if (statusFilter === 'in_progress') return !prog.completed && prog.percent > 0;
+                if (statusFilter === 'not_started') return prog.percent === 0;
+                return true;
+            });
+        }
+
+        return list;
+    },
+
+    _refreshDashboardLessonGrid() {
+        const subject = subjects.find(s => s.id === this.currentSubject);
+        const listEl = document.getElementById('dashboard-lesson-list');
+        if (!subject || !listEl) return;
+
+        const filtered = this.getFilteredDashboardLessons();
+        listEl.innerHTML = UI.renderLessonList(filtered, subject.color);
+
+        const metaEl = document.getElementById('dashboard-search-meta');
+        if (metaEl) {
+            const trimmed = String(this.dashboardSearch || '').trim();
+            if (trimmed) {
+                metaEl.classList.remove('hidden');
+                metaEl.textContent = `Tìm thấy ${filtered.length} bài học khớp với "${trimmed}"`;
+            } else {
+                metaEl.classList.add('hidden');
+                metaEl.textContent = '';
+            }
+        }
+    },
+
+    setDashboardSearch(query) {
+        this.dashboardSearch = String(query ?? '');
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        if (!this.dashboardSearch.trim()) {
+            this._refreshDashboardLessonGrid();
+            return;
+        }
+        searchDebounceTimer = setTimeout(() => {
+            this._refreshDashboardLessonGrid();
+        }, 150);
+    },
+
+    setDashboardStatusFilter(status) {
+        this.dashboardStatusFilter = status || 'all';
+        document.querySelectorAll('[data-status-filter]').forEach(btn => {
+            const isActive = btn.getAttribute('data-status-filter') === this.dashboardStatusFilter;
+            btn.className = `shrink-0 min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-black transition-all ${isActive
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-blue-50/70 dark:bg-slate-800 text-blue-700 dark:text-slate-300 hover:bg-blue-100'}`;
+        });
+        this._refreshDashboardLessonGrid();
+    },
+
+    getNextLesson(subId, currentPeriod) {
+        const isAdmin = this.isAdmin();
+        const subObj = subjects.find(s => s.id === subId);
+        if (!subObj || ((subObj.locked || subObj.hidden || this.contentLocks.subjects?.[subId]) && !isAdmin)) {
+            return null;
+        }
+        const list = (lessons[subId] || []).filter(l => {
+            const key = `${subId}_${l.period || l.id}`;
+            const locked = (l.hidden || this.contentLocks.lessons?.[key]) && !isAdmin;
+            return !locked;
+        });
+        const idx = list.findIndex(l => String(l.period || l.id) === String(currentPeriod));
+        if (idx >= 0 && idx + 1 < list.length) {
+            return { ...list[idx + 1], subject: subId };
+        }
+        return null;
     },
 
     selectDashboardSubject(subjectId) {
         this.currentSubject = subjectId;
+        this.dashboardSearch = '';
         this.renderHome();
     },
 
     selectDashboardWeek(week) {
         this.currentWeek = parseInt(week);
+        this.dashboardSearch = '';
         this.renderHome();
     },
 
     selectDashboardPeriod(period) {
         this.currentPeriod = period;
+        this.dashboardSearch = '';
         // Tự động nhảy về tuần đầu tiên của kỳ đó
         this.currentWeek = this.periodRanges[period].start;
         this.renderHome();
@@ -631,13 +829,13 @@ export const router = {
 
         document.title = `${lesson.title} - EduRobot`;
 
-        // Update persistence
-        localStorage.setItem('edurobot_last_lesson', JSON.stringify({
-            subjectId: subId,
-            period: lesson.period,
-            title: lesson.title,
-            week: lesson.week
-        }));
+        // Update persistence & ProgressService
+        ProgressService.setLastVisited({
+            subject: subId,
+            week: lesson.week,
+            period: String(lesson.period || period),
+            title: lesson.title
+        });
 
         const openedLessons = JSON.parse(localStorage.getItem('edurobot_opened_lessons') || '{}');
         openedLessons[`${subId}-w${lesson.week}-p${lesson.period}`] = true;
@@ -690,6 +888,22 @@ export const router = {
             else if (hasQuiz) defaultTab = 'quiz';
 
             this.switchTab(defaultTab);
+
+            // Hydrate attachments asynchronously (static lesson.attachments + Firestore lessons/{lessonId})
+            const targetSub = subId;
+            const targetPeriod = period;
+            LessonMetaService.fetchLessonAttachments(lessonId).then((remoteAttachments) => {
+                if (this.currentSubject !== targetSub || String(this.currentLessonPeriod) !== String(targetPeriod)) {
+                    return;
+                }
+                const slot = document.getElementById('lesson-attachments-slot');
+                if (!slot || typeof UI.renderAttachmentsSection !== 'function') return;
+                const localAttachments = Array.isArray(lesson.attachments) ? lesson.attachments : [];
+                const merged = [...localAttachments, ...remoteAttachments];
+                slot.innerHTML = UI.renderAttachmentsSection(merged);
+            }).catch((err) => {
+                console.warn('[Router] Attachments load skipped:', err);
+            });
         }
     },
 
@@ -812,6 +1026,7 @@ export const router = {
         // Render nội dung tùy theo Tab
         let html = '';
         if (tabId === 'study') {
+            ProgressService.markStudyDone(this.currentSubject, String(lesson.period || this.currentLessonPeriod || ''));
             if (this.currentSubject === 'history') {
                 html = UI.renderBookReader(lesson);
             } else {

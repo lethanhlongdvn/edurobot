@@ -48,8 +48,8 @@ export const lesson95 = {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
             <!-- Hình ảnh gợi ý -->
             <div class="flex gap-4 justify-center">
-                <div class="relative group overflow-hidden rounded-2xl border-2 border-blue-200 p-1 bg-white max-w-[200px]"
-                     onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;text-center p-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/95-96/127.png&amp;quot; class=&amp;quot;max-h-[85vh] mx-auto rounded-2xl shadow-md object-contain&amp;quot;&gt;&lt;/div&gt;')">
+                <div class="relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-blue-200 p-1 bg-white max-w-[200px]"
+                     onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/95-96/127.png', 'Trang 127 Sách giáo khoa - Trí tưởng tượng phong phú')">
                     <img src="assets/images/tiengviet_5_1/95-96/127.png" class="w-full h-auto rounded-xl object-cover" alt="Harry Potter gợi ý">
                     <div class="absolute inset-0 bg-blue-900/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl">
                         <span class="px-3 py-1.5 bg-white/95 text-blue-600 font-black rounded-full shadow text-xs">🔍 XEM TRANH</span>
@@ -75,20 +75,48 @@ export const lesson95 = {
                 Đọc bài: Trí tưởng tượng phong phú
             </h3>
             <!-- Audio Loa nghe bài đọc -->
-            <button onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;p-6 text-center space-y-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;span class=&amp;quot;text-6xl animate-bounce inline-block&amp;quot;&gt;📻&lt;/span&gt;&lt;p class=&amp;quot;text-2xl font-black text-blue-600&amp;quot;&gt;Đang phát giọng đọc mẫu bài học...&lt;/p&gt;&lt;div class=&amp;quot;flex justify-center gap-1.5 h-6 mt-4&amp;quot;&gt;&lt;span class=&amp;quot;w-1.5 bg-blue-600 rounded-full animate-bounce h-4&amp;quot;&gt;&lt;/span&gt;&lt;span class=&amp;quot;w-1.5 bg-blue-600 rounded-full animate-bounce h-6\u0026quot; style=\u0026quot;animation-delay: 0.15s\u0026quot;&gt;&lt;/span&gt;&lt;span class=&amp;quot;w-1.5 bg-blue-600 rounded-full animate-bounce h-3\u0026quot; style=\u0026quot;animation-delay: 0.3s\u0026quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;')" class="p-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-full transition-all shadow-sm flex items-center justify-center text-xl" title="Nghe đọc mẫu">
+            <button onclick="window.showMathFeedback('Đọc mẫu bài học', '📻', '<div class=&quot;p-6 text-center space-y-4 bg-white rounded-[32px]&quot;><span class=&quot;text-6xl animate-bounce inline-block&quot;>📻</span><p class=&quot;text-2xl font-black text-blue-600&quot;>Đang phát giọng đọc mẫu bài học...</p></div>')" class="p-3 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-full transition-all shadow-sm flex items-center justify-center text-xl" title="Nghe đọc mẫu">
                 🔊 Nghe đọc mẫu
             </button>
         </div>
 
         <div class="space-y-8">
             <div class="w-full bg-blue-50/20 p-6 md:p-10 rounded-[40px] border border-blue-100 shadow-inner relative overflow-hidden">
-                <!-- Ảnh minh họa có Zoom (bên phải) -->
-                <div onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;text-center p-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/95-96/128.png&amp;quot; class=&amp;quot;max-h-[80vh] mx-auto rounded-2xl shadow-md object-contain&amp;quot; alt=&amp;quot;Trang 128 SGK&amp;quot;&gt;&lt;/div&gt;')" class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-80 bg-white p-4 rounded-3xl border border-blue-100 shadow-md cursor-pointer hover:scale-105 active:scale-95 transition-all overflow-hidden relative group border-4 border-white">
-                    <img src="assets/images/tiengviet_5_1/95-96/128.png" alt="SGK trang 128" class="w-full h-auto object-cover group-hover:scale-105 transition-all duration-500">
-                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-blue-600 shadow-md">🔍 PHÓNG TO</span>
+                <!-- Khung chuyển đổi Video / Tranh SGK (bên phải) -->
+                <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] lg:w-[480px] bg-white p-4 rounded-3xl border-4 border-blue-100 shadow-lg relative">
+                    <div class="flex items-center justify-between gap-2 mb-3 bg-blue-50/80 p-1.5 rounded-2xl border border-blue-100">
+                        <button type="button" id="btn-vn95-video" onclick="window.switchMediaVn95('video')" class="flex-1 py-2 px-3 rounded-xl text-xs md:text-sm font-black transition-all bg-blue-600 text-white shadow cursor-pointer">
+                            🎬 Video minh họa
+                        </button>
+                        <button type="button" id="btn-vn95-image" onclick="window.switchMediaVn95('image')" class="flex-1 py-2 px-3 rounded-xl text-xs md:text-sm font-black transition-all text-blue-700 hover:bg-blue-100/60 cursor-pointer">
+                            🖼️ Tranh SGK
+                        </button>
                     </div>
-                    <p class="text-[10px] text-gray-800 font-bold text-center mt-3 leading-tight">Trang 128 Sách giáo khoa</p>
+
+                    <div id="panel-vn95-video" class="space-y-2.5">
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video shadow-md border border-blue-100">
+                            <video id="vn95-story-video" controls preload="metadata" playsinline poster="assets/images/tiengviet_5_1/95-96/128.png" class="w-full h-full object-cover">
+                                <source src="assets/video/tri_tuong_tuong_phong_phu.mp4" type="video/mp4">
+                                Trình duyệt của em chưa hỗ trợ phát video HTML5.
+                            </video>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 px-1">
+                            <p class="text-[11px] text-slate-600 font-bold leading-tight">Video minh họa: Trí tưởng tượng phong phú</p>
+                            <button type="button" onclick="window.fullscreenVideoVn95()" class="px-3 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-[11px] font-black border border-blue-200 transition-colors cursor-pointer shrink-0">
+                                ⛶ Phóng to
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="panel-vn95-image" class="hidden">
+                        <div onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/95-96/128.png', 'Trang 128 Sách giáo khoa')" class="cursor-pointer hover:scale-[1.02] active:scale-95 transition-all overflow-hidden relative group rounded-2xl border border-blue-100">
+                            <img src="assets/images/tiengviet_5_1/95-96/128.png" alt="SGK trang 128" class="w-full h-auto object-cover group-hover:scale-105 transition-all duration-500">
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-blue-600 shadow-md">🔍 PHÓNG TO</span>
+                            </div>
+                            <p class="text-[10px] text-gray-800 font-bold text-center py-2.5 leading-tight bg-white">Trang 128 Sách giáo khoa</p>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="bai-doc-tri-tuong-tuong" class="serif-font text-blue-950 leading-relaxed space-y-6 text-justify font-normal text-xl md:text-4xl">
@@ -266,7 +294,7 @@ export const lesson95 = {
                 </h4>
                 <!-- Ảnh SGK trang 129 -->
                 <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-blue-200 max-w-[100px]"
-                     onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;text-center p-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/95-96/129.png&amp;quot; class=&amp;quot;max-h-[85vh] mx-auto rounded-2xl shadow-md object-contain&amp;quot;&gt;&lt;/div&gt;')">
+                     onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/95-96/129.png', 'Trang 129 Sách giáo khoa')">
                     <img src="assets/images/tiengviet_5_1/95-96/129.png" class="w-full h-auto rounded-lg object-cover" alt="Nối nghĩa">
                     <div class="absolute inset-0 bg-blue-900/10 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-lg">
                         <span class="bg-white/95 px-1 py-0.5 rounded text-[10px] font-black text-blue-600">ZOOM</span>
@@ -689,5 +717,46 @@ window.checkBlanksVn95 = function() {
     } else {
         fb.innerHTML = '⚠️ **Điền chưa chính xác!** Em hãy chú ý đến ngữ cảnh của từng câu để chọn lại từ thích hợp nhất nhé!';
         fb.className = 'p-5 rounded-3xl border-2 font-bold text-lg text-center max-w-4xl mx-auto shadow-inner bg-red-50 border-red-300 text-red-800 animate-fade-in';
+    }
+};
+
+window.switchMediaVn95 = function(mode) {
+    const videoPanel = document.getElementById('panel-vn95-video');
+    const imagePanel = document.getElementById('panel-vn95-image');
+    const btnVideo = document.getElementById('btn-vn95-video');
+    const btnImage = document.getElementById('btn-vn95-image');
+    const videoEl = document.getElementById('vn95-story-video');
+    if (!videoPanel || !imagePanel || !btnVideo || !btnImage) return;
+
+    const activeCls = ['bg-blue-600', 'text-white', 'shadow'];
+    const inactiveCls = ['text-blue-700', 'hover:bg-blue-100/60'];
+
+    if (mode === 'video') {
+        videoPanel.classList.remove('hidden');
+        imagePanel.classList.add('hidden');
+        btnVideo.classList.add(...activeCls);
+        btnVideo.classList.remove(...inactiveCls);
+        btnImage.classList.remove(...activeCls);
+        btnImage.classList.add(...inactiveCls);
+    } else {
+        if (videoEl && !videoEl.paused) {
+            videoEl.pause();
+        }
+        imagePanel.classList.remove('hidden');
+        videoPanel.classList.add('hidden');
+        btnImage.classList.add(...activeCls);
+        btnImage.classList.remove(...inactiveCls);
+        btnVideo.classList.remove(...activeCls);
+        btnVideo.classList.add(...inactiveCls);
+    }
+};
+
+window.fullscreenVideoVn95 = function() {
+    const videoEl = document.getElementById('vn95-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
     }
 };

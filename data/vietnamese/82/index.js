@@ -59,7 +59,7 @@ export const lesson82 = {
                 <h3 class="text-2xl md:text-3xl font-black text-blue-600">Tìm hiểu bài học (Câu 4, 5)</h3>
             </div>
             <!-- Ảnh minh họa click phóng to -->
-            <div onclick="window.showMathFeedback('Từ những câu chuyện ấu thơ', '🖼️', '&lt;div class=&amp;quot;flex justify-center p-2&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/81-82/81-82.png&amp;quot; class=&amp;quot;max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border-4 border-white&amp;quot; /&gt;&lt;/div&gt;')" class="shrink-0 w-36 h-24 overflow-hidden rounded-2xl border-2 border-blue-100 shadow cursor-pointer hover:scale-105 active:scale-95 transition-all relative group">
+            <div onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/81-82/81-82.png', 'Từ những câu chuyện ấu thơ')" class="shrink-0 w-36 h-24 overflow-hidden rounded-2xl border-2 border-blue-100 shadow cursor-pointer hover:scale-105 active:scale-95 transition-all relative group">
                 <img src="assets/images/tiengviet_5_1/81-82/81-82.png" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Minh họa câu chuyện ấu thơ">
                 <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span class="text-[8px] font-black text-white bg-blue-600 px-1.5 py-0.5 rounded">🔍 Zoom</span>

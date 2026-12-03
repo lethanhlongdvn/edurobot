@@ -7,6 +7,10 @@
     <meta name="theme-color" content="#2563eb">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EduRobot 5">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/assets/manifest-DXad_mLk.json">
+    <link rel="apple-touch-icon" href="/assets/logo-QiCqks-F.png">
     <link rel="icon" type="image/svg+xml" href="/assets/favicon-DLlbwQ4Q.svg">
     <title>Hệ thống Học tập EduRobot - Lớp 5</title>
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
@@ -19,8 +23,8 @@
     </script>
     <!-- Thư viện Xuất PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script type="module" crossorigin src="/assets/index-0flGUr4n.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DeIhTFRO.css">
+  <script type="module" crossorigin src="/assets/index-D-A7GDME.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-C0GmMjNH.css">
 </head>
 
 <body class="flex flex-col min-h-screen">
@@ -51,6 +55,31 @@
             <div class="flex items-center gap-2 md:gap-6">
                 <!-- Auth Buttons & Student Badge (Luôn hiện ở cả Mobile và Desktop) -->
                 <div class="flex items-center gap-2">
+                    <!-- Teacher Mode Toggle & Unified Portal (Chỉ hiện khi tài khoản GV/Admin đã xác thực) -->
+                    <div id="teacher-mode-controls" class="hidden flex items-center gap-1.5 relative">
+                        <button id="btn-teacher-preview-toggle" type="button" onclick="window.router && window.router.toggleTeacherPreviewMode()"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-black text-[11px] uppercase tracking-wider hover:bg-blue-100 transition-all active:scale-95"
+                            title="Chuyển nhanh giữa Chế độ Giáo viên và Giao diện Học sinh">
+                            <span>👩‍🏫</span><span class="hidden lg:inline">Chế độ GV</span>
+                        </button>
+                        <div class="relative hidden md:block" id="teacher-portal-wrapper">
+                            <button type="button" onclick="window.toggleTeacherPortalMenu(event)"
+                                class="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-black text-[11px] uppercase tracking-wider hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+                                <span>📊</span><span>Cổng GV</span><span class="text-[9px]">▾</span>
+                            </button>
+                            <div id="teacher-portal-menu" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl py-2 z-[70]">
+                                <a href="pages/teacher-toan.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800"><span>📐</span> Bảng điểm Toán</a>
+                                <a href="pages/teacher-tiengviet.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800"><span>📝</span> Bảng điểm Tiếng Việt</a>
+                                <a href="pages/teacher-khoahoc.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800"><span>🧪</span> Bảng điểm Khoa học</a>
+                                <a href="pages/teacher-lichsu.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800"><span>🌍</span> Bảng điểm LS-ĐL</a>
+                                <a href="pages/teacher-dashboard.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800"><span>✍️</span> Duyệt bài tự luận</a>
+                                <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+                                <a href="pages/math-builder.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-800"><span>🛠️</span> Trình soạn bài Toán</a>
+                                <a href="pages/admin.html" class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800"><span>⚙️</span> Quản trị &amp; Khóa bài</a>
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="student-badge-li" class="hidden">
                         <div
                             class="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800">
@@ -137,6 +166,14 @@
                             <span class="text-sm">📱</span>
                             Chuyển sang di động
                         </button>
+                        <div id="mobile-teacher-portal-section" class="hidden border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
+                            <div class="px-4 py-1 text-[10px] font-black uppercase tracking-wider text-blue-600">Cổng Giáo viên</div>
+                            <button id="mobile-btn-teacher-preview" type="button" onclick="window.router && window.router.toggleTeacherPreviewMode(); toggleMobileDropdownMenu();" class="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-black text-amber-700 dark:text-amber-400 hover:bg-amber-50 text-left"><span>👀</span> Chuyển sang Xem như HS</button>
+                            <a href="pages/teacher-toan.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50"><span>📐</span> Điểm Toán</a>
+                            <a href="pages/teacher-tiengviet.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50"><span>📝</span> Điểm Tiếng Việt</a>
+                            <a href="pages/teacher-dashboard.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50"><span>✍️</span> Duyệt bài tự luận</a>
+                            <a href="pages/admin.html" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-blue-600 hover:bg-slate-50"><span>⚙️</span> Quản trị &amp; Khóa bài</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -380,7 +417,7 @@
             }
         }
 
-        // Dropdown menu toggle for mobile
+        // Dropdown menu toggle for mobile & teacher portal
         window.toggleMobileDropdownMenu = function (e) {
             if (e) e.stopPropagation();
             const dropdown = document.getElementById('mobile-menu-dropdown');
@@ -389,11 +426,24 @@
             }
         };
 
+        window.toggleTeacherPortalMenu = function (e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('teacher-portal-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        };
+
         document.addEventListener('click', function (e) {
             const wrapper = document.getElementById('mobile-menu-wrapper');
             const dropdown = document.getElementById('mobile-menu-dropdown');
             if (dropdown && !dropdown.classList.contains('hidden') && wrapper && !wrapper.contains(e.target)) {
                 dropdown.classList.add('hidden');
+            }
+            const tWrapper = document.getElementById('teacher-portal-wrapper');
+            const tMenu = document.getElementById('teacher-portal-menu');
+            if (tMenu && !tMenu.classList.contains('hidden') && tWrapper && !tWrapper.contains(e.target)) {
+                tMenu.classList.add('hidden');
             }
         });
 

@@ -16,28 +16,47 @@ export const DashboardUI = {
         const header = document.querySelector('#teacher-header');
         if (!header) return;
 
+        const currentPath = (typeof window !== 'undefined' ? window.location.pathname : '').toLowerCase();
+        const navLinks = [
+            { href: 'teacher-toan.html', label: '📐 Toán', key: 'teacher-toan' },
+            { href: 'teacher-tiengviet.html', label: '📝 Tiếng Việt', key: 'teacher-tiengviet' },
+            { href: 'teacher-khoahoc.html', label: '🧪 Khoa học', key: 'teacher-khoahoc' },
+            { href: 'teacher-lichsu.html', label: '🌍 LS-ĐL', key: 'teacher-lichsu' },
+            { href: 'teacher-dashboard.html', label: '✍️ Bài tự luận', key: 'teacher-dashboard' },
+            { href: 'admin.html', label: '⚙️ Quản trị', key: 'admin' }
+        ];
+        const navStripHtml = navLinks.map(item => {
+            const isActive = currentPath.includes(item.key);
+            return `<a href="${item.href}" class="shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all ${isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-700 border border-slate-200/70'}">${item.label}</a>`;
+        }).join('');
+
         header.innerHTML = `
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-4 rounded-[2rem] shadow-sm mb-6 border border-gray-50 animate-fade-in">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 ${config.iconBg || 'bg-orange-100'} rounded-2xl flex items-center justify-center ${config.iconColor || 'text-orange-600'}">
-                        ${config.icon}
+            <div class="bg-white p-3 md:p-4 rounded-2xl md:rounded-[2rem] shadow-sm mb-4 md:mb-6 border border-gray-50 animate-fade-in space-y-3">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4">
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <div class="w-11 h-11 md:w-12 md:h-12 ${config.iconBg || 'bg-orange-100'} rounded-2xl flex items-center justify-center shrink-0 ${config.iconColor || 'text-orange-600'}">
+                            ${config.icon}
+                        </div>
+                        <div class="text-left min-w-0">
+                            <h1 class="text-lg md:text-xl font-black text-gray-800 tracking-tight truncate">${config.title}</h1>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate">${config.subtitle || 'Bảng điều khiển Giáo viên'}</p>
+                        </div>
                     </div>
-                    <div class="text-left">
-                        <h1 class="text-xl font-black text-gray-800 tracking-tight">${config.title}</h1>
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">${config.subtitle || 'Bảng điều khiển Giáo viên'}</p>
+                    <div class="flex flex-wrap justify-center md:justify-end gap-2 md:gap-3 w-full md:w-auto">
+                        <a href="../index.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2.5 md:px-6 md:py-4 rounded-xl md:rounded-2xl shadow-lg md:shadow-xl shadow-indigo-200 flex items-center gap-2 transition-all transform hover:-translate-y-1 active:scale-95 text-xs uppercase tracking-widest">
+                            Trang chủ
+                        </a>
+                        ${config.extraButtonsHtml || ''}
+                        <button onclick="window.openChangePasswordModal()" class="p-2.5 md:p-4 bg-white text-gray-400 hover:text-orange-500 rounded-xl md:rounded-2xl shadow-sm transition-all border border-gray-100 hover:shadow-md active:scale-95" title="Đổi mật khẩu">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                        </button>
+                        <button onclick="window.logout()" class="p-2.5 md:p-4 bg-white text-gray-400 hover:text-red-500 rounded-xl md:rounded-2xl shadow-sm transition-all border border-gray-100 hover:shadow-md active:scale-95" title="Đăng xuất">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        </button>
                     </div>
                 </div>
-                <div class="flex flex-wrap justify-center gap-3">
-                    <a href="../index.html" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black px-6 py-4 rounded-2xl shadow-xl shadow-indigo-200 flex items-center gap-3 transition-all transform hover:-translate-y-1 active:scale-95 text-xs uppercase tracking-widest">
-                        Trang chủ
-                    </a>
-                    ${config.extraButtonsHtml || ''}
-                    <button onclick="window.openChangePasswordModal()" class="p-4 bg-white text-gray-400 hover:text-orange-500 rounded-2xl shadow-sm transition-all border border-gray-100 hover:shadow-md active:scale-95" title="Đổi mật khẩu">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                    </button>
-                    <button onclick="window.logout()" class="p-4 bg-white text-gray-400 hover:text-red-500 rounded-2xl shadow-sm transition-all border border-gray-100 hover:shadow-md active:scale-95" title="Đăng xuất">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    </button>
+                <div class="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 pt-2 border-t border-slate-100">
+                    ${navStripHtml}
                 </div>
             </div>
         `;

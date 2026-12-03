@@ -1,5 +1,6 @@
 // js/components/lesson/LessonCore.js
 import { common } from '../common.js';
+import { LessonMetaService } from '../../services/LessonMetaService.js';
 
 let currentSegmentAudio = null;
 if (typeof window !== 'undefined') {
@@ -77,11 +78,7 @@ Nhiệm vụ của em là:
         const hasQuiz = !!(lesson.quizPool || (lesson.metadata && lesson.metadata.quizPool) || lesson.quizFile || lesson.period === "156" || (Array.isArray(lesson.tabs) && lesson.tabs.some(t => t.id === 'quiz')));
         const hasPptx = !!(lesson.pptLink);
 
-        let isTeacher = false;
-        try {
-            const role = localStorage.getItem('userRole');
-            isTeacher = role === 'teacher' || role === 'admin';
-        } catch (e) { }
+        const isTeacher = window.router && typeof window.router.isAdmin === 'function' ? window.router.isAdmin() : false;
 
         // Kiểm tra chế độ hiển thị di động để ẩn nút Trình chiếu
         const isMobileMode = document.body.classList.contains('mobile-mode');
@@ -137,6 +134,7 @@ Nhiệm vụ của em là:
                 </div>
 
                 <div id="tab-content" class="lesson-content min-h-[300px] animate-fade-in px-1"></div>
+                <div id="lesson-attachments-slot" class="mt-6 px-1"></div>
 
                 <div id="ai-chat-window" class="fixed inset-2 sm:inset-4 md:inset-auto md:bottom-32 md:right-8 md:w-[420px] md:h-[600px] max-h-[calc(100dvh-1rem)] md:max-h-[600px] bg-white dark:bg-slate-900 rounded-[24px] md:rounded-[40px] shadow-2xl border border-gray-100 dark:border-slate-800 hidden flex-col z-[2147483647] animate-scale-up overflow-hidden">
                     <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-4 md:p-6 text-white flex justify-between items-center shrink-0">
@@ -207,6 +205,56 @@ Nhiệm vụ của em là:
             <h3 class="text-2xl font-black text-gray-300 mb-2">Sách EduRobot đang được cập nhật</h3>
             <p class="text-gray-400 font-bold uppercase text-[10px] tracking-[0.3em]">Nội dung này sẽ sớm ra mắt</p>
         </div>
+        `;
+    },
+
+    renderAttachmentsSection(attachments = []) {
+        const safeList = LessonMetaService.sanitizeAttachments(attachments);
+        if (safeList.length === 0) return '';
+
+        const esc = (str) => {
+            if (typeof window !== 'undefined' && typeof window.escapeHTML === 'function') {
+                return window.escapeHTML(str);
+            }
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        };
+
+        const typeMeta = {
+            pdf: { icon: '📄', label: 'PDF', badgeCls: 'bg-rose-50 text-rose-700 border-rose-200' },
+            image: { icon: '🖼️', label: 'Hình ảnh', badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+            link: { icon: '🔗', label: 'Liên kết', badgeCls: 'bg-blue-50 text-blue-700 border-blue-200' }
+        };
+
+        return `
+            <section class="glass-card rounded-2xl md:rounded-3xl p-4 md:p-6 bg-white dark:bg-slate-900 border border-blue-100 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <span class="text-lg">📎</span>
+                    <h3 class="text-sm md:text-base font-black text-slate-800 dark:text-white uppercase tracking-wide">Phiếu bài tập &amp; Tài liệu đính kèm</h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${safeList.map(att => {
+                        const tm = typeMeta[att.type] || typeMeta.link;
+                        return `
+                            <a href="${esc(att.url)}" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all group">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="text-xl shrink-0">${tm.icon}</span>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-black text-slate-800 dark:text-white truncate group-hover:text-blue-600">${esc(att.title)}</p>
+                                        <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-black border ${tm.badgeCls}">${tm.label}</span>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-black text-blue-600 shrink-0">Mở ↗</span>
+                            </a>
+                        `;
+                    }).join('')}
+                </div>
+            </section>
         `;
     },
 

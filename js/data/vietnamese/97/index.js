@@ -40,7 +40,7 @@ export const lesson97 = {
             </h3>
             <!-- Ảnh SGK trang 129 -->
             <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-blue-200 max-w-[120px]"
-                 onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;text-center p-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/97/129.png&amp;quot; class=&amp;quot;max-h-[85vh] mx-auto rounded-2xl shadow-md object-contain&amp;quot;&gt;&lt;/div&gt;')">
+                 onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/97/129.png', 'Trang 129 Sách giáo khoa')">
                 <img src="assets/images/tiengviet_5_1/97/129.png" class="w-full h-auto rounded-lg object-cover" alt="Trang 129">
                 <div class="absolute inset-0 bg-blue-900/10 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-lg">
                     <span class="bg-white/95 px-2 py-1 rounded text-xs font-black text-blue-600">XEM ĐỀ SGK</span>
@@ -93,7 +93,7 @@ export const lesson97 = {
             <!-- Cột ảnh SGK trang 130 -->
             <div class="flex flex-col items-center justify-center bg-blue-50/20 p-4 rounded-[2rem] border border-blue-100">
                 <div class="relative group cursor-pointer overflow-hidden rounded-[2rem] border-2 border-blue-200 shadow-md p-1 bg-white max-w-[200px]"
-                      onclick="window.showMathFeedback(true, '&lt;div class=&amp;quot;text-center p-4 bg-white rounded-[32px] border-4 border-blue-600 shadow-2xl&amp;quot;&gt;&lt;img src=&amp;quot;assets/images/tiengviet_5_1/97/130.png&amp;quot; class=&amp;quot;max-h-[85vh] mx-auto rounded-2xl shadow-md object-contain&amp;quot;&gt;&lt;/div&gt;')">
+                      onclick="window.Lesson && window.Lesson.openZoom('assets/images/tiengviet_5_1/97/130.png', 'Trang 130 Sách giáo khoa')">
                     <img src="assets/images/tiengviet_5_1/97/130.png" class="w-full h-auto rounded-[1.5rem] object-cover" alt="Trang 130 SGK">
                     <div class="absolute inset-0 bg-blue-900/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-[1.5rem]">
                         <span class="bg-white/95 px-3 py-1.5 rounded-full text-xs font-black text-blue-600 shadow">🔍 XEM TRANH</span>

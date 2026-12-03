@@ -10,6 +10,7 @@ import { exportToExcel as excelExport, exportPracticeToExcel } from './dashboard
 import { renderTable, sortData } from './dashboard-table.js';
 import { processRawData, calculateSummaryStats } from './dashboard-data.js';
 import { classifyStudentTT27, calculateTT27Summary, renderTT27FilterBar, buildParentZaloSummary } from './dashboard-tt27.js';
+import { renderClassAnalytics } from './dashboard-analytics.js';
 
 let allQuizData = [];
 let currentTT27Filter = 'ALL';
@@ -278,6 +279,14 @@ export function renderStats() {
 
         updateChartFilterOptions(sortedExKeys);
         renderScoreChartModule(uniqueData, document.getElementById('chart-data-filter')?.value || 'avgScore');
+        renderClassAnalytics('class-analytics-section', {
+            rawCungCo,
+            rawLuyenTapEssays,
+            rawLuyenTapProgress,
+            rawStudents,
+            manifest: mathManifest,
+            filters
+        });
 
     } catch (e) {
         console.error("Dashboard render error:", e);

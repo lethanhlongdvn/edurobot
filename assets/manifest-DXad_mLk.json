@@ -1,0 +1,23 @@
+{
+  "name": "EduRobot 5 - Hệ thống Học tập Thông minh",
+  "short_name": "EduRobot 5",
+  "description": "Ứng dụng học tập thông minh Lớp 5 tích hợp AI Tutor Thầy E",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "assets/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
