@@ -77,4 +77,21 @@ Khi soạn thảo các bài học môn Khoa học (lớp 5):
 - **Tab 2 - Luyện tập:** Trích xuất đầy đủ câu hỏi và đáp án từ Vở bài tập (VBT) Khoa học 5 Kết nối tri thức (nguồn VietJack: `https://vietjack.com/vbt-khoa-hoc-5-kn/index.jsp`) tương ứng với bài học để chuyển thành các dạng bài tập tương tác (nối cột, trắc nghiệm, điền ô trống, đúng/sai...).
 - **Tab 3 - Củng cố:** AI tự động biên soạn ngân hàng gồm 15 câu hỏi trắc nghiệm chất lượng bám sát kiến thức tiết học. Mỗi lượt làm bài hệ thống tự động chọn ngẫu nhiên 10 câu (mỗi câu 10% điểm). Khi học sinh chọn sai, hệ thống báo sai nhưng tuyệt đối không lộ đáp án đúng để học sinh tự suy nghĩ và thử lại.
 
+## 12. Quy trình tạo file MP3 đọc mẫu bằng Gemini API (Gemini TTS Audio Generation Workflow)
+Khi người dùng yêu cầu tạo file `.mp3` đọc mẫu (đọc thơ, đọc bài tập đọc, thuyết minh bài giảng) cho dự án EduRobot:
+- **Dịch vụ mặc định:** Sử dụng trực tiếp **Gemini API TTS** (`gemini-3.8-flash-tts`) qua REST Interactions API (`POST https://generativelanguage.googleapis.com/v1beta/interactions`), không chuyển sang công cụ TTS khác trừ khi người dùng yêu cầu.
+- **Nguồn API Key:** Đọc `GEMINI_API_KEY` từ file `.env` ở thư mục gốc dự án (`c:\Users\Admin\Desktop\edurobot\.env`, đã được bỏ qua trong `.gitignore`). Tuyệt đối không in, ghi log hoặc commit API key.
+- **Giọng đọc tiếng Việt bản địa:** Truy vấn danh sách giọng `vi-VN` qua `GET https://generativelanguage.googleapis.com/v1beta/voices?language_code=vi-VN&gender=female&type=prebuilt` (nếu cần đổi giọng). Giọng nữ mặc định cho đọc thơ/truyền cảm: `vi-vn-csagent-3` (trầm ấm, dịu êm); phương án thay thế: `vi-vn-advisor-4`, `vi-vn-assistant-4`.
+- **Cấu trúc payload chuẩn (`gemini-3.8-flash-tts`):**
+  - `input`: mảng `user_input` chứa nội dung văn bản đọc (đọc kèm tên bài ở đầu và tên tác giả ở cuối nếu phù hợp), dùng thẻ `<short pause>` để ngắt nghỉ giữa tiêu đề/khổ thơ/tác giả, bỏ dấu gạch nối trong từ phiên âm (vd: `ba-la-lai-ca` → `ba la lai ca`) để đọc trôi chảy.
+  - `annotations`: `[{"type": "speech_metadata", "style": "..."}]` mô tả sắc thái đọc (ví dụ thơ mượt mà: `"smooth, gentle, warm, lyrical Vietnamese poetry recitation; soft resonant female voice, slow unhurried rhythmic cadence with delicate pauses at line endings and tender emotion"`).
+  - `response_format`: `{"type": "audio"}` (trả về WAV 24 kHz mono có header `RIFF` dưới dạng base64 trong `steps[].content[]` có `type == "audio"`).
+  - `generation_config`: `{"speech_config": [{"voice": "vi-vn-csagent-3"}]}`.
+- **Chuyển đổi sang MP3 & Lưu file:**
+  - Chạy script Python tạm trong thư mục scratch của hội thoại (không để rác trong thư mục repo).
+  - Dùng `C:\ffmpeg\bin\ffmpeg.exe -y -i <input.wav> -codec:a libmp3lame -b:a 192k -ar 44100 <output.mp3>` để xuất file `.mp3` chất lượng cao (`192 kbps`, `44100 Hz`).
+  - Mặc định **lưu thành file mới** (ví dụ hậu tố `_gemini.mp3` trong `assets/audio/tiengviet/<tiết>/`) để người dùng nghe kiểm tra trước, không ghi đè file gốc hay sửa `index.js` cho đến khi người dùng xác nhận.
+- **Kiểm tra đầu ra:** Luôn xác minh file `.mp3` bằng `C:\ffmpeg\bin\ffprobe.exe` (codec `mp3`, tần số `44100 Hz`, thời lượng hợp lý) và kiểm tra `git status --short` để đảm bảo `.env` và file tạm không lọt vào Git.
+
+
 
