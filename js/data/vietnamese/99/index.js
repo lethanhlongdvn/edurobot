@@ -8,6 +8,11 @@ export const lesson099 = {
     "theme": "Thế giới trong trang sách",
     "content": `
 <div class="space-y-8 animate-in fade-in duration-700 max-w-6xl mx-auto text-emerald-950">
+<div class="flex justify-end mb-4">
+    <button onclick="playSegmentAudio('assets/audio/tiengviet/99/tranh_lang_ho.mp3')" class="p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition-all flex items-center justify-center shadow-md" title="Nghe đọc toàn bài">
+        <span class="text-xl">🔊 Nghe đọc mẫu</span>
+    </button>
+</div>
     <!-- 🎯 Mục tiêu bài học -->
     <div class="bg-emerald-50/70 p-6 md:p-8 rounded-[32px] border-l-8 border-emerald-600 shadow-lg relative overflow-hidden">
         <div class="absolute -right-10 -top-10 w-32 h-32 bg-emerald-100/40 rounded-full blur-2xl animate-pulse"></div>
@@ -106,8 +111,37 @@ export const lesson099 = {
         </div>
 
         <!-- Nội dung bài đọc -->
-        <article class="bg-amber-50 bg-opacity-20 p-6 md:p-10 rounded-[36px] border border-amber-100/50 shadow-inner max-w-4xl mx-auto leading-relaxed text-gray-800 space-y-6">
+        <article class="bg-amber-50 bg-opacity-20 p-6 md:p-10 rounded-[36px] border border-amber-100/50 shadow-inner w-full overflow-hidden leading-relaxed text-gray-800 space-y-6">
             <h4 class="text-xl md:text-3xl font-black text-center text-emerald-900 tracking-wide mb-6 uppercase">Tranh làng Hồ</h4>
+
+            <!-- Khối minh họa: 2 nút chuyển đổi nhanh (Video minh họa / Tranh SGK) -->
+            <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] bg-white p-4 rounded-3xl border-4 border-white shadow-lg ring-1 ring-emerald-100 space-y-3">
+                <div class="flex gap-2 bg-emerald-50/70 p-1.5 rounded-2xl border border-emerald-100">
+                    <button type="button" id="btn-vn99-video" onclick="window.switchMediaVn99('video')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-black transition-all bg-emerald-600 text-white shadow cursor-pointer">🎬 Video minh họa</button>
+                    <button type="button" id="btn-vn99-image" onclick="window.switchMediaVn99('image')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-black transition-all text-emerald-700 hover:bg-emerald-100/60 cursor-pointer">🖼️ Tranh SGK</button>
+                </div>
+
+                <div id="panel-vn99-video" class="space-y-2.5 animate-in fade-in duration-300">
+                    <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                        <video id="vn99-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/99/99.png" class="w-full h-full object-cover">
+                            <source src="assets/video/tranh_lang_ho.mp4" type="video/mp4">
+                            Trình duyệt của em không hỗ trợ phát video.
+                        </video>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <p class="text-xs text-gray-700 font-bold leading-tight">Video minh họa 16:9: Tranh làng Hồ</p>
+                        <button type="button" onclick="window.fullscreenVideoVn99()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-black border border-emerald-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                    </div>
+                </div>
+
+                <div id="panel-vn99-image" onclick="window.Lesson && window.Lesson.openZoom ? window.Lesson.openZoom('assets/images/tiengviet_5_1/99/99.png', 'Tranh làng Hồ (SGK Trang 132)') : window.showMathFeedback('Tranh làng Hồ', '🎨', '&lt;div class=&quot;text-center p-4 bg-emerald-50 rounded-[32px]&quot;&gt;&lt;img src=&quot;assets/images/tiengviet_5_1/99/99.png&quot; class=&quot;max-h-[75vh] mx-auto rounded-2xl shadow-md object-contain&quot; alt=&quot;Tranh làng Hồ&quot;&gt;&lt;/div&gt;')" class="hidden cursor-pointer hover:scale-[1.02] active:scale-95 transition-all overflow-hidden relative group rounded-2xl animate-in fade-in duration-300">
+                    <img src="assets/images/tiengviet_5_1/99/99.png" alt="Tranh làng Hồ - Lợn ăn cây ráy và Đàn gà mẹ con" class="w-full h-auto object-cover rounded-2xl group-hover:scale-105 transition-all duration-500">
+                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
+                        <span class="px-4 py-2 bg-white/95 rounded-full text-xs font-black text-emerald-800 shadow-md">🔍 PHÓNG TO</span>
+                    </div>
+                    <p class="text-[11px] text-gray-800 font-bold text-center mt-2.5 leading-tight">Tranh Lợn ăn cây ráy &amp; Đàn gà mẹ con (SGK Trang 132)</p>
+                </div>
+            </div>
             
             <p class="text-2xl md:text-3xl font-normal text-justify indent-8 md:indent-12 leading-relaxed">
                 Từ ngày còn ít tuổi, tôi đã thích những tranh lợn, gà, chuột, ếch, tranh cây dừa, tranh tố nữ của làng Hồ. Mỗi lần Tết đến, đứng trước những cái chiếu bày tranh làng Hồ giải trên các lề phố Hà Nội, lòng tôi thấm thía một nỗi biết ơn đối với những người nghệ sĩ tạo hình của nhân dân. Họ đã đem vào cuộc sống một cách nhìn thuần phác, càng ngắm càng thấy đậm đà, lành mạnh, hóm hỉnh và tươi vui.
@@ -727,5 +761,44 @@ window.submitVn99Global = function() {
         );
     } else {
         alert("Chúc mừng em đã hoàn thành bài học Tranh làng Hồ!");
+    }
+};
+
+window.switchMediaVn99 = function(mode) {
+    const videoPanel = document.getElementById('panel-vn99-video');
+    const imagePanel = document.getElementById('panel-vn99-image');
+    const videoBtn = document.getElementById('btn-vn99-video');
+    const imageBtn = document.getElementById('btn-vn99-image');
+    const videoEl = document.getElementById('vn99-story-video');
+    if (!videoPanel || !imagePanel || !videoBtn || !imageBtn) return;
+
+    const activeCls = ['bg-emerald-600', 'text-white', 'shadow'];
+    const inactiveCls = ['text-emerald-700', 'hover:bg-emerald-100/60'];
+
+    if (mode === 'image') {
+        if (videoEl && !videoEl.paused) videoEl.pause();
+        videoPanel.classList.add('hidden');
+        imagePanel.classList.remove('hidden');
+        imageBtn.classList.add(...activeCls);
+        imageBtn.classList.remove(...inactiveCls);
+        videoBtn.classList.remove(...activeCls);
+        videoBtn.classList.add(...inactiveCls);
+    } else {
+        imagePanel.classList.add('hidden');
+        videoPanel.classList.remove('hidden');
+        videoBtn.classList.add(...activeCls);
+        videoBtn.classList.remove(...inactiveCls);
+        imageBtn.classList.remove(...activeCls);
+        imageBtn.classList.add(...inactiveCls);
+    }
+};
+
+window.fullscreenVideoVn99 = function() {
+    const videoEl = document.getElementById('vn99-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
     }
 };
