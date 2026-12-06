@@ -36,10 +36,27 @@ export const lesson106 = {
         <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-lime-50 rounded-full blur-3xl opacity-60"></div>
         
         <div class="relative z-10 space-y-6">
-            <div class="flex justify-between items-center pb-4 border-b border-lime-100/50">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-lime-100/50">
                 <h3 class="text-xl md:text-2xl font-black text-lime-800 flex items-center gap-2">
                     📢 Tờ quảng cáo phim: Chú ốc sên bay
                 </h3>
+                <button onclick="playSegmentAudio('assets/audio/tiengviet/106/chu_oc_sen_bay.mp3')" class="px-4 py-2.5 bg-lime-600 hover:bg-lime-700 text-white rounded-full transition-all flex items-center justify-center gap-2 shadow-md font-bold text-base md:text-lg shrink-0 cursor-pointer" title="Nghe đọc tờ quảng cáo">
+                    <span>🔊 Nghe đọc quảng cáo</span>
+                </button>
+            </div>
+
+            <!-- 🎬 Video Trailer 3D minh họa -->
+            <div class="max-w-3xl mx-auto bg-lime-50/40 p-4 rounded-[32px] border-2 border-lime-100 shadow-lg space-y-2.5">
+                <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                    <video id="vn106-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/106/storyboard/ref_01_chu_oc_sen_bay.jpg" class="w-full h-full object-cover">
+                        <source src="assets/video/chu_oc_sen_bay.mp4" type="video/mp4">
+                        Trình duyệt của em không hỗ trợ phát video.
+                    </video>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <p class="text-sm text-lime-900 font-bold leading-tight">🎬 Video trailer 3D minh họa 16:9: Chú ốc sên bay</p>
+                    <button type="button" onclick="window.fullscreenVideoVn106()" class="px-3 py-1.5 bg-lime-600 hover:bg-lime-700 text-white rounded-xl text-xs font-black shadow-sm shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                </div>
             </div>
 
             <!-- Thiết kế Poster Phim Cinema -->
@@ -99,7 +116,7 @@ export const lesson106 = {
                     </div>
 
                     <p class="text-xl md:text-2xl font-black text-yellow-300 tracking-wider pt-2 uppercase">
-                        XIN MỜI CÁC KHÁN GIẢ ĐẾN RẠP VÀ CÙNG CHÚ ỐC SÊN BAY KHẤP THẾ GIỚI!
+                        XIN MỜI CÁC KHÁN GIẢ ĐẾN RẠP VÀ CÙNG CHÚ ỐC SÊN BAY KHẮP THẾ GIỚI!
                     </p>
                 </div>
             </div>
@@ -577,4 +594,14 @@ window.toggleSpeechRecVn106 = function() {
         txt.placeholder = "Nhập bài cảm thụ của con...";
     };
     rec.start();
+};
+
+window.fullscreenVideoVn106 = function() {
+    const videoEl = document.getElementById('vn106-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
+    }
 };
