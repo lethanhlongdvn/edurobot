@@ -64,7 +64,59 @@ export const lesson102 = {
 
     <!-- 📖 BÀI ĐỌC -->
     <div class="bg-white p-6 md:p-10 rounded-[48px] border border-blue-100 shadow-xl space-y-6">
-<!-- Câu 1 -->
+        <div class="flex items-center justify-between gap-3 border-b border-blue-100 pb-4">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-xl md:text-2xl shadow-md shrink-0">📖</span>
+                <h3 class="text-2xl md:text-5xl font-black text-blue-600">TẬP HÁT QUAN HỌ</h3>
+            </div>
+            <button onclick="playSegmentAudio('assets/audio/tiengviet/102/tap_hat_quan_ho.mp3')" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-all flex items-center justify-center gap-2 shadow-md font-bold text-base md:text-lg shrink-0 cursor-pointer" title="Nghe đọc toàn bài">
+                <span>🔊 Nghe đọc mẫu</span>
+            </button>
+        </div>
+
+        <div class="prose max-w-none text-xl md:text-2xl leading-relaxed font-serif text-gray-800 space-y-5 px-2 md:px-6 overflow-hidden">
+            <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] bg-white p-4 rounded-3xl border-4 border-white shadow-lg ring-1 ring-blue-100 space-y-2.5 font-sans not-prose">
+                <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                    <video id="vn102-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/102/storyboard/ref_02_cac_lien_chi.jpg" class="w-full h-full object-cover">
+                        <source src="assets/video/tap_hat_quan_ho.mp4" type="video/mp4">
+                        Trình duyệt của em không hỗ trợ phát video.
+                    </video>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <p class="text-xs text-gray-700 font-bold leading-tight">🎬 Video minh họa 16:9: Tập hát quan họ</p>
+                    <button type="button" onclick="window.fullscreenVideoVn102()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-black border border-blue-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                </div>
+            </div>
+
+            <p class="indent-8">Dạo ấy, chúng tôi ngày nào cũng đến nhà bà Trưởng. Trước đây, bà là trưởng bè quan họ nữ nổi tiếng, nên lâu dần người ta gọi bà là bà Trưởng. Đường vào nhà bà cong như cổ ngỗng, hai bên trồng hoa tầm xuân. Trước nhà có hồ rộng thả sen, có vườn trồng táo. Táo cổ thụ um tùm rợp bóng, táo chín vỡ thơm nức trên những phiến đá xanh xếp như bộ xa lông đồ sộ ngoài trời. Trong khung cảnh thơ mộng ấy, chúng tôi được nghe các cô gái tập hát quan họ dưới sự chỉ dẫn của bà Trưởng.</p>
+
+            <p class="indent-8">Tôi vẫn nhớ những buổi tập hát trong vườn táo mùa xuân. Trời se se, nắng ấm xuyên qua tàng cây rơi lổ đổ xuống thảm lá khô. Các liền chị chít khăn đen, má đỏ hồng, ngồi trên những phiến đá xanh, ngân rung nhả chữ tròn vành rõ tiếng. Đầu tiên, bà Trưởng cho các chị tập điệu <em class="text-blue-700 font-bold not-italic">Ngỏ lời</em>. Điệu <em class="text-blue-700 font-bold not-italic">Ngỏ lời</em> phải hát với giọng thẹn thùng, e ấp, tiếng hát phải như nước suối thượng nguồn, róc rách, từ từ, nhưng trong vắt, tinh khôi và hứa hẹn một dòng cuồn cuộn.</p>
+
+            <p class="indent-8">Sang hè, đêm trăng, gió lùa từ hồ sen trước nhà thổi lên mát rượi. Các chị lại tập điệu <em class="text-blue-700 font-bold not-italic">Thương nhau</em>. Điệu <em class="text-blue-700 font-bold not-italic">Thương nhau</em> phải hát nồng cháy, thiết tha. Bà Trưởng dạy các chị từ cách lấy hơi, nhả chữ tròn vành rõ tiếng, đến cách ngân rung luyến láy âm thanh. Sau hè đến thu là lúc các chị tập được nhiều điệu nhất. Điệu cuối cùng là <em class="text-blue-700 font-bold not-italic">Giã bạn</em>. Đây là điệu kết thúc hội hát, để mọi người ai về quê ấy. Điệu <em class="text-blue-700 font-bold not-italic">Giã bạn</em> được các chị hát với giọng lưu luyến, dùng dằng, đau đáu, nghe buồn biết chừng nào!</p>
+
+            <p class="indent-8">Từ nhà bà Trưởng ra về, tâm trí tôi vẫn cứ ngân nga điệp khúc da diết "Quan họ nghỉ, chúng em ra về..." của điệu <em class="text-blue-700 font-bold not-italic">Giã bạn</em>. Tôi vẫn mong ngóng đến ngày, điệp khúc đó sẽ được ngân lên bằng giọng hát của chính tôi, chứ không chỉ vang lên trong tâm trí như khi ấy.</p>
+
+            <p class="text-right text-lg italic text-gray-500 font-sans">(Theo Nguyễn Phan Hách)</p>
+        </div>
+
+        <!-- Từ ngữ -->
+        <div class="bg-amber-50/50 p-5 rounded-2xl border border-amber-100 max-w-3xl mx-auto space-y-2">
+            <h4 class="font-black text-lg text-amber-900">📝 Từ ngữ</h4>
+            <ul class="space-y-1 font-bold text-base text-amber-800">
+                <li>– <strong>Tàng cây</strong>: bóng mát của cây hoặc tán lá xum xuê của cây.</li>
+                <li>– <strong>Liền chị</strong>: người nữ hát quan họ.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ❓ TÌM HIỂU BÀI -->
+    <div class="bg-white p-6 md:p-10 rounded-[48px] border border-blue-100 shadow-xl space-y-8">
+        <div class="flex items-center gap-3 border-b border-blue-100 pb-4">
+            <span class="w-10 h-10 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-xl md:text-2xl shadow-md shrink-0">❓</span>
+            <h3 class="text-2xl md:text-5xl font-black text-blue-600">Tìm hiểu bài</h3>
+        </div>
+
+        <!-- Câu 1 -->
         <div class="space-y-4 bg-sky-50/30 p-5 rounded-3xl border border-sky-100">
             <div class="flex items-start gap-3">
                 <span class="w-9 h-9 rounded-full bg-sky-600 text-white font-black flex items-center justify-center text-lg shrink-0">1</span>
@@ -755,4 +807,14 @@ window.kiemTraBT2_102 = function() {
 
     fb.innerHTML = `<div class="flex items-start gap-4 animate-fade-in"><span class="text-xl md:text-3xl">👨‍🏫</span><div><h5 class="font-black text-xl mb-1 text-emerald-900">AI Thầy E đánh giá:</h5><p class="text-lg mb-2">Câu giới thiệu của em rất hay! Em đã biết sử dụng từ ngữ phù hợp để giới thiệu môn nghệ thuật truyền thống một cách sinh động và hấp dẫn. Câu văn đầy đủ ý, đúng ngữ pháp.</p><span class="text-xl font-black bg-emerald-500 text-white px-3 py-1 rounded-lg shadow-sm">Thầy chấm đạt: 10/10 điểm</span></div></div>`;
     fb.className = 'p-5 rounded-2xl font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-md';
+};
+
+window.fullscreenVideoVn102 = function() {
+    const videoEl = document.getElementById('vn102-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
+    }
 };

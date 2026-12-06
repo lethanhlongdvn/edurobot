@@ -84,7 +84,19 @@ export const lesson109 = {
                     </button>
                 </div>
 
-                <div class="serif-font text-gray-800 leading-relaxed text-justify space-y-6 text-xl md:text-4xl">
+                <div class="serif-font text-gray-800 leading-relaxed text-justify space-y-6 text-xl md:text-4xl overflow-hidden">
+                    <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] bg-white p-4 rounded-3xl border-4 border-white shadow-lg ring-1 ring-sky-100 space-y-2.5 font-sans">
+                        <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                            <video id="vn109-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/109/storyboard/ref_01_thien_nga_ballerina.jpg" class="w-full h-full object-cover">
+                                <source src="assets/video/nghe_thuat_mua_ba_le.mp4" type="video/mp4">
+                                Trình duyệt của em không hỗ trợ phát video.
+                            </video>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <p class="text-xs text-gray-700 font-bold leading-tight">🎬 Video minh họa 16:9: Nghệ thuật múa ba lê</p>
+                            <button type="button" onclick="window.fullscreenVideoVn109()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-black border border-sky-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                        </div>
+                    </div>
                     <p class="indent-10">Ba lê là môn nghệ thuật múa có nguồn gốc từ châu Âu. Nghệ thuật múa ba lê được biết đến rộng rãi thông qua những vở ba lê – một thể loại vũ kịch có sự kết hợp giữa kịch, âm nhạc và vũ đạo.</p>
                     <p class="indent-10">Những vở ba lê nổi tiếng thế giới có thể kể đến như <em>Hồ thiên nga</em>, <em>Người đẹp ngủ trong rừng</em>, <em>Lọ Lem</em>,... Mỗi vở kịch là một câu chuyện ca ngợi tình yêu, sự thánh thiện và ước mơ vươn tới những điều tốt đẹp của con người trong cuộc sống.</p>
                     <p class="indent-10">Trong các vở ba lê, người diễn viên dùng động tác múa để thể hiện nội dung thay cho lời nói. Như trong vở <em>Hồ thiên nga</em>, các diễn viên thực hiện những cú xoay người đẹp mắt và chuẩn xác, những bước đi nhẹ như cánh hoa hé mở khiến khán giả có cảm giác được ngắm nhìn một đàn thiên nga đang lướt trên mặt hồ. Khi diễn viên chính đứng một chân xoay liên tục tới 32 vòng trên đầu mũi chân, khán giả cũng cảm nhận được nhân vật đang mong muốn thể hiện sức mạnh một cách mãnh liệt. Để thực hiện được những kĩ thuật rất khó này, người diễn viên phải dày công khổ luyện trong một thời gian dài.</p>
@@ -712,5 +724,15 @@ window.nopBaiVn109 = function() {
             '🦢', 
             '<div class="text-center p-6"><span class="text-7xl block mb-4">🦢</span><p class="text-xl md:text-3xl font-bold text-sky-900">Chúc mừng em đã hoàn thành bài Đọc Nghệ thuật múa ba lê!</p><p class="text-lg text-gray-600 mt-3">Em đã có cảm thụ tốt về nghệ thuật biểu diễn đỉnh cao và củng cố cách dùng kết từ liên kết câu.</p></div>'
         );
+    }
+};
+
+window.fullscreenVideoVn109 = function() {
+    const videoEl = document.getElementById('vn109-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
     }
 };
