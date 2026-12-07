@@ -61,13 +61,63 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math61-draw-trapezoid'] = {
+    checkpoints: [
+        {
+            time: 11.8,
+            rewindTo: 4.5,
+            label: 'Vẽ hai đáy',
+            question: 'Khi vẽ hai đáy AB và DC của hình thang trên giấy kẻ ô vuông, ta cần đặt chúng như thế nào?',
+            options: [
+                'Nằm trên hai đường kẻ song song với nhau',
+                'Cắt nhau tại một điểm',
+                'Nằm vuông góc với nhau',
+                'Phải có độ dài bằng nhau'
+            ],
+            correctIndex: 0,
+            hint: 'Em hãy nhớ lại đặc điểm quan trọng nhất của hai cạnh đáy trong hình thang nhé!',
+            explanation: 'Hai cạnh đáy AB và DC phải song song với nhau (nằm trên hai đường kẻ song song của lưới ô vuông).'
+        },
+        {
+            time: 18.2,
+            rewindTo: 12.0,
+            label: 'Nối cạnh bên',
+            question: 'Sau khi đã vẽ xong hai đáy song song AB và DC, bước cuối cùng để tạo thành hình thang ABCD là gì?',
+            options: [
+                'Vẽ thêm một đường tròn bao quanh',
+                'Nối A với D và nối B với C',
+                'Xóa bỏ đoạn thẳng AB',
+                'Chỉ cần nối A với C'
+            ],
+            correctIndex: 1,
+            hint: 'Hãy nhìn lại 2 nét vẽ cuối cùng nối các đầu mút ở hai bên của hình thang ABCD nhé!',
+            explanation: 'Nối đầu mút A với D và B với C để tạo hai cạnh bên, hoàn thiện hình thang ABCD.'
+        },
+        {
+            time: 23.5,
+            rewindTo: 18.5,
+            label: 'Đặt đáy linh hoạt',
+            question: 'Trên giấy kẻ ô vuông, hai cạnh đáy song song của hình thang có bắt buộc phải luôn nằm ngang không?',
+            options: [
+                'Không bắt buộc, có thể nằm ngang, nằm dọc hoặc nằm nghiêng miễn là song song',
+                'Bắt buộc phải luôn nằm ngang',
+                'Chỉ được nằm dọc'
+            ],
+            correctIndex: 0,
+            hint: 'Em hãy xem lại đoạn hình thang có cặp cạnh song song nằm nghiêng vừa minh họa nhé!',
+            explanation: 'Hai đáy có thể nằm ngang, nằm dọc hay nằm nghiêng miễn là chúng song song với nhau!'
+        }
+    ]
+};
+
 export const lesson61 = {
     ...metadata.lessonInfo,
     metadata: metadata,
     quizPool: [...metadata.quizPool].sort(() => Math.random() - 0.5).slice(0, 10),
     "content": `
         <div class="-mx-8 md:-mx-12 mt-2 -mb-8 md:-mb-12">
-            <div id="ltViewport" style="overflow:hidden; width:100%; position:relative;">
+            <div id="ltViewport" style="overflow:hidden; width:100%; position:relative; padding-bottom:1.5rem;">
                 <div id="ltTrack" class="flex transition-transform duration-500 ease-out" style="width: 100%; display: flex;">
             <!-- Slide 1: Khám phá lý thuyết -->
             <div class="ltTrang" style="width: 100%; min-width: 100%; max-width: 100%; flex-shrink: 0; box-sizing: border-box; overflow: hidden; padding: 0 1rem;">
@@ -82,7 +132,7 @@ export const lesson61 = {
                             </h3>
                             <div class="space-y-3 font-medium text-slate-700 leading-relaxed text-sm md:text-base">
                                 <p class="bg-white p-3 rounded-2xl border border-slate-100"><strong class="text-blue-600">Mai:</strong> "Tớ vừa vẽ nhà sàn này các bạn ạ. Tớ sẽ vẽ thêm cái thang nữa."</p>
-                                <p class="bg-white p-3 rounded-2xl border border-slate-100"><strong class="text-emerald-600">Nam:</strong> "Vẽ cái thang như thế nào nhỉ?"</p>
+                                <p class="bg-white p-3 rounded-2xl border border-slate-100"><strong class="text-emerald-600">Việt:</strong> "Vẽ cái thang như thế nào nhỉ?"</p>
                                 <p class="bg-white p-3 rounded-2xl border border-slate-100"><strong class="text-orange-600">Robot:</strong> "Là vẽ các hình thang đấy Việt à."</p>
                             </div>
                         </div>
@@ -128,14 +178,25 @@ export const lesson61 = {
                                 <li class="flex items-start gap-2"><span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">3</span> <span>Nối đầu mút <strong class="text-orange-600">A với D</strong> và <strong class="text-orange-600">B với C</strong> để hoàn tất hình thang ABCD có hai đáy AB và DC.</span></li>
                             </ul>
                         </div>
+
+                        <!-- Video tương tác hướng dẫn vẽ hình thang trên lưới ô vuông -->
+                        <div class="bg-white p-4 md:p-5 rounded-3xl border border-emerald-200 shadow-sm space-y-3"
+                             data-interactive-video="math61-draw-trapezoid"
+                             data-video-src="assets/videos/toan/61-ve-hinh-thang.mp4"
+                             data-video-title="🎬 Video tương tác: Các bước vẽ hình thang ABCD"
+                             data-video-desc="Xem hoạt ảnh vẽ từng nét trên lưới ô vuông và trả lời 3 câu hỏi dừng nhanh trong video!">
+                        </div>
                     </div>
+                </div>
+            </div>
                 </div>
             </div>
         </div>
     `,
     "practice": `
-        <div id="ltViewport" style="overflow:hidden; width:100%; position:relative;">
-        <div id="ltTrack" class="flex transition-transform duration-500 ease-out" style="width: 100%; display: flex;">
+        <div class="-mx-8 md:-mx-12 mt-2 -mb-8 md:-mb-12">
+            <div id="ltViewport" style="overflow:hidden; width:100%; position:relative; padding-bottom:1.5rem;">
+                <div id="ltTrack" class="flex transition-transform duration-500 ease-out" style="width: 100%; display: flex;">
             <!-- Bài 1: Vẽ hình thang MNPQ -->
             <div class="ltTrang" style="width: 100%; min-width: 100%; max-width: 100%; flex-shrink: 0; box-sizing: border-box; overflow: hidden; padding: 0 1rem;">
                 <div class="space-y-6">

@@ -53,6 +53,57 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math58-triangle-area'] = {
+    checkpoints: [
+        {
+            time: 15.2,
+            rewindTo: 4.5,
+            label: 'Ghép hình chữ nhật',
+            question: 'Khi ghép 2 hình tam giác giống nhau thành hình chữ nhật NMCB, diện tích hình chữ nhật NMCB như thế nào so với diện tích một hình tam giác ABC?',
+            options: [
+                'Gấp 2 lần diện tích hình tam giác ABC',
+                'Bằng diện tích hình tam giác ABC',
+                'Bằng một nửa diện tích hình tam giác ABC',
+                'Gấp 4 lần diện tích hình tam giác ABC'
+            ],
+            correctIndex: 0,
+            hint: 'Em hãy quan sát lại xem hình chữ nhật NMCB được ghép từ mấy hình tam giác giống hệt nhau nhé!',
+            explanation: 'Hình chữ nhật NMCB được ghép vừa khít từ 2 hình tam giác bằng nhau nên có diện tích gấp 2 lần diện tích hình tam giác ABC.'
+        },
+        {
+            time: 19.6,
+            rewindTo: 15.5,
+            label: 'Công thức diện tích',
+            question: 'Muốn tính diện tích hình tam giác khi biết độ dài đáy a và chiều cao h (cùng đơn vị đo), ta áp dụng công thức nào?',
+            options: [
+                'S = a × h',
+                'S = (a × h) : 2',
+                'S = (a + h) × 2',
+                'S = (a + h) : 2'
+            ],
+            correctIndex: 1,
+            hint: 'Em nhớ lại mối liên hệ giữa diện tích hình tam giác và diện tích hình chữ nhật có cùng đáy và chiều cao nhé!',
+            explanation: 'Muốn tính diện tích hình tam giác, ta lấy độ dài đáy nhân với chiều cao (cùng một đơn vị đo) rồi chia cho 2: S = (a × h) : 2.'
+        },
+        {
+            time: 23.5,
+            rewindTo: 20.0,
+            label: 'Tính nhẩm nhanh',
+            question: 'Tính nhẩm nhanh: Diện tích hình tam giác có độ dài đáy 6 cm và chiều cao 4 cm là bao nhiêu?',
+            options: [
+                '24 cm²',
+                '10 cm²',
+                '12 cm²',
+                '20 cm²'
+            ],
+            correctIndex: 2,
+            hint: 'Em hãy áp dụng đúng quy tắc vừa học: nhân độ dài đáy với chiều cao rồi nhớ chia đôi kết quả nhé!',
+            explanation: 'Áp dụng công thức S = (a × h) : 2, ta có: (6 × 4) : 2 = 24 : 2 = 12 (cm²).'
+        }
+    ]
+};
+
 export const lesson58 = {
     ...metadata.lessonInfo,
     metadata: metadata,
@@ -139,21 +190,12 @@ export const lesson58 = {
                                     </div>
                                 </div>
 
-                                <!-- Video minh họa cắt ghép & công thức diện tích hình tam giác -->
-                                <div class="bg-white p-4 md:p-5 rounded-3xl border border-sky-200 shadow-sm space-y-3">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <div>
-                                            <p class="text-sm md:text-base font-black text-sky-900">🎬 Video minh họa: Cắt ghép hình tam giác &amp; Công thức tính diện tích</p>
-                                            <p class="text-xs md:text-sm font-semibold text-slate-600">Quan sát cách cắt ghép 2 hình tam giác giống nhau thành hình chữ nhật NMCB để rút ra công thức S = (a × h) : 2.</p>
-                                        </div>
-                                        <button type="button" onclick="window.fullscreenVideoMath58()" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs md:text-sm font-black border border-blue-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
-                                    </div>
-                                    <div class="max-w-3xl mx-auto aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 shadow-md">
-                                        <video id="math58-triangle-video" controls playsinline preload="metadata" class="w-full h-full object-contain">
-                                            <source src="assets/videos/toan/58-dien-tich-tam-giac.mp4" type="video/mp4">
-                                            Trình duyệt của em chưa hỗ trợ phát video trực tiếp.
-                                        </video>
-                                    </div>
+                                <!-- Video tương tác: Cắt ghép & công thức diện tích hình tam giác -->
+                                <div class="bg-white p-4 md:p-5 rounded-3xl border border-sky-200 shadow-sm space-y-3"
+                                     data-interactive-video="math58-triangle-area"
+                                     data-video-src="assets/videos/toan/58-dien-tich-tam-giac.mp4"
+                                     data-video-title="🎬 Video tương tác: Cắt ghép hình tam giác &amp; Công thức tính diện tích"
+                                     data-video-desc="Quan sát cách cắt ghép 2 hình tam giác giống nhau thành hình chữ nhật NMCB để rút ra công thức S = (a × h) : 2 và trả lời 3 câu hỏi dừng hình.">
                                 </div>
 
                                 <div class="bg-white p-6 rounded-2xl border border-sky-100 space-y-2 text-base md:text-lg font-bold text-slate-700 leading-relaxed">
@@ -469,16 +511,6 @@ window.check_58_bt3 = function() {
     }
     if (window.submitMathLesson) {
         window.submitMathLesson(meta.title, isCorrect ? 100 : 0, 'ans-58-3', 0, 1, correctCount);
-    }
-};
-
-window.fullscreenVideoMath58 = function() {
-    const videoEl = document.getElementById('math58-triangle-video');
-    if (!videoEl) return;
-    if (videoEl.requestFullscreen) {
-        videoEl.requestFullscreen();
-    } else if (videoEl.webkitRequestFullscreen) {
-        videoEl.webkitRequestFullscreen();
     }
 };
 

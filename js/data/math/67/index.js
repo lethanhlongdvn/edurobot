@@ -53,6 +53,57 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math67-circle-area'] = {
+    checkpoints: [
+        {
+            time: 14.2,
+            rewindTo: 4.5,
+            label: 'Ghép hình chữ nhật',
+            question: 'Khi cắt hình tròn thành nhiều miếng nhỏ và ghép đan xen thành hình gần giống hình chữ nhật, chiều dài và chiều rộng của hình đó lần lượt là gì?',
+            options: [
+                'Chiều dài là 3,14 × r và chiều rộng là r',
+                'Chiều dài là r và chiều rộng là 2',
+                'Chiều dài là 3,14 × r × 2 và chiều rộng là r',
+                'Chiều dài và chiều rộng đều bằng r'
+            ],
+            correctIndex: 0,
+            hint: 'Chiều dài chính bằng một nửa chu vi hình tròn (8 cung tròn), còn chiều rộng là độ dài từ tâm đến mép hình tròn nhé!',
+            explanation: 'Hình ghép gần giống hình chữ nhật có chiều dài bằng nửa chu vi (3,14 × r) và chiều rộng bằng bán kính r.'
+        },
+        {
+            time: 19.6,
+            rewindTo: 14.5,
+            label: 'Công thức diện tích',
+            question: 'Công thức đúng để tính diện tích hình tròn khi biết bán kính r là gì?',
+            options: [
+                'S = 3,14 × r × 2',
+                'S = 3,14 × r × r',
+                'S = 3,14 × d',
+                'S = (3,14 + r) × 2'
+            ],
+            correctIndex: 1,
+            hint: 'Đừng nhầm với công thức chu vi nhé — diện tích hình tròn bằng 3,14 nhân với bán kính rồi nhân tiếp với chính bán kính!',
+            explanation: 'Công thức tính diện tích hình tròn là S = 3,14 × r × r.'
+        },
+        {
+            time: 25.4,
+            rewindTo: 20.0,
+            label: 'Tính nhẩm nhanh',
+            question: 'Tính nhẩm nhanh: Diện tích hình tròn có bán kính r = 2 cm là bao nhiêu?',
+            options: [
+                '6,28 cm²',
+                '12,56 cm²',
+                '3,14 cm²',
+                '25,12 cm²'
+            ],
+            correctIndex: 1,
+            hint: 'Em hãy thay r = 2 vào công thức S = 3,14 × r × r (tính 2 × 2 trước rồi nhân với 3,14) nhé!',
+            explanation: 'S = 3,14 × 2 × 2 = 3,14 × 4 = 12,56 (cm²).'
+        }
+    ]
+};
+
 export const lesson67 = {
     ...metadata.lessonInfo,
     metadata: metadata,
@@ -92,6 +143,14 @@ export const lesson67 = {
                                         <p>• <strong>S:</strong> Diện tích hình tròn</p>
                                         <p>• <strong>r:</strong> Bán kính hình tròn</p>
                                     </div>
+                                </div>
+
+                                <!-- Video tương tác minh họa Cắt ghép & Diện tích hình tròn -->
+                                <div class="bg-white p-4 md:p-5 rounded-3xl border border-blue-200 shadow-sm space-y-3"
+                                     data-interactive-video="math67-circle-area"
+                                     data-video-src="assets/videos/toan/67-dien-tich-hinh-tron.mp4"
+                                     data-video-title="🎬 Video tương tác: Cắt ghép 16 miếng quạt & Diện tích hình tròn"
+                                     data-video-desc="Quan sát cách cắt hình tròn thành 16 miếng ghép đan xen thành hình chữ nhật để rút ra công thức S = 3,14 × r × r và trả lời 3 câu hỏi dừng nhanh!">
                                 </div>
                             </div>
                         </div>

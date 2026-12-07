@@ -1117,6 +1117,10 @@ export const router = {
 
         container.innerHTML = html;
 
+        if (window.Lesson && typeof window.Lesson.initInteractiveVideos === 'function') {
+            window.Lesson.initInteractiveVideos(container);
+        }
+
         if (tabId === 'study' && this.currentSubject === 'history') {
             if (UI && typeof UI.initBookReader === 'function') {
                 UI.initBookReader(lesson);

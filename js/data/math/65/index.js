@@ -53,6 +53,57 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math65-circle-circumference'] = {
+    checkpoints: [
+        {
+            time: 13.8,
+            rewindTo: 5.5,
+            label: 'Tỉ số 3,14',
+            question: 'Khi lăn hình tròn đường kính 2 dm đúng 1 vòng trên thước thẳng, chu vi đo được gấp khoảng bao nhiêu lần đường kính?',
+            options: [
+                'Khoảng 2 lần',
+                'Khoảng 3,14 lần',
+                'Khoảng 4 lần',
+                'Khoảng 10 lần'
+            ],
+            correctIndex: 1,
+            hint: 'Em hãy nhìn lại độ dài quãng đường lăn (6,28 dm) so với đường kính (2 dm) vừa xem nhé!',
+            explanation: 'Chu vi hình tròn luôn dài gấp khoảng 3,14 lần đường kính (6,28 : 2 = 3,14).'
+        },
+        {
+            time: 19.2,
+            rewindTo: 14.0,
+            label: 'Công thức theo r',
+            question: 'Muốn tính chu vi hình tròn khi biết bán kính r, ta áp dụng công thức nào?',
+            options: [
+                'C = 3,14 × r',
+                'C = 3,14 × r × 2',
+                'C = 3,14 + r × 2',
+                'C = r × r × 3,14'
+            ],
+            correctIndex: 1,
+            hint: 'Đường kính gấp 2 lần bán kính, nên thay đường kính d trong C = 3,14 × d bằng r × 2 nhé!',
+            explanation: 'Công thức tính chu vi hình tròn theo bán kính là C = 3,14 × r × 2.'
+        },
+        {
+            time: 25.4,
+            rewindTo: 19.5,
+            label: 'Tính nhẩm nhanh',
+            question: 'Tính nhẩm nhanh: Chu vi của hình tròn có đường kính d = 10 cm là bao nhiêu?',
+            options: [
+                '3,14 cm',
+                '31,4 cm',
+                '62,8 cm',
+                '314 cm'
+            ],
+            correctIndex: 1,
+            hint: 'Khi nhân số thập phân 3,14 với 10, ta chỉ cần dịch dấu phẩy sang phải một chữ số thôi em!',
+            explanation: 'C = 3,14 × 10 = 31,4 (cm).'
+        }
+    ]
+};
+
 export const lesson65 = {
     ...metadata.lessonInfo,
     metadata: metadata,
@@ -97,6 +148,14 @@ export const lesson65 = {
                                         <p>• <strong>d:</strong> Đường kính hình tròn</p>
                                         <p>• <strong>r:</strong> Bán kính hình tròn</p>
                                     </div>
+                                </div>
+
+                                <!-- Video tương tác minh họa Chu vi hình tròn -->
+                                <div class="bg-white p-4 md:p-5 rounded-3xl border border-blue-200 shadow-sm space-y-3"
+                                     data-interactive-video="math65-circle-circumference"
+                                     data-video-src="assets/videos/toan/65-chu-vi-hinh-tron.mp4"
+                                     data-video-title="🎬 Video tương tác: Lăn hình tròn & Công thức tính Chu vi"
+                                     data-video-desc="Quan sát thí nghiệm lăn hình tròn 1 vòng trên thước để khám phá số 3,14 và trả lời 3 câu hỏi dừng nhanh!">
                                 </div>
                             </div>
                         </div>
