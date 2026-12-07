@@ -139,6 +139,23 @@ export const lesson58 = {
                                     </div>
                                 </div>
 
+                                <!-- Video minh họa cắt ghép & công thức diện tích hình tam giác -->
+                                <div class="bg-white p-4 md:p-5 rounded-3xl border border-sky-200 shadow-sm space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <p class="text-sm md:text-base font-black text-sky-900">🎬 Video minh họa: Cắt ghép hình tam giác &amp; Công thức tính diện tích</p>
+                                            <p class="text-xs md:text-sm font-semibold text-slate-600">Quan sát cách cắt ghép 2 hình tam giác giống nhau thành hình chữ nhật NMCB để rút ra công thức S = (a × h) : 2.</p>
+                                        </div>
+                                        <button type="button" onclick="window.fullscreenVideoMath58()" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs md:text-sm font-black border border-blue-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                                    </div>
+                                    <div class="max-w-3xl mx-auto aspect-video w-full rounded-2xl overflow-hidden bg-slate-950 shadow-md">
+                                        <video id="math58-triangle-video" controls playsinline preload="metadata" class="w-full h-full object-contain">
+                                            <source src="assets/videos/toan/58-dien-tich-tam-giac.mp4" type="video/mp4">
+                                            Trình duyệt của em chưa hỗ trợ phát video trực tiếp.
+                                        </video>
+                                    </div>
+                                </div>
+
                                 <div class="bg-white p-6 rounded-2xl border border-sky-100 space-y-2 text-base md:text-lg font-bold text-slate-700 leading-relaxed">
                                     <p>✨ Hình chữ nhật NMCB có chiều dài bằng độ dài đáy BC của hình tam giác ABC, có chiều rộng bằng chiều cao AH của hình tam giác ABC.</p>
                                     <p>✨ Diện tích hình chữ nhật NMCB là: <span class="text-blue-700">BC × NB = BC × AH</span>.</p>
@@ -452,6 +469,16 @@ window.check_58_bt3 = function() {
     }
     if (window.submitMathLesson) {
         window.submitMathLesson(meta.title, isCorrect ? 100 : 0, 'ans-58-3', 0, 1, correctCount);
+    }
+};
+
+window.fullscreenVideoMath58 = function() {
+    const videoEl = document.getElementById('math58-triangle-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
     }
 };
 
