@@ -61,7 +61,7 @@ export const lesson88 = {
                 <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">Bài đọc chính</span>
                 <h3 class="text-xl md:text-3xl font-black text-emerald-900 mt-2">TINH THẦN HỌC TẬP CỦA NHÀ PHI-LÍT</h3>
             </div>
-            <button onclick="window.speakText && window.speakText('Phi-lít sinh ra và lớn lên trong một thị trấn nhỏ cùng bố mẹ và anh trai. Cậu bé rất ham học hỏi. Cậu hăng say nghiên ngẫm mọi cuốn sách hay tờ báo mình có được. Cậu luôn tập trung lắng nghe mọi người trong thị trấn chuyện trò để biết được thế giới bên ngoài. Phi-lít được như vậy là nhờ cách giáo dục của cha...')" 
+            <button onclick="playSegmentAudio('assets/audio/tiengviet/88/tinh_than_hoc_tap_cua_nha_phi_lit.mp3')" 
                     class="px-5 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black rounded-2xl flex items-center gap-2 border border-emerald-100 shadow-sm active:scale-95 transition-all text-base">
                 <span>🔊 Nghe đọc mẫu</span>
             </button>
