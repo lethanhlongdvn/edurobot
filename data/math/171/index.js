@@ -2,7 +2,7 @@ export const lesson171 = {
     period: "171",
     title: "BÀI 74: ÔN TẬP MỘT SỐ YẾU TỐ THỐNG KÊ VÀ XÁC SUẤT (TIẾT 2)",
     topic: "Ôn tập khả năng xảy ra và xác suất",
-    week: "34",
+    week: "35",
 
     content: `
         <div class="space-y-8 animate-fade-in pb-10">

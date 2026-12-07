@@ -33,7 +33,7 @@ export function populateFilters() {
     if (!weekSelect) return;
     const weeks = new Set();
     mathManifest.forEach(m => {
-        if (m.week && m.week !== "N/A" && m.week !== "1") weeks.add(m.week);
+        if (m.week && m.week !== "N/A" && m.week !== "0") weeks.add(m.week);
     });
     Array.from(weeks).sort((a,b) => parseInt(a)-parseInt(b)).forEach(w => {
         let opt = document.createElement('option');

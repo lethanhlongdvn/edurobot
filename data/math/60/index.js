@@ -55,6 +55,7 @@ window.MATH_BUILDER_METADATA = metadata;
 
 export const lesson60 = {
     ...metadata.lessonInfo,
+    quizPool: metadata.quizPool,
     "content": `
         <div id="ltTrack" class="flex transition-transform duration-500 ease-out" style="width: 100%; display: flex;">
             <!-- Slide 1: Khám phá thực tế -->
