@@ -82,8 +82,8 @@ export const lesson73 = {
                                     </div>
                                 </div>
                                 <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4 font-bold text-slate-700 text-xl md:text-3xl leading-relaxed font-semibold">
-                                    <p>📈 <strong>Tỉ lệ chu vi hình tròn:</strong> Chu vi hình tròn tỉ lệ thuận với đường kính (hoặc bán kính). Nếu đường kính gấp \(k\) lần thì chu vi cũng gấp \(k\) lần.</p>
-                                    <p>📉 <strong>Tỉ lệ diện tích hình tròn:</strong> Diện tích tỉ lệ với bình phương bán kính. Nếu bán kính gấp \(k\) lần thì diện tích gấp \(k \times k\) lần.</p>
+                                    <p>📈 <strong>Tỉ lệ chu vi hình tròn:</strong> Chu vi hình tròn tỉ lệ thuận với đường kính (hoặc bán kính). Nếu đường kính gấp <em>k</em> lần thì chu vi cũng gấp <em>k</em> lần.</p>
+                                    <p>📉 <strong>Tỉ lệ diện tích hình tròn:</strong> Diện tích tỉ lệ với bình phương bán kính. Nếu bán kính gấp <em>k</em> lần thì diện tích gấp <em>k × k</em> lần.</p>
                                     <p>🔺 <strong>Tam giác chung đường cao:</strong> Tỉ số diện tích hai tam giác có chung đường cao chính bằng tỉ số độ dài hai đáy tương ứng.</p>
                                 </div>
                             </div>

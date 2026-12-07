@@ -88,15 +88,15 @@ export const lesson35 = {
                             </div>
 
                             <p class="text-lg md:text-xl font-bold text-slate-600">
-                                Hãy nhấp chọn <strong>đồ vật/địa danh</strong> ở trên, sau đó chọn **số đo diện tích phù hợp** ở dưới để ghép cặp diện tích:
+                                Hãy nhấp chọn <strong>đồ vật/địa danh</strong> ở trên, sau đó chọn <strong>số đo diện tích phù hợp</strong> ở dưới để ghép cặp diện tích:
                             </p>
 
                             <!-- Lời giải cho giáo viên -->
                             <div id="sol-35-1-container" class="hidden p-6 bg-amber-50 border-2 border-amber-500 rounded-[2rem] space-y-2 mb-4 text-lg font-bold text-amber-900">
                                 <div class="underline text-xl font-black">Bài giải gợi ý:</div>
-                                <p>- Diện tích chiếc khăn mặt &rarr; **225 cm²**</p>
-                                <p>- Diện tích mặt sàn căn hộ &rarr; **94 m²**</p>
-                                <p>- Diện tích tỉnh Lạng Sơn &rarr; **8 310 km²**</p>
+                                <p>- Diện tích chiếc khăn mặt &rarr; <strong>225 cm²</strong></p>
+                                <p>- Diện tích mặt sàn căn hộ &rarr; <strong>94 m²</strong></p>
+                                <p>- Diện tích tỉnh Lạng Sơn &rarr; <strong>8 310 km²</strong></p>
                             </div>
 
                             <!-- Thẻ địa danh hình ảnh -->
@@ -161,13 +161,13 @@ export const lesson35 = {
                             <div id="sol-35-2-container" class="hidden p-6 bg-amber-50 border-2 border-amber-500 rounded-[2rem] space-y-2 mb-4 text-lg font-bold text-amber-900">
                                 <div class="underline text-xl font-black">Bài giải gợi ý:</div>
                                 <p>a) Đổi sang phân số/số thập phân:</p>
-                                <p>- $30 dm^2 = 30/100 = 0,3 m^2$ (hoặc 3/10 m²)</p>
-                                <p>- $271 mm^2 = 2,71 cm^2$ (hoặc 271/100 cm²)</p>
-                                <p>- $54 m^2 = 0,0054 ha$ (hoặc 54/10000 ha)</p>
+                                <p>- 30 dm² = 30/100 = 0,3 m² (hoặc 3/10 m²)</p>
+                                <p>- 271 mm² = 2,71 cm² (hoặc 271/100 cm²)</p>
+                                <p>- 54 m² = 0,0054 ha (hoặc 54/10000 ha)</p>
                                 <p>b) Quy đổi phức hợp:</p>
-                                <p>- $3 m^2 7 dm^2 = 3,07 m^2$</p>
-                                <p>- $8 cm^2 10 mm^2 = 8,1 cm^2$</p>
-                                <p>- $12 km^2 50 ha = 12,5 km^2$</p>
+                                <p>- 3 m² 7 dm² = 3,07 m²</p>
+                                <p>- 8 cm² 10 mm² = 8,1 cm²</p>
+                                <p>- 12 km² 50 ha = 12,5 km²</p>
                             </div>
 
                             <div class="w-full mx-auto py-4">
@@ -237,10 +237,10 @@ export const lesson35 = {
                             <div id="sol-35-3-container" class="hidden p-6 bg-amber-50 border-2 border-amber-500 rounded-[2rem] space-y-2 mb-4 text-lg font-bold text-amber-900">
                                 <div class="underline text-xl font-black">Bài giải gợi ý:</div>
                                 <p>Diện tích ô cửa sổ hình chữ nhật là:</p>
-                                <p>$1 \\times \\frac{3}{5} = \\frac{3}{5} m^2$.</p>
+                                <p>1 × <span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;"><span style="border-bottom:1.5px solid currentColor; padding:0 4px 2px;">3</span><span style="padding-top:2px;">5</span></span> = <span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;"><span style="border-bottom:1.5px solid currentColor; padding:0 4px 2px;">3</span><span style="padding-top:2px;">5</span></span> m².</p>
                                 <p>Đổi sang đề-xi-mét vuông:</p>
-                                <p>$\\frac{3}{5} m^2 = \\frac{3}{5} \\times 100 dm^2 = 60 dm^2$.</p>
-                                <p>Đáp án đúng là **D** (60 dm²).</p>
+                                <p><span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;"><span style="border-bottom:1.5px solid currentColor; padding:0 4px 2px;">3</span><span style="padding-top:2px;">5</span></span> m² = <span style="display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;"><span style="border-bottom:1.5px solid currentColor; padding:0 4px 2px;">3</span><span style="padding-top:2px;">5</span></span> × 100 dm² = 60 dm².</p>
+                                <p>Đáp án đúng là <strong>D</strong> (60 dm²).</p>
                             </div>
 
                             <div class="space-y-6 w-full mx-auto py-2">

@@ -13,7 +13,7 @@ const metadata = {
             "title": "Bài 1. Tìm số thập phân thích hợp",
             "answers": ["8,75", "3,06", "1,2", "4,25", "2,05", "0,85"],
             "guidance": "Để đổi đơn vị đo diện tích từ đơn vị nhỏ sang đơn vị lớn hơn liền kề, em hãy thực hiện phép chia cho 100 và viết kết quả dưới dạng số thập phân nhé!",
-            "solution": "a) Đổi sang mét vuông ($m^2$):<br>- $8 m^2 75 dm^2 = 8\\frac{75}{100} m^2 = 8,75 m^2$<br>- $3 m^2 6 dm^2 = 3\\frac{6}{100} m^2 = 3,06 m^2$<br>- $120 dm^2 = \\frac{120}{100} m^2 = 1,2 m^2$<br>b) Đổi sang đề-xi-mét vuông ($dm^2$):<br>- $4 dm^2 25 cm^2 = 4\\frac{25}{100} dm^2 = 4,25 dm^2$<br>- $2 dm^2 5 cm^2 = 2\\frac{5}{100} dm^2 = 2,05 dm^2$<br>- $85 cm^2 = \\frac{85}{100} dm^2 = 0,85 dm^2$<br>Con làm bài rất xuất sắc!"
+            "solution": "a) Đổi sang mét vuông (m²):<br>- 8 m² 75 dm² = 8<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">75</span><span style=\"padding-top:2px;\">100</span></span> m² = 8,75 m²<br>- 3 m² 6 dm² = 3<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">6</span><span style=\"padding-top:2px;\">100</span></span> m² = 3,06 m²<br>- 120 dm² = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">120</span><span style=\"padding-top:2px;\">100</span></span> m² = 1,2 m²<br>b) Đổi sang đề-xi-mét vuông (dm²):<br>- 4 dm² 25 cm² = 4<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">25</span><span style=\"padding-top:2px;\">100</span></span> dm² = 4,25 dm²<br>- 2 dm² 5 cm² = 2<span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">5</span><span style=\"padding-top:2px;\">100</span></span> dm² = 2,05 dm²<br>- 85 cm² = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">85</span><span style=\"padding-top:2px;\">100</span></span> dm² = 0,85 dm²<br>Con làm bài rất xuất sắc!"
         },
         {
             "id": "26_2",
@@ -21,7 +21,7 @@ const metadata = {
             "title": "Bài 2. Điền Đ (đúng) hoặc S (sai)",
             "answers": ["Đ", "S"],
             "guidance": "Em hãy đổi số đo diện tích của hai hình về cùng một đơn vị xăng-ti-mét vuông (dưới dạng số thập phân), sau đó so sánh hai kết quả để kiểm tra ý kiến của Mai và Việt nhé!",
-            "solution": "- Đổi diện tích Hình A sang $cm^2$: $4 cm^2 15 mm^2 = 4 + 15÷100 = 4,15 cm^2$.<br>- So sánh diện tích hai hình: $4,15 cm^2 > 3,95 cm^2$ (diện tích Hình B).<br>- Do đó, Hình A có diện tích lớn hơn Hình B.<br>- Phát biểu của Mai: \"Hình A có diện tích lớn hơn\" là Đúng (Đ).\n- Phát biểu của Việt: \"Hình B có diện tích lớn hơn\" là Sai (S).\nCon có khả năng tư duy so sánh rất tốt!"
+            "solution": "- Đổi diện tích Hình A sang cm²: 4 cm² 15 mm² = 4 + 15 : 100 = 4,15 cm².<br>- So sánh diện tích hai hình: 4,15 cm² > 3,95 cm² (diện tích Hình B).<br>- Do đó, Hình A có diện tích lớn hơn Hình B.<br>- Phát biểu của Mai: \"Hình A có diện tích lớn hơn\" là Đúng (Đ).<br>- Phát biểu của Việt: \"Hình B có diện tích lớn hơn\" là Sai (S).<br>Con có khả năng tư duy so sánh rất tốt!"
         }
     ],
     "quizPool": [
@@ -279,7 +279,7 @@ export const lesson26 = {
                             <!-- Vùng hiển thị bài giải -->
                             <div id="sol-26-2-container" class="hidden p-6 bg-slate-50 border-2 border-slate-200 rounded-[2rem] text-xl md:text-3xl text-slate-800 font-bold space-y-2">
                                 <p class="text-emerald-700 font-black mb-1 underline">Bài giải chi tiết:</p>
-                                <p>Đổi diện tích Hình A về cùng đơn vị $cm^2$ với Hình B:</p>
+                                <p>Đổi diện tích Hình A về cùng đơn vị cm² với Hình B:</p>
                                 <p class="font-mono pl-4 text-emerald-800">Hình A: 4 cm² 15 mm² = 4 + 15/100 cm² = 4,15 cm²</p>
                                 <p class="font-mono pl-4 text-teal-800">Hình B: 3,95 cm²</p>
                                 <p>Vì <span class="font-mono text-emerald-800">4,15 cm² > 3,95 cm²</span> nên Hình A có diện tích lớn hơn Hình B.</p>

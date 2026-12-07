@@ -12,16 +12,16 @@ const metadata = {
             "type": "fill_multiple",
             "title": "Tính diện tích của hình tam giác, biết:",
             "answers": ["6", "20"],
-            "guidance": "Áp dụng công thức tính diện tích hình tam giác: $S = \\frac{a \\times h}{2}$ (a là độ dài đáy, h là chiều cao, cùng một đơn vị đo).",
-            "solution": "Diện tích hình tam giác là:<br>a) $\\frac{4 \\times 3}{2} = 6$ ($cm^2$)<br>b) $\\frac{5 \\times 8}{2} = 20$ ($dm^2$)"
+            "guidance": "Áp dụng công thức tính diện tích hình tam giác: S = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">a × h</span><span style=\"padding-top:2px;\">2</span></span> (a là độ dài đáy, h là chiều cao, cùng một đơn vị đo).",
+            "solution": "Diện tích hình tam giác là:<br>a) <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">4 × 3</span><span style=\"padding-top:2px;\">2</span></span> = 6 (cm²)<br>b) <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">5 × 8</span><span style=\"padding-top:2px;\">2</span></span> = 20 (dm²)<br>Chúc mừng em đã tính rất chính xác!"
         },
         {
             "id": "58_bt2",
             "type": "multiple_choice",
             "title": "Chọn câu trả lời đúng",
             "answers": ["C"],
-            "guidance": "Áp dụng công thức: $S = \\frac{10 \\times 8}{2} = 40$. Lưu ý đơn vị đo diện tích là $cm^2$ (xăng-ti-mét vuông).",
-            "solution": "Diện tích của hình tam giác có độ dài đáy 10 cm và chiều cao 8 cm là:<br>$\\frac{10 \\times 8}{2} = 40$ ($cm^2$).<br>Do đó đáp án chính xác là C."
+            "guidance": "Áp dụng công thức tính diện tích hình tam giác: S = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">a × h</span><span style=\"padding-top:2px;\">2</span></span>.<br>Lưu ý chọn đúng đơn vị đo diện tích là cm² (xăng-ti-mét vuông).",
+            "solution": "Diện tích của hình tam giác có độ dài đáy 10 cm và chiều cao 8 cm là:<br><span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">10 × 8</span><span style=\"padding-top:2px;\">2</span></span> = 40 (cm²).<br>Do đó đáp án chính xác là C.<br>Chúc mừng em đã trả lời đúng!"
         },
         {
             "id": "58_bt3",
@@ -29,7 +29,7 @@ const metadata = {
             "title": "Tính diện tích của tấm kính có dạng hình tam giác vuông",
             "answers": ["18"],
             "guidance": "Tấm kính có dạng hình tam giác vuông có hai cạnh góc vuông đều bằng 6 m. Diện tích hình tam giác vuông bằng tích độ dài hai cạnh góc vuông chia cho 2.",
-            "solution": "Diện tích tấm kính là:<br>$\\frac{6 \\times 6}{2} = 18$ ($m^2$)<br>Đáp số: 18 $m^2$"
+            "solution": "Diện tích tấm kính là:<br><span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">6 × 6</span><span style=\"padding-top:2px;\">2</span></span> = 18 (m²)<br>Đáp số: 18 m².<br>Chúc mừng em đã hoàn thành xuất sắc bài tập!"
         }
     ],
     "quizPool": [

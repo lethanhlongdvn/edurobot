@@ -12,8 +12,8 @@ const metadata = {
             "type": "fill_multiple",
             "title": "Hoàn thành bảng sau và chọn câu trả lời đúng",
             "answers": ["25", "8", "100", "D"],
-            "guidance": "a) Áp dụng công thức: $S = \\frac{a \\times h}{2}$ cho mỗi cột.<br>b) Đổi đơn vị đo để cùng đơn vị: 2 dm = 20 cm, sau đó tính diện tích theo đơn vị tương ứng.",
-            "solution": "a) Kết quả điền vào bảng:<br>- Cột 2 (đáy 10 dm, cao 5 dm): $\\frac{10 \\times 5}{2} = 25$ ($dm^2$)<br>- Cột 3 (đáy 4 m, cao 4 m): $\\frac{4 \\times 4}{2} = 8$ ($m^2$)<br>- Cột 4 (đáy 20 cm, cao 10 cm): $\\frac{20 \\times 10}{2} = 100$ ($cm^2$)<br>b) Đổi 2 dm = 20 cm.<br>Diện tích tam giác là: $\\frac{20 \\times 20}{2} = 200$ ($cm^2$).<br>Đổi: 200 $cm^2$ = 2 $dm^2$. Vậy chọn đáp án D."
+            "guidance": "a) Áp dụng công thức: S = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">a × h</span><span style=\"padding-top:2px;\">2</span></span> cho mỗi cột.<br>b) Đổi độ dài đáy và chiều cao về cùng một đơn vị đo trước khi tính diện tích, sau đó đổi kết quả sang đơn vị tương ứng.",
+            "solution": "a) Kết quả điền vào bảng:<br>- Cột 2 (đáy 10 dm, cao 5 dm): <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">10 × 5</span><span style=\"padding-top:2px;\">2</span></span> = 25 (dm²)<br>- Cột 3 (đáy 4 m, cao 4 m): <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">4 × 4</span><span style=\"padding-top:2px;\">2</span></span> = 8 (m²)<br>- Cột 4 (đáy 20 cm, cao 10 cm): <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">20 × 10</span><span style=\"padding-top:2px;\">2</span></span> = 100 (cm²)<br>b) Đổi: 2 dm = 20 cm.<br>Diện tích tam giác là: <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">20 × 20</span><span style=\"padding-top:2px;\">2</span></span> = 200 (cm²).<br>Đổi: 200 cm² = 2 dm². Vậy chọn đáp án D.<br>Chúc mừng em đã hoàn thành xuất sắc bài tập!"
         },
         {
             "id": "59_bt2",
@@ -28,8 +28,8 @@ const metadata = {
             "type": "multiple_choice",
             "title": "Chọn câu trả lời đúng cho diện tích phần đuôi con cá",
             "answers": ["D"],
-            "guidance": "M là trung điểm của BC nên MC = 12 : 2 = 6 cm. N là trung điểm của CD nên NC = 12 : 2 = 6 cm. Đuôi con cá là tam giác vuông MNC có diện tích bằng $\\frac{MC \\times NC}{2}$.",
-            "solution": "Độ dài đoạn MC là: 12 : 2 = 6 (cm)<br>Độ dài đoạn NC là: 12 : 2 = 6 (cm)<br>Diện tích tam giác MNC (đuôi con cá) là:<br>$\\frac{6 \\times 6}{2} = 18$ ($cm^2$)<br>Vậy đáp án đúng là D."
+            "guidance": "Đuôi con cá là tam giác vuông MNC.<br>Vì M là trung điểm của BC và N là trung điểm của CD, em hãy tính độ dài hai cạnh góc vuông MC và NC rồi áp dụng công thức: S = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">MC × NC</span><span style=\"padding-top:2px;\">2</span></span>.",
+            "solution": "Độ dài đoạn MC là: 12 : 2 = 6 (cm)<br>Độ dài đoạn NC là: 12 : 2 = 6 (cm)<br>Diện tích tam giác MNC (đuôi con cá) là:<br><span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">6 × 6</span><span style=\"padding-top:2px;\">2</span></span> = 18 (cm²)<br>Vậy đáp án đúng là D.<br>Chúc mừng em đã trả lời chính xác!"
         },
         {
             "id": "59_bt4",
@@ -37,7 +37,7 @@ const metadata = {
             "title": "Tính diện tích cây thông vẽ trên lưới ô vuông",
             "answers": ["42"],
             "guidance": "Cây thông gồm 3 phần hình tam giác và 1 phần thân hình chữ nhật ở dưới. Tính diện tích từng hình rồi cộng lại.",
-            "solution": "Tính diện tích các bộ phận của cây thông (mỗi ô vuông là 1 cm²):<br>- Phần lá đỏ (trên cùng): đáy 6 cm, cao 2 cm. Diện tích = $\\frac{6 \\times 2}{2} = 6$ ($cm^2$).<br>- Phần lá xanh (giữa): đáy 8 cm, cao 3 cm. Diện tích = $\\frac{8 \\times 3}{2} = 12$ ($cm^2$).<br>- Phần lá cam (dưới): đáy 10 cm, cao 4 cm. Diện tích = $\\frac{10 \\times 4}{2} = 20$ ($cm^2$).<br>- Thân cây: rộng 2 cm, cao 2 cm. Diện tích = 2 × 2 = 4 ($cm^2$).<br>- Tổng diện tích cây thông là: 6 + 12 + 20 + 4 = 42 ($cm^2$)."
+            "solution": "Tính diện tích các bộ phận của cây thông (mỗi ô vuông là 1 cm²):<br>- Phần lá đỏ (trên cùng): đáy 6 cm, cao 2 cm. Diện tích = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">6 × 2</span><span style=\"padding-top:2px;\">2</span></span> = 6 (cm²).<br>- Phần lá xanh (giữa): đáy 8 cm, cao 3 cm. Diện tích = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">8 × 3</span><span style=\"padding-top:2px;\">2</span></span> = 12 (cm²).<br>- Phần lá cam (dưới): đáy 10 cm, cao 4 cm. Diện tích = <span style=\"display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; line-height:1.1;\"><span style=\"border-bottom:1.5px solid currentColor; padding:0 4px 2px;\">10 × 4</span><span style=\"padding-top:2px;\">2</span></span> = 20 (cm²).<br>- Thân cây: rộng 2 cm, cao 2 cm. Diện tích = 2 × 2 = 4 (cm²).<br>- Tổng diện tích cây thông là: 6 + 12 + 20 + 4 = 42 (cm²).<br>Chúc mừng em đã tính rất chính xác!"
         }
     ],
     "quizPool": [
@@ -201,13 +201,13 @@ export const lesson59 = {
                                 <div class="text-slate-700 text-sm md:text-lg font-bold leading-relaxed space-y-2">
                                     <p><strong>a) Diện tích các hình tam giác lần lượt là:</strong></p>
                                     <ul class="list-disc list-inside pl-4 space-y-1">
-                                        <li>Tam giác 2: $(10 \times 5) : 2 = 25$ ($dm^2$)</li>
-                                        <li>Tam giác 3: $(4 \times 4) : 2 = 8$ ($m^2$)</li>
-                                        <li>Tam giác 4: $(20 \times 10) : 2 = 100$ ($cm^2$)</li>
+                                        <li>Tam giác 2: (10 × 5) : 2 = 25 (dm²)</li>
+                                        <li>Tam giác 3: (4 × 4) : 2 = 8 (m²)</li>
+                                        <li>Tam giác 4: (20 × 10) : 2 = 100 (cm²)</li>
                                     </ul>
-                                    
-                                    <p>Diện tích của hình tam giác là: $(20 \times 20) : 2 = 200$ ($cm^2$).</p>
-                                    <p>Đổi: 200 $cm^2$ = 2 $dm^2$. Vậy đáp số đúng là <strong>D. 2 dm²</strong>.</p>
+                                    <p><strong>b)</strong> Đổi: 2 dm = 20 cm.</p>
+                                    <p>Diện tích của hình tam giác là: (20 × 20) : 2 = 200 (cm²).</p>
+                                    <p>Đổi: 200 cm² = 2 dm². Vậy đáp số đúng là <strong>D. 2 dm²</strong>.</p>
                                 </div>
                             </div>
                         </div>
@@ -389,10 +389,10 @@ export const lesson59 = {
                                 <div class="text-slate-700 text-sm md:text-lg font-bold leading-relaxed space-y-2">
                                     <p>Cây thông gồm 4 phần: 3 tầng lá hình tam giác và 1 thân cây hình chữ nhật.</p>
                                     <ul class="list-disc list-inside pl-4 space-y-1">
-                                        <li><strong>Lá đỏ (trên cùng):</strong> đáy 6 cm, cao 2 cm. Diện tích = $(6 \times 2) : 2 = 6$ ($cm^2$).</li>
-                                        <li><strong>Lá xanh (giữa):</strong> đáy 8 cm, cao 3 cm. Diện tích = $(8 \times 3) : 2 = 12$ ($cm^2$).</li>
-                                        <li><strong>Lá cam (dưới cùng):</strong> đáy 10 cm, cao 4 cm. Diện tích = $(10 \times 4) : 2 = 20$ ($cm^2$).</li>
-                                        <li><strong>Thân cây (hình chữ nhật):</strong> rộng 2 cm, cao 2 cm. Diện tích = $2 \times 2 = 4$ ($cm^2$).</li>
+                                        <li><strong>Lá đỏ (trên cùng):</strong> đáy 6 cm, cao 2 cm. Diện tích = (6 × 2) : 2 = 6 (cm²).</li>
+                                        <li><strong>Lá xanh (giữa):</strong> đáy 8 cm, cao 3 cm. Diện tích = (8 × 3) : 2 = 12 (cm²).</li>
+                                        <li><strong>Lá cam (dưới cùng):</strong> đáy 10 cm, cao 4 cm. Diện tích = (10 × 4) : 2 = 20 (cm²).</li>
+                                        <li><strong>Thân cây (hình chữ nhật):</strong> rộng 2 cm, cao 2 cm. Diện tích = 2 × 2 = 4 (cm²).</li>
                                     </ul>
                                     
                                     <p class="text-blue-700 font-mono text-lg md:text-xl pl-4">6 + 12 + 20 + 4 = 42 (cm²)</p>
