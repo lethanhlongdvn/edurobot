@@ -258,6 +258,65 @@ Nhiệm vụ của em là:
         `;
     },
 
+    renderLessonVideo(video) {
+        if (!video) return '';
+
+        const config = typeof video === 'string' ? { src: video } : video;
+        const rawSrc = typeof config?.src === 'string' ? config.src.trim() : '';
+        if (!rawSrc) return '';
+
+        // Chỉ cho phép đường dẫn tương đối hoặc http(s)
+        if (/^(javascript|data|vbscript):/i.test(rawSrc)) return '';
+
+        const esc = (str) => {
+            if (typeof window !== 'undefined' && typeof window.escapeHTML === 'function') {
+                return window.escapeHTML(str);
+            }
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        };
+
+        const title = config.title ? esc(config.title) : 'Video minh họa bài học';
+        const description = config.description ? esc(config.description) : '';
+        const poster = typeof config.poster === 'string' && config.poster.trim() && !/^(javascript|data|vbscript):/i.test(config.poster.trim())
+            ? ` poster="${esc(config.poster.trim())}"`
+            : '';
+
+        const isEmbed = /^https?:\/\/(www\.)?(youtube\.com\/embed|player\.vimeo\.com)/i.test(rawSrc);
+
+        const mediaHtml = isEmbed
+            ? `<iframe src="${esc(rawSrc)}" class="w-full rounded-2xl bg-slate-950 shadow-lg aspect-video border-0" allowfullscreen loading="lazy"></iframe>`
+            : `<video controls playsinline preload="metadata"${poster} class="w-full rounded-2xl bg-slate-950 shadow-lg aspect-video">
+                   <source src="${esc(rawSrc)}" type="video/mp4">
+                   Trình duyệt của em chưa hỗ trợ phát video trực tiếp.
+               </video>`;
+
+        return `
+            <details open class="mb-6 md:mb-8 rounded-2xl md:rounded-3xl bg-gradient-to-br from-indigo-50 via-blue-50 to-sky-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-900 border-2 border-indigo-200/80 dark:border-slate-700 shadow-sm overflow-hidden group">
+                <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-3 px-4 py-3.5 md:px-6 md:py-4 hover:bg-white/40 dark:hover:bg-slate-700/30 transition-colors">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center text-lg md:text-xl shadow-md shrink-0">🎬</span>
+                        <div class="min-w-0">
+                            <span class="block text-sm md:text-base font-black text-indigo-900 dark:text-indigo-200 truncate">${title}</span>
+                            ${description ? `<span class="block text-xs md:text-sm font-semibold text-slate-600 dark:text-slate-300 truncate">${description}</span>` : ''}
+                        </div>
+                    </div>
+                    <span class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-900/70 px-3 py-1 rounded-full border border-indigo-200 dark:border-slate-600 shrink-0 group-open:hidden">Mở video ▾</span>
+                    <span class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-300 bg-white/80 dark:bg-slate-900/70 px-3 py-1 rounded-full border border-indigo-200 dark:border-slate-600 shrink-0 hidden group-open:inline-block">Thu gọn ▴</span>
+                </summary>
+                <div class="px-4 pb-4 md:px-6 md:pb-6 pt-1">
+                    <div class="max-w-4xl mx-auto">
+                        ${mediaHtml}
+                    </div>
+                </div>
+            </details>
+        `;
+    },
+
     _initFillBlanksSlotClick() {
         document.addEventListener('click', (e) => {
             const slot = e.target.closest('[id^="fb-slot-"]');
