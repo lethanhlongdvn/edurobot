@@ -1037,8 +1037,13 @@ export const router = {
                     (lesson.blocks?.find(b => b.type === 'html')?.content) ||
                     UI.renderEmptyContent();
 
+                const videoHtml = (lesson.video && UI && typeof UI.renderLessonVideo === 'function')
+                    ? UI.renderLessonVideo(lesson.video)
+                    : '';
+
                 html = `
                     <div class="glass-card rounded-2xl md:rounded-[40px] p-3 sm:p-5 md:p-12 bg-white dark:bg-slate-900 min-h-[200px] animate-fade-in text-gray-700 dark:text-slate-200">
+                        ${videoHtml}
                         <div id="lesson-study-container" class="lesson-body">${UI.parseTutor(studyContent)}</div>
                     </div>
                 `;

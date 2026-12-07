@@ -74,6 +74,7 @@ export default [
       "!js/data/vietnamese/3/*.js",
       "scripts/",
       "tests/",
+      "video-studio/",
       "sw.js",
     ],
   },

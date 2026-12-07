@@ -1,0 +1,24 @@
+{
+  "name": "edurobot-video-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion video studio for generating EduRobot 5 animated lesson videos",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:math58": "remotion render src/index.ts Math58-TriangleArea ../assets/videos/toan/58-dien-tich-tam-giac.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math136": "remotion render src/index.ts Math136-Velocity ../assets/videos/toan/136-van-toc-chuyen-dong.mp4 --codec=h264 --pixel-format=yuv420p",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.242",
+    "@remotion/google-fonts": "^4.0.242",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.242",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -136,3 +136,7 @@ docs/**/*.pdf
 docs/*.pdf
 docs/reference/
 
+# Remotion Video Studio
+video-studio/node_modules/
+video-studio/out/
+
