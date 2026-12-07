@@ -97,8 +97,8 @@ export const lesson054 = {
                                     <div class="p-6 bg-slate-50 border-2 border-blue-700 rounded-3xl space-y-3">
                                         <div class="text-blue-900 font-black border-b-2 border-blue-100 pb-2">⚡ Tính chất tính nhanh</div>
                                         <ul class="list-disc pl-5 space-y-1 text-slate-700">
-                                            <li>Kết hợp: \(a \times b \times c = (a \times c) \times b\)</li>
-                                            <li>Nhân với một tổng: \(a \times b + a \times c = a \times (b + c)\)</li>
+                                            <li>Kết hợp: <strong>a × b × c = (a × c) × b</strong></li>
+                                            <li>Nhân với một tổng: <strong>a × b + a × c = a × (b + c)</strong></li>
                                         </ul>
                                     </div>
                                 </div>

@@ -21,7 +21,7 @@ const metadata = {
             "title": "Tìm các hình ảnh dạng hình thang trong thực tế ở hình dưới đây:",
             "answers": ["kệ sách", "đèn lồng", "bàn"],
             "guidance": "Quan sát các đồ vật quen thuộc trong đời sống hàng ngày ở bức tranh và gọi tên các đồ vật có bộ phận mang hình dáng của hình thang.",
-            "solution": "Các hình ảnh dạng hình thang trong thực tế gồm:<br>1. Kệ sách (giá sách) có dạng hình thang.<br>2. Đèn lồng có các mặt bên dạng hình thang.<br>3. Cái bàn (mặt bàn họ<br>c) có dạng hình thang."
+            "solution": "Các hình ảnh dạng hình thang trong thực tế gồm:<br>1. Kệ sách (giá sách) có dạng hình thang.<br>2. Đèn lồng có các mặt bên dạng hình thang.<br>3. Cái bàn (mặt bàn học) có dạng hình thang."
         },
         {
             "id": "60_bt3",
@@ -57,7 +57,9 @@ export const lesson60 = {
     ...metadata.lessonInfo,
     quizPool: metadata.quizPool,
     "content": `
-        <div id="ltTrack" class="flex transition-transform duration-500 ease-out" style="width: 100%; display: flex;">
+        <div class="-mx-8 md:-mx-12 mt-2 -mb-8 md:-mb-12">
+            <div id="ltViewport" style="overflow:hidden; width:100%; position:relative; padding-bottom:1.5rem;">
+                <div id="ltTrack" style="display:flex; transition:transform 0.45s cubic-bezier(0.4,0,0.2,1);">
             <!-- Slide 1: Khám phá thực tế -->
             <div class="ltTrang" style="width: 100%; min-width: 100%; max-width: 100%; flex-shrink: 0; box-sizing: border-box; overflow: hidden; padding: 0 1rem;">
                 <div class="space-y-6">
@@ -134,10 +136,14 @@ export const lesson60 = {
                     </div>
                 </div>
             </div>
+                </div>
+            </div>
         </div>
     `,
     "practice": `
-        <div id="ltTrack" class="flex transition-transform duration-500 ease-out" style="width: 100%; display: flex;">
+        <div class="-mx-8 md:-mx-12 mt-2 -mb-8 md:-mb-12">
+            <div id="ltViewport" style="overflow:hidden; width:100%; position:relative; padding-bottom:1.5rem;">
+                <div id="ltTrack" style="display:flex; transition:transform 0.45s cubic-bezier(0.4,0,0.2,1);">
             <!-- Bài 1: Chọn hình thang (Không dùng tab phụ) -->
             <div class="ltTrang" style="width: 100%; min-width: 100%; max-width: 100%; flex-shrink: 0; box-sizing: border-box; overflow: hidden; padding: 0 1rem;">
                 <div class="space-y-6">
@@ -279,6 +285,8 @@ export const lesson60 = {
                             Hình chính xác là <strong>Hình bên phải</strong>. Nếu ta sử dụng ê-ke để kiểm tra, hình thang bên phải có một cạnh bên vuông góc với hai đáy, do đó nó là hình thang vuông (mặc dù hình được đặt xoay nghiêng). Hình bên trái là hình thang thông thường không vuông.
                         </p>
                     </div>
+                </div>
+            </div>
                 </div>
             </div>
         </div>
