@@ -69,6 +69,57 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math62-trapezoid-area'] = {
+    checkpoints: [
+        {
+            time: 15.6,
+            rewindTo: 4.5,
+            label: 'Ghép thành tam giác',
+            question: 'Khi cắt ghép hình thang ABCD thành hình tam giác ADK, độ dài đáy DK của tam giác ADK bằng gì?',
+            options: [
+                'Bằng tổng hai đáy của hình thang (DC + AB)',
+                'Bằng hiệu hai đáy của hình thang (DC - AB)',
+                'Chỉ bằng đáy bé AB',
+                'Bằng chiều cao AH'
+            ],
+            correctIndex: 0,
+            hint: 'Em hãy quan sát đoạn CK vừa xoay sang nối tiếp cạnh DC — đoạn CK có độ dài bằng cạnh nào của hình thang ban đầu?',
+            explanation: 'Đoạn CK bằng đáy bé AB nên đáy tam giác DK = DC + CK = DC + AB (tổng độ dài hai đáy hình thang).'
+        },
+        {
+            time: 20.6,
+            rewindTo: 16.0,
+            label: 'Công thức diện tích',
+            question: 'Muốn tính diện tích hình thang có hai đáy a, b và chiều cao h (cùng đơn vị đo), ta làm thế nào?',
+            options: [
+                'Lấy (a + b) × h',
+                'Lấy (a + b) × h : 2',
+                'Lấy (a × b) × h : 2',
+                'Lấy (a + b + h) : 2'
+            ],
+            correctIndex: 1,
+            hint: 'Em nhớ bài thơ Rô-bốt đọc nhé: hai đáy cộng vào, nhân với chiều cao, rồi làm phép tính cuối cùng nào?',
+            explanation: 'Diện tích hình thang bằng tổng độ dài hai đáy nhân với chiều cao (cùng một đơn vị đo) rồi chia cho 2: S = (a + b) × h : 2.'
+        },
+        {
+            time: 25.4,
+            rewindTo: 21.0,
+            label: 'Tính nhẩm nhanh',
+            question: 'Tính nhẩm nhanh: Diện tích hình thang có hai đáy 7 cm và 3 cm, chiều cao 4 cm là bao nhiêu?',
+            options: [
+                '40 cm²',
+                '20 cm²',
+                '14 cm²',
+                '10 cm²'
+            ],
+            correctIndex: 1,
+            hint: 'Em hãy tính tổng hai đáy trước, sau đó nhân với chiều cao rồi nhớ chia đôi kết quả nhé!',
+            explanation: 'Áp dụng công thức S = (a + b) × h : 2, ta có: (7 + 3) × 4 : 2 = 10 × 4 : 2 = 20 (cm²).'
+        }
+    ]
+};
+
 export const lesson62 = {
     ...metadata.lessonInfo,
     metadata: metadata,
@@ -110,6 +161,14 @@ export const lesson62 = {
                                 <div class="bg-white p-6 rounded-3xl border border-emerald-100 shadow-md space-y-4">
                                     <div class="flex justify-center">
                                         <img src="./assets/images/toan/toan_tap_1/62/kp b.png" alt="Cách ghép hình tính diện tích" class="max-h-56 object-contain rounded-2xl">
+                                    </div>
+
+                                    <!-- Video tương tác: Cắt ghép & công thức diện tích hình thang -->
+                                    <div class="bg-white p-4 md:p-5 rounded-3xl border border-emerald-200 shadow-sm space-y-3"
+                                         data-interactive-video="math62-trapezoid-area"
+                                         data-video-src="assets/videos/toan/62-dien-tich-hinh-thang.mp4"
+                                         data-video-title="🎬 Video tương tác: Cắt ghép hình thang &amp; Công thức tính diện tích"
+                                         data-video-desc="Quan sát cách cắt ghép hình thang ABCD thành hình tam giác ADK để rút ra công thức S = (a + b) × h : 2 và trả lời 3 câu hỏi dừng hình.">
                                     </div>
                                     <div class="space-y-2 text-sm md:text-base font-medium text-slate-700 leading-relaxed">
                                         <p class="bg-slate-50 p-3 rounded-2xl border border-slate-100">

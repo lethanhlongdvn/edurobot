@@ -23,6 +23,42 @@ Trình duyệt sẽ mở Remotion Studio với timeline để xem từng khung h
   ```
   Xuất ra: `../assets/videos/toan/58-dien-tich-tam-giac.mp4`
 
+- Render bài **Toán 5 — Tiết 60 (Hình thang & Hình thang vuông)**:
+  ```bash
+  npm run render:math60
+  ```
+  Xuất ra: `../assets/videos/toan/60-hinh-thang.mp4`
+
+- Render bài **Toán 5 — Tiết 61 (Vẽ hình thang trên lưới ô vuông)**:
+  ```bash
+  npm run render:math61
+  ```
+  Xuất ra: `../assets/videos/toan/61-ve-hinh-thang.mp4`
+
+- Render bài **Toán 5 — Tiết 62 (Diện tích hình thang)**:
+  ```bash
+  npm run render:math62
+  ```
+  Xuất ra: `../assets/videos/toan/62-dien-tich-hinh-thang.mp4`
+
+- Render bài **Toán 5 — Tiết 64 (Đường tròn & Vẽ bằng com-pa)**:
+  ```bash
+  npm run render:math64
+  ```
+  Xuất ra: `../assets/videos/toan/64-duong-tron-compa.mp4`
+
+- Render bài **Toán 5 — Tiết 65 (Chu vi hình tròn)**:
+  ```bash
+  npm run render:math65
+  ```
+  Xuất ra: `../assets/videos/toan/65-chu-vi-hinh-tron.mp4`
+
+- Render bài **Toán 5 — Tiết 67 (Diện tích hình tròn)**:
+  ```bash
+  npm run render:math67
+  ```
+  Xuất ra: `../assets/videos/toan/67-dien-tich-hinh-tron.mp4`
+
 - Render bài **Toán 5 — Tiết 136 (Vận tốc chuyển động đều)**:
   ```bash
   npm run render:math136

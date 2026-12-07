@@ -4,13 +4,15 @@ import { LessonMath } from './lesson/LessonMath.js';
 import { LessonInteractive } from './lesson/LessonInteractive.js';
 import { LessonMedia } from './lesson/LessonMedia.js';
 import { LessonSpeech } from './lesson/LessonSpeech.js';
+import { InteractiveVideo } from './lesson/InteractiveVideo.js';
 
 export const Lesson = {
     ...LessonCore,
     ...LessonMath,
     ...LessonInteractive,
     ...LessonMedia,
-    ...LessonSpeech
+    ...LessonSpeech,
+    ...InteractiveVideo
 };
 
 // Init Fill-Blanks slot click handler, Touch Drag-Drop and Image Zoom
@@ -31,3 +33,4 @@ if (typeof document !== 'undefined') {
 // Global exposure for backward compatibility with lesson data files
 window.Lesson = Lesson;
 window.toggleAccordion = Lesson.toggleAccordion;
+window.initInteractiveVideos = InteractiveVideo.initInteractiveVideos;

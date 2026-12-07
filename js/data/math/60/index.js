@@ -53,6 +53,56 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math60-trapezoid'] = {
+    checkpoints: [
+        {
+            time: 11.8,
+            rewindTo: 5.0,
+            label: 'Hai cạnh đáy',
+            question: 'Trong hình thang ABCD, cặp cạnh nào song song với nhau?',
+            options: [
+                'Hai cạnh đáy AB và DC',
+                'Hai cạnh bên AD và BC',
+                'Cạnh AB và cạnh AD',
+                'Cạnh BC và cạnh DC'
+            ],
+            correctIndex: 0,
+            hint: 'Em hãy quan sát hai đường nét đứt song song ở phía trên và phía dưới của hình thang nhé!',
+            explanation: 'Hình thang ABCD có hai cạnh đáy AB và DC song song với nhau.'
+        },
+        {
+            time: 18.8,
+            rewindTo: 12.0,
+            label: 'Hình thang vuông',
+            question: 'Vì sao hình thang ABCD vừa xem được gọi là hình thang vuông?',
+            options: [
+                'Vì có 4 cạnh bằng nhau',
+                'Vì có một cạnh bên vuông góc với hai đáy',
+                'Vì có hai đáy bằng nhau',
+                'Vì có 4 góc nhọn'
+            ],
+            correctIndex: 1,
+            hint: 'Hãy nhớ lại vị trí đặt hai chiếc thước ê-ke tại đỉnh A và đỉnh D nhé!',
+            explanation: 'Cạnh bên AD vuông góc với cả hai đáy AB và DC nên ABCD là hình thang vuông.'
+        },
+        {
+            time: 23.5,
+            rewindTo: 19.0,
+            label: 'Xoay hình',
+            question: 'Khi xoay nghiêng một hình thang vuông sang hướng khác, hình đó có còn là hình thang vuông không?',
+            options: [
+                'Vẫn là hình thang vuông',
+                'Không còn là hình thang vuông',
+                'Trở thành hình tam giác'
+            ],
+            correctIndex: 0,
+            hint: 'Việc xoay vị trí có làm thay đổi góc vuông giữa cạnh bên và hai đáy không nhỉ?',
+            explanation: 'Dù đặt xoay nghiêng, cạnh bên vẫn vuông góc với hai đáy nên vẫn là hình thang vuông!'
+        }
+    ]
+};
+
 export const lesson60 = {
     ...metadata.lessonInfo,
     quizPool: metadata.quizPool,
@@ -133,6 +183,14 @@ export const lesson60 = {
                                 </p>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Video tương tác minh họa Hình thang & Hình thang vuông -->
+                    <div class="bg-white p-4 md:p-5 rounded-3xl border border-emerald-200 shadow-sm space-y-3"
+                         data-interactive-video="math60-trapezoid"
+                         data-video-src="assets/videos/toan/60-hinh-thang.mp4"
+                         data-video-title="🎬 Video tương tác: Hình thang & Hình thang vuông"
+                         data-video-desc="Xem video minh họa và trả lời 3 câu hỏi dừng nhanh ngay trong video nhé!">
                     </div>
                 </div>
             </div>

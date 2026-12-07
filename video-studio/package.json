@@ -6,6 +6,12 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render:math58": "remotion render src/index.ts Math58-TriangleArea ../assets/videos/toan/58-dien-tich-tam-giac.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math60": "remotion render src/index.ts Math60-TrapezoidIntro ../assets/videos/toan/60-hinh-thang.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math61": "remotion render src/index.ts Math61-DrawTrapezoid ../assets/videos/toan/61-ve-hinh-thang.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math62": "remotion render src/index.ts Math62-TrapezoidArea ../assets/videos/toan/62-dien-tich-hinh-thang.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math64": "remotion render src/index.ts Math64-CircleCompass ../assets/videos/toan/64-duong-tron-compa.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math65": "remotion render src/index.ts Math65-CircleCircumference ../assets/videos/toan/65-chu-vi-hinh-tron.mp4 --codec=h264 --pixel-format=yuv420p",
+    "render:math67": "remotion render src/index.ts Math67-CircleArea ../assets/videos/toan/67-dien-tich-hinh-tron.mp4 --codec=h264 --pixel-format=yuv420p",
     "render:math136": "remotion render src/index.ts Math136-Velocity ../assets/videos/toan/136-van-toc-chuyen-dong.mp4 --codec=h264 --pixel-format=yuv420p",
     "typecheck": "tsc --noEmit"
   },

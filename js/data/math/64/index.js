@@ -45,6 +45,57 @@ const metadata = {
 
 window.MATH_BUILDER_METADATA = metadata;
 
+window.INTERACTIVE_VIDEO_CONFIGS = window.INTERACTIVE_VIDEO_CONFIGS || {};
+window.INTERACTIVE_VIDEO_CONFIGS['math64-circle-compass'] = {
+    checkpoints: [
+        {
+            time: 6.3,
+            rewindTo: 0.0,
+            label: 'Đường tròn & Hình tròn',
+            question: 'Đầu chì của com-pa khi quay một vòng trên giấy sẽ vạch ra hình nào sau đây?',
+            options: [
+                'Một đường tròn (chỉ là đường viền bên ngoài)',
+                'Một hình tròn đã tô kín bên trong',
+                'Một hình vuông',
+                'Một đoạn thẳng'
+            ],
+            correctIndex: 0,
+            hint: 'Hãy nhớ lại sự khác nhau giữa đường viền do đầu com-pa vạch ra và phần mặt phẳng được tô màu kín bên trong nhé!',
+            explanation: 'Đầu chì com-pa vạch ra đường tròn (đường viền bên ngoài); hình tròn gồm cả đường tròn và phần mặt phẳng bên trong.'
+        },
+        {
+            time: 13.2,
+            rewindTo: 6.5,
+            label: 'Đường kính & Bán kính',
+            question: 'Trong cùng một đường tròn tâm O, độ dài đường kính AB so với bán kính OC như thế nào?',
+            options: [
+                'Đường kính dài bằng bán kính',
+                'Đường kính dài gấp 2 lần bán kính',
+                'Đường kính dài bằng một nửa bán kính',
+                'Đường kính dài gấp 4 lần bán kính'
+            ],
+            correctIndex: 1,
+            hint: 'Đường kính AB đi qua tâm O và gồm hai đoạn thẳng OA và OB cùng bằng bán kính đấy em!',
+            explanation: 'Đường kính dài gấp 2 lần bán kính (d = 2 × r).'
+        },
+        {
+            time: 25.4,
+            rewindTo: 13.5,
+            label: 'Đo độ mở com-pa',
+            question: 'Để vẽ đường tròn tâm O có bán kính 2 cm, ta cần mở hai chân com-pa rộng bao nhiêu trên thước kẻ?',
+            options: [
+                'Đúng bằng 2 cm',
+                'Đúng bằng 4 cm',
+                'Đúng bằng 1 cm',
+                'Mở tùy ý không cần đo'
+            ],
+            correctIndex: 0,
+            hint: 'Hãy nhớ lại Bước 1 khi đặt mũi kim tại vạch 0 cm trên thước kẻ nhé!',
+            explanation: 'Ta mở hai chân com-pa trên thước kẻ đúng bằng bán kính 2 cm (từ vạch 0 cm đến vạch 2 cm).'
+        }
+    ]
+};
+
 export const lesson64 = {
     ...metadata.lessonInfo,
     metadata: metadata,
@@ -155,6 +206,14 @@ export const lesson64 = {
                                     </div>
                                     <p class="leading-relaxed text-sm md:text-base font-bold text-slate-700">Cầm núm xoay ở đỉnh đầu com pa, xoay một vòng tròn trọn vẹn để đầu chì vạch ra đường tròn tâm O bán kính 2 cm.</p>
                                 </div>
+                            </div>
+
+                            <!-- Video tương tác minh họa Đường tròn & Cách dùng com-pa -->
+                            <div class="bg-white p-4 md:p-5 rounded-3xl border border-emerald-200 shadow-sm space-y-3"
+                                 data-interactive-video="math64-circle-compass"
+                                 data-video-src="assets/videos/toan/64-duong-tron-compa.mp4"
+                                 data-video-title="🎬 Video tương tác: Đường tròn & Cách vẽ bằng com-pa"
+                                 data-video-desc="Xem hoạt ảnh phân biệt đường tròn, hình tròn, 3 bước dùng com-pa và trả lời 3 câu hỏi dừng nhanh!">
                             </div>
                         </div>
                     </div>
