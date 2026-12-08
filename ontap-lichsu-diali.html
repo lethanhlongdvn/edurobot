@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#d97706">
+    <title>Ôn tập Lịch sử và Địa lý 5 Học kì 1 — EduRobot</title>
+    <meta name="description" content="Ôn tập Lịch sử và Địa lý lớp 5 Học kì 1 gồm 5 phần: Đất nước và con người Việt Nam, Văn Lang - Âu Lạc, Phù Nam - Chăm-pa, Bắc thuộc - Bạch Đằng, Triều Lý - Trần (25 bài × 4 điểm = 100 điểm).">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] } } } };</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./js/core/firebase-config.js?v=2.8"></script>
+    <script src="./js/core/firebase-logic.js?v=2.9"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
+    <script src="./js/ontaphk1-core.js?v=1.0"></script>
+    <style>
+        * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        .olm-input { min-width: 140px; width: 180px; max-width: 320px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
+        .olm-input:focus { border-color: #d97706; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.15); outline: none; }
+        .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
+        .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
+        .tab-scroll::-webkit-scrollbar { height: 6px; }
+        .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    <span>←</span><span class="hidden sm:inline">6 Môn</span>
+                </a>
+                <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">🗺️ LS &amp; ĐL</span><span class="hidden sm:inline">🗺️ Lịch sử và Địa lý — Ôn tập HK1</span></h1>
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-amber-50 text-amber-800 border-amber-200">25 bài • 100đ</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-amber-50 text-amber-800 border-amber-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-amber-800">0/100</span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/25 câu</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
+                    <span class="text-sm">⏱️</span>
+                    <span id="header-timer" class="text-xs sm:text-sm font-black tabular-nums">00:00</span>
+                </div>
+                <span id="sync-status-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Chế độ khách
+                </span>
+                <div id="auth-logged-out">
+                    <button type="button" onclick="window.ontapOpenLoginModal()"
+                        class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] sm:text-sm shadow-md shadow-blue-200 transition-all active:scale-95 whitespace-nowrap">
+                        Đăng nhập
+                    </button>
+                </div>
+                <div id="auth-logged-in" class="hidden items-center gap-1.5 sm:gap-2">
+                    <div id="user-badge-box" class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                        <span id="user-badge-icon" class="text-sm">🎒</span>
+                        <div class="leading-tight max-w-[85px] sm:max-w-[180px]">
+                            <div id="user-badge-name" class="text-[11px] sm:text-xs font-black truncate">Học sinh</div>
+                            <div id="user-badge-meta" class="text-[9px] sm:text-[10px] font-bold text-emerald-700 truncate">Lớp 5/1</div>
+                        </div>
+                        <button type="button" onclick="window.ontapOpenClassPicker()" id="btn-change-class-inline" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Lớp</button>
+                    </div>
+                    <button type="button" onclick="window.ontapLogout()" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 font-bold text-[11px] sm:text-xs whitespace-nowrap">Đổi TK</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chuyển nhanh giữa 6 môn (cuộn cùng trang, không chiếm chiều cao cố định) -->
+    <div class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll" id="subject-switcher-bar"></div>
+    </div>
+
+    <div id="guest-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                <span>💡</span>
+                <span>Em đang làm ở chế độ <strong>Khách</strong>. <button type="button" onclick="window.ontapOpenLoginModal()" class="underline font-black text-blue-700">Đăng nhập tài khoản EduRobot</button> để lưu điểm và xếp hạng theo lớp!</span>
+            </div>
+            <a href="ontaphocky1.html" class="text-xs font-bold text-blue-700 hover:underline">← Trang chủ 6 môn</a>
+        </div>
+    </div>
+
+    <div id="part-tabs-bar" class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[54px] sm:top-[64px] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="part-tabs" class="tab-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-slate-800 uppercase tracking-wide">Tiến độ môn Lịch sử và Địa lý</span>
+                    <span id="overall-rank-tag" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chưa làm bài</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/25</strong></span>
+                    <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/25</strong></span>
+                    <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-amber-700">0/100</strong></span>
+                </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-amber-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <div id="part-container" class="space-y-5"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+            <p>© 2026 EduRobot — Ôn tập Lịch sử và Địa lý 5 Học kì 1</p>
+            <p>Phát triển bởi <strong class="text-blue-600">LÊ THÀNH LONG</strong> • 25 bài × 4 điểm = 100 điểm</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const LSDL_CONFIG = {
+                subjectId: 'lichsudiali',
+                parts: [
+                    {
+                        id: 1,
+                        shortTitle: 'Phần 1: Lãnh thổ & Quốc gia',
+                        title: 'Phần 1: Vị trí địa lí, lãnh thổ, Quốc kì, Quốc huy, Quốc ca',
+                        subtitle: 'Kiến thức về vị trí địa lí nước ta, Biển Đông, các quốc gia tiếp giáp và biểu tượng thiêng liêng của Tổ quốc.',
+                        exercises: [
+                            {
+                                id: 1, type: 'mcq', level: 'Cơ bản', tag: 'Vị trí địa lí',
+                                prompt: 'Trên đất liền, nước Việt Nam tiếp giáp với những quốc gia nào?',
+                                options: [
+                                    { key: 'A', text: 'Trung Quốc, Lào, Cam-pu-chia' },
+                                    { key: 'B', text: 'Thái Lan, Lào, Mi-an-ma' },
+                                    { key: 'C', text: 'Trung Quốc, Thái Lan, Ma-lai-xi-a' },
+                                    { key: 'D', text: 'Lào, Cam-pu-chia, Phi-líp-pin' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Trung Quốc, Lào, Cam-pu-chia)',
+                                guidance: 'Quan sát bản đồ hành chính Việt Nam: phía Bắc giáp quốc gia đông dân nhất, phía Tây giáp hai nước láng giềng trên bán đảo Đông Dương.',
+                                solution: 'Đáp án đúng là A.<br>Phần đất liền nước ta phía Bắc giáp Trung Quốc, phía Tây giáp Lào và Cam-pu-chia.'
+                            },
+                            {
+                                id: 2, type: 'mcq', level: 'Cơ bản', tag: 'Biển và đảo Việt Nam',
+                                prompt: 'Phía đông, nam và tây nam phần đất liền nước ta giáp với vùng biển nào?',
+                                options: [
+                                    { key: 'A', text: 'Biển Đỏ' },
+                                    { key: 'B', text: 'Biển Đông' },
+                                    { key: 'C', text: 'Biển Địa Trung Hải' },
+                                    { key: 'D', text: 'Đại Tây Dương' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Biển Đông)',
+                                guidance: 'Đây là vùng biển rộng lớn phía đông nước ta, có hai quần đảo Hoàng Sa và Trường Sa.',
+                                solution: 'Đáp án đúng là B.<br>Nước ta có đường bờ biển dài hình chữ S giáp với Biển Đông.'
+                            },
+                            {
+                                id: 3, type: 'mcq', level: 'Cơ bản', tag: 'Quốc kì Việt Nam',
+                                prompt: 'Ý nghĩa màu nền đỏ và ngôi sao vàng năm cánh trên Quốc kì nước Cộng hoà xã hội chủ nghĩa Việt Nam là gì?',
+                                options: [
+                                    { key: 'A', text: 'Nền đỏ tượng trưng cho nhiệt huyết cách mạng; ngôi sao vàng 5 cánh tượng trưng cho 5 tầng lớp nhân dân (sĩ, nông, công, thương, binh) đoàn kết' },
+                                    { key: 'B', text: 'Tượng trưng cho năm châu lục trên thế giới' },
+                                    { key: 'C', text: 'Tượng trưng cho năm mùa trong năm' },
+                                    { key: 'D', text: 'Chỉ mang ý nghĩa trang trí' }
+                                ],
+                                answer: 'A', displayAnswer: 'A',
+                                guidance: 'Nhớ lại Bài 1 Lịch sử và Địa lý 5: "Vị trí địa lí, lãnh thổ, đơn vị hành chính, Quốc kì, Quốc huy, Quốc ca".',
+                                solution: 'Đáp án đúng là A.<br>Lá cờ đỏ sao vàng là biểu tượng thiêng liêng của Tổ quốc Việt Nam.'
+                            },
+                            {
+                                id: 4, type: 'mcq', level: 'Vận dụng', tag: 'Quốc ca Việt Nam',
+                                prompt: 'Bài hát nào được chọn làm Quốc ca nước Cộng hoà xã hội chủ nghĩa Việt Nam và do ai sáng tác?',
+                                options: [
+                                    { key: 'A', text: 'Bài "Như có Bác trong ngày vui đại thắng" – Phạm Tuyên' },
+                                    { key: 'B', text: 'Bài "Tiến quân ca" – Văn Cao' },
+                                    { key: 'C', text: 'Bài "Giải phóng miền Nam" – Lưu Hữu Phước' },
+                                    { key: 'D', text: 'Bài "Lên đàng" – Huỳnh Văn Tiểng' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Tiến quân ca – Văn Cao)',
+                                guidance: 'Đây là bài hát hùng tráng được hát trong các lễ chào cờ đầu tuần ở trường học.',
+                                solution: 'Đáp án đúng là B.<br>Nhạc sĩ Văn Cao sáng tác bài "Tiến quân ca" vào năm 1944.'
+                            },
+                            {
+                                id: 5, type: 'text', level: 'Nâng cao', tag: 'Quần đảo thiêng liêng',
+                                prompt: 'Hai quần đảo lớn ngoài khơi Biển Đông thuộc chủ quyền Việt Nam là quần đảo Trường Sa và quần đảo nào?',
+                                inputLabel: 'Tên quần đảo:', placeholder: 'Nhập tên quần đảo...',
+                                answer: 'Hoàng Sa', acceptedAnswers: ['hoàng sa', 'quần đảo hoàng sa'], displayAnswer: 'Hoàng Sa',
+                                guidance: 'Quần đảo này thuộc thành phố Đà Nẵng, thường được nhắc đến gắn liền với câu "Hoàng Sa, Trường Sa là của Việt Nam".',
+                                solution: 'Đáp án là: Hoàng Sa.<br>Hai quần đảo Hoàng Sa và Trường Sa là bộ phận lãnh thổ thiêng liêng không thể tách rời của Việt Nam.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        shortTitle: 'Phần 2: Thiên nhiên VN',
+                        title: 'Phần 2: Thiên nhiên Việt Nam (Địa hình, Khí hậu, Sông ngòi, Đất, Rừng)',
+                        subtitle: 'Đặc điểm nổi bật của địa hình, khí hậu nhiệt đới ẩm gió mùa, mạng lưới sông ngòi và tài nguyên thiên nhiên.',
+                        exercises: [
+                            {
+                                id: 6, type: 'mcq', level: 'Cơ bản', tag: 'Địa hình Việt Nam',
+                                prompt: 'Trên phần đất liền nước ta, diện tích đồi núi chiếm khoảng bao nhiêu phần lãnh thổ?',
+                                options: [
+                                    { key: 'A', text: 'Khoảng 1/4 diện tích' },
+                                    { key: 'B', text: 'Khoảng 1/2 diện tích' },
+                                    { key: 'C', text: 'Khoảng 3/4 diện tích' },
+                                    { key: 'D', text: 'Khoảng 1/10 diện tích' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Khoảng 3/4 diện tích)',
+                                guidance: 'Phần lớn diện tích đất liền Việt Nam là đồi núi, đồng bằng chỉ chiếm khoảng 1/4 diện tích.',
+                                solution: 'Đáp án đúng là C.<br>Địa hình nước ta có 3/4 diện tích là đồi núi và 1/4 diện tích là đồng bằng.'
+                            },
+                            {
+                                id: 7, type: 'mcq', level: 'Cơ bản', tag: 'Khí hậu Việt Nam',
+                                prompt: 'Khí hậu Việt Nam có đặc điểm chung là gì?',
+                                options: [
+                                    { key: 'A', text: 'Khí hậu hàn đới lạnh giá quanh năm' },
+                                    { key: 'B', text: 'Khí hậu nhiệt đới ẩm gió mùa (nóng ẩm, mưa nhiều, có gió mùa hoạt động)' },
+                                    { key: 'C', text: 'Khí hậu hoang mạc khô hạn quanh năm' },
+                                    { key: 'D', text: 'Không có sự phân hoá giữa miền Bắc và miền Nam' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nước ta nằm trong vùng nhiệt đới bán cầu Bắc, chịu ảnh hưởng mạnh của biển và gió mùa.',
+                                solution: 'Đáp án đúng là B.<br>Miền Bắc có mùa đông lạnh, còn miền Nam nóng quanh năm với hai mùa mưa – khô rõ rệt.'
+                            },
+                            {
+                                id: 8, type: 'mcq', level: 'Vận dụng', tag: 'Đất và Rừng',
+                                prompt: 'Hai loại đất chính chiếm diện tích lớn nhất ở nước ta là:',
+                                options: [
+                                    { key: 'A', text: 'Đất phe-ra-lít (ở vùng đồi núi) và đất phù sa (ở vùng đồng bằng)' },
+                                    { key: 'B', text: 'Đất băng tuyết và đất cát sa mạc' },
+                                    { key: 'C', text: 'Đất đá vôi và đất than bùn' },
+                                    { key: 'D', text: 'Chỉ có duy nhất đất phù sa' }
+                                ],
+                                answer: 'A', displayAnswer: 'A',
+                                guidance: 'Đất đỏ vàng vùng đồi núi có tên gọi khoa học bắt đầu bằng "phe-...", còn đất màu mỡ ven sông là "... sa".',
+                                solution: 'Đáp án đúng là A.<br>Đất phe-ra-lít phân bố chủ yếu ở vùng đồi núi, đất phù sa tập trung ở các đồng bằng lớn như đồng bằng sông Hồng, sông Cửu Long.'
+                            },
+                            {
+                                id: 9, type: 'mcq', level: 'Vận dụng', tag: 'Sông ngòi Việt Nam',
+                                prompt: 'Vào mùa mưa, nước sông ở nước ta thường dâng cao và dễ gây lũ lụt vì sao?',
+                                options: [
+                                    { key: 'A', text: 'Vì lượng mưa tập trung lớn vào mùa mưa kết hợp địa hình đồi núi dốc' },
+                                    { key: 'B', text: 'Vì mùa mưa không có nước chảy ra biển' },
+                                    { key: 'C', text: 'Vì các dòng sông đều cạn kiệt vào mùa mưa' },
+                                    { key: 'D', text: 'Vì tuyết tan trên tất cả các đỉnh núi' }
+                                ],
+                                answer: 'A', displayAnswer: 'A',
+                                guidance: 'Sông ngòi nước ta có hai mùa nước rõ rệt: mùa lũ trùng với mùa mưa và mùa cạn trùng với mùa khô.',
+                                solution: 'Đáp án đúng là A.<br>Mưa lớn tập trung trong vài tháng mùa hạ/mùa mưa khiến lưu lượng nước sông tăng vọt nhanh chóng.'
+                            },
+                            {
+                                id: 10, type: 'text', level: 'Nâng cao', tag: 'Đỉnh núi cao nhất',
+                                prompt: 'Đỉnh núi cao nhất Việt Nam (3 143 m, được mệnh danh là "Nóc nhà Đông Dương") thuộc dãy Hoàng Liên Sơn có tên là gì?',
+                                inputLabel: 'Tên đỉnh núi:', placeholder: 'Nhập tên đỉnh núi...',
+                                answer: 'Phan-xi-păng', acceptedAnswers: ['phan-xi-păng', 'phan xi păng', 'fansipan', 'đỉnh phan-xi-păng'], displayAnswer: 'Phan-xi-păng',
+                                guidance: 'Đỉnh núi nổi tiếng nằm ở khu vực Sa Pa (Lào Cai).',
+                                solution: 'Đáp án là: Phan-xi-păng (Fansipan).<br>Đây là đỉnh núi cao nhất nước ta và cả ba nước Đông Dương.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        shortTitle: 'Phần 3: Dân cư & Dân tộc',
+                        title: 'Phần 3: Dân cư và 54 dân tộc Việt Nam',
+                        subtitle: 'Đặc điểm phân bố dân cư, truyền thống đoàn kết của cộng đồng 54 dân tộc anh em.',
+                        exercises: [
+                            {
+                                id: 11, type: 'mcq', level: 'Cơ bản', tag: 'Các dân tộc Việt Nam',
+                                prompt: 'Nước Việt Nam có bao nhiêu dân tộc cùng chung sống trên lãnh thổ?',
+                                options: [
+                                    { key: 'A', text: '34 dân tộc' },
+                                    { key: 'B', text: '45 dân tộc' },
+                                    { key: 'C', text: '54 dân tộc' },
+                                    { key: 'D', text: '63 dân tộc' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (54 dân tộc)',
+                                guidance: 'Con số này nhỏ hơn số 63 tỉnh thành cũ và lớn hơn 50.',
+                                solution: 'Đáp án đúng là C.<br>Việt Nam là quốc gia thống nhất gồm 54 dân tộc anh em.'
+                            },
+                            {
+                                id: 12, type: 'mcq', level: 'Cơ bản', tag: 'Phân bố dân cư',
+                                prompt: 'Dân cư nước ta phân bố tập trung đông đúc nhất ở khu vực nào?',
+                                options: [
+                                    { key: 'A', text: 'Ở vùng núi cao hiểm trở' },
+                                    { key: 'B', text: 'Ở các đồng bằng và ven biển (nhất là đồng bằng sông Hồng, đồng bằng sông Cửu Long)' },
+                                    { key: 'C', text: 'Ở các đảo xa bờ không có người' },
+                                    { key: 'D', text: 'Phân bố đều nhau ở mọi tỉnh thành' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nơi nào có đất phù sa màu mỡ, giao thông thuận lợi và nhiều thành phố thì dân cư đông đúc.',
+                                solution: 'Đáp án đúng là B.<br>Dân cư nước ta phân bố không đều: tập trung rất đông ở đồng bằng, ven biển và thưa thớt hơn ở vùng núi.'
+                            },
+                            {
+                                id: 13, type: 'mcq', level: 'Vận dụng', tag: 'Dân tộc Kinh',
+                                prompt: 'Dân tộc nào có số dân đông nhất (chiếm khoảng 85% dân số cả nước)?',
+                                options: [
+                                    { key: 'A', text: 'Dân tộc Tày' },
+                                    { key: 'B', text: 'Dân tộc Thái' },
+                                    { key: 'C', text: 'Dân tộc Kinh (Việt)' },
+                                    { key: 'D', text: 'Dân tộc Mường' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Dân tộc Kinh)',
+                                guidance: 'Dân tộc này sinh sống chủ yếu ở các đồng bằng và đô thị khắp cả nước.',
+                                solution: 'Đáp án đúng là C.<br>Dân tộc Kinh chiếm khoảng 85% dân số Việt Nam.'
+                            },
+                            {
+                                id: 14, type: 'mcq', level: 'Vận dụng', tag: 'Truyền thống đại đoàn kết',
+                                prompt: 'Nét đẹp truyền thống quý báu nhất của cộng đồng 54 dân tộc Việt Nam là gì?',
+                                options: [
+                                    { key: 'A', text: 'Tách biệt, không giao lưu với nhau' },
+                                    { key: 'B', text: 'Đoàn kết, gắn bó, tương trợ nhau trong dựng nước và giữ nước, tôn trọng bản sắc văn hoá của mỗi dân tộc' },
+                                    { key: 'C', text: 'Chỉ phát triển văn hoá của một dân tộc duy nhất' },
+                                    { key: 'D', text: 'Không giữ gìn tiếng nói, trang phục truyền thống' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nhớ lại truyền thuyết "Con Rồng cháu Tiên" và lời dạy của Bác Hồ về đại đoàn kết dân tộc.',
+                                solution: 'Đáp án đúng là B.<br>54 dân tộc Việt Nam đều bình đẳng, đoàn kết, giữ gìn bản sắc văn hoá phong phú.'
+                            },
+                            {
+                                id: 15, type: 'number', level: 'Nâng cao', tag: 'Số dân tộc',
+                                prompt: 'Nếu không tính dân tộc Kinh thì nước ta có bao nhiêu dân tộc thiểu số cùng chung sống trong cộng đồng 54 dân tộc?',
+                                unit: 'dân tộc', inputLabel: 'Số dân tộc thiểu số:',
+                                answer: 53, displayAnswer: '53',
+                                guidance: 'Lấy tổng số dân tộc của Việt Nam trừ đi 1 (dân tộc Kinh).',
+                                solution: '54 − 1 = 53 (dân tộc thiểu số).<br>Chính xác!'
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        shortTitle: 'Phần 4: Quốc gia đầu tiên',
+                        title: 'Phần 4: Nhà nước Văn Lang – Âu Lạc, Vương quốc Phù Nam & Chăm-pa',
+                        subtitle: 'Những nền văn minh cổ đại rực rỡ đầu tiên trên lãnh thổ Việt Nam ngày nay.',
+                        exercises: [
+                            {
+                                id: 16, type: 'mcq', level: 'Cơ bản', tag: 'Nhà nước Văn Lang',
+                                prompt: 'Nhà nước đầu tiên trong lịch sử dân tộc Việt Nam là nhà nước nào và do ai đứng đầu?',
+                                options: [
+                                    { key: 'A', text: 'Nhà nước Âu Lạc – An Dương Vương' },
+                                    { key: 'B', text: 'Nhà nước Văn Lang – Hùng Vương' },
+                                    { key: 'C', text: 'Nhà nước Đại Cồ Việt – Đinh Bộ Lĩnh' },
+                                    { key: 'D', text: 'Nhà nước Đại Việt – Lý Thái Tổ' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Văn Lang – Hùng Vương)',
+                                guidance: 'Nhà nước này ra đời vào khoảng thế kỉ VII TCN ở khu vực Bắc Bộ và Bắc Trung Bộ ngày nay.',
+                                solution: 'Đáp án đúng là B.<br>Nhà nước Văn Lang do các Vua Hùng đứng đầu (kinh đô ở Phong Châu, Phú Thọ).'
+                            },
+                            {
+                                id: 17, type: 'mcq', level: 'Cơ bản', tag: 'Nhà nước Âu Lạc',
+                                prompt: 'An Dương Vương lập nên nhà nước Âu Lạc và cho xây dựng toà thành nổi tiếng nào?',
+                                options: [
+                                    { key: 'A', text: 'Thành Thăng Long' },
+                                    { key: 'B', text: 'Thành Cổ Loa (Đông Anh, Hà Nội)' },
+                                    { key: 'C', text: 'Thành Nhà Hồ' },
+                                    { key: 'D', text: 'Kinh thành Huế' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Thành Cổ Loa)',
+                                guidance: 'Toà thành có hình xoắn ốc gắn liền với truyền thuyết Nỏ thần (lẫy nỏ Liên Châu).',
+                                solution: 'Đáp án đúng là B.<br>Thành Cổ Loa vừa là kinh đô vừa là căn cứ quân sự vững chắc của nhà nước Âu Lạc.'
+                            },
+                            {
+                                id: 18, type: 'mcq', level: 'Vận dụng', tag: 'Vương quốc Phù Nam',
+                                prompt: 'Vương quốc Phù Nam hình thành và phát triển rực rỡ ở khu vực nào của nước ta ngày nay?',
+                                options: [
+                                    { key: 'A', text: 'Vùng núi Tây Bắc' },
+                                    { key: 'B', text: 'Vùng đồng bằng Nam Bộ (nổi tiếng với nền văn hoá Óc Eo)' },
+                                    { key: 'C', text: 'Vùng đồng bằng sông Hồng' },
+                                    { key: 'D', text: 'Vùng duyên hải Bắc Bộ' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Thương cảng Óc Eo (An Giang ngày nay) là một trung tâm giao thương sầm uất của vương quốc này.',
+                                solution: 'Đáp án đúng là B.<br>Vương quốc Phù Nam phát triển từ thế kỉ I đến thế kỉ VII ở vùng đồng bằng sông Cửu Long.'
+                            },
+                            {
+                                id: 19, type: 'mcq', level: 'Vận dụng', tag: 'Vương quốc Chăm-pa',
+                                prompt: 'Di sản văn hoá thế giới nào ở Quảng Nam là minh chứng tiêu biểu cho nghệ thuật kiến trúc đền tháp của Vương quốc Chăm-pa xưa?',
+                                options: [
+                                    { key: 'A', text: 'Thánh địa Mỹ Sơn' },
+                                    { key: 'B', text: 'Hoàng thành Thăng Long' },
+                                    { key: 'C', text: 'Đền Hùng' },
+                                    { key: 'D', text: 'Chùa Một Cột' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Thánh địa Mỹ Sơn)',
+                                guidance: 'Khu đền tháp gạch nung nằm trong thung lũng núi ở miền Trung, được UNESCO công nhận Di sản Văn hoá Thế giới.',
+                                solution: 'Đáp án đúng là A.<br>Thánh địa Mỹ Sơn cùng các tháp Chăm ở miền Trung là di sản đặc sắc của Vương quốc Chăm-pa.'
+                            },
+                            {
+                                id: 20, type: 'text', level: 'Nâng cao', tag: 'Văn hoá Đông Sơn',
+                                prompt: 'Hiện vật bằng đồng tiêu biểu nhất của cư dân Văn Lang – Âu Lạc (có hình ngôi sao nhiều cánh ở chính giữa mặt) là trống đồng gì?',
+                                inputLabel: 'Tên trống đồng:', placeholder: 'Nhập tên...',
+                                answer: 'Đông Sơn', acceptedAnswers: ['đông sơn', 'trống đồng đông sơn'], displayAnswer: 'Đông Sơn',
+                                guidance: 'Tên trống đồng này gắn với tên nền văn hoá khảo cổ nổi tiếng ở Thanh Hoá (bắt đầu bằng chữ Đ).',
+                                solution: 'Đáp án là: Đông Sơn (Trống đồng Đông Sơn).<br>Trống đồng Đông Sơn là biểu tượng rực rỡ của văn minh sông Hồng thời Hùng Vương.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        shortTitle: 'Phần 5: Giữ nước & Xây dựng',
+                        title: 'Phần 5: Thời kì Bắc thuộc, Chiến thắng Bạch Đằng & Triều Lý – Triều Trần',
+                        subtitle: 'Các cuộc đấu tranh giành độc lập tiêu biểu và công cuộc xây dựng đất nước thời Lý, thời Trần.',
+                        exercises: [
+                            {
+                                id: 21, type: 'mcq', level: 'Cơ bản', tag: 'Khởi nghĩa Hai Bà Trưng',
+                                prompt: 'Cuộc khởi nghĩa lớn đầu tiên mở đầu cho phong trào đấu tranh giành độc lập thời Bắc thuộc (năm 40) do ai lãnh đạo?',
+                                options: [
+                                    { key: 'A', text: 'Bà Triệu' },
+                                    { key: 'B', text: 'Hai Bà Trưng (Trưng Trắc và Trưng Nhị)' },
+                                    { key: 'C', text: 'Lý Bí' },
+                                    { key: 'D', text: 'Mai Thúc Loan' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Hai Bà Trưng)',
+                                guidance: 'Hai chị em nữ anh hùng ở Mê Linh phất cờ khởi nghĩa chống ách đô hộ nhà Đông Hán.',
+                                solution: 'Đáp án đúng là B.<br>Năm 40, Hai Bà Trưng lãnh đạo nhân dân đánh đuổi quân Hán, giành lại nền tự chủ trong 3 năm.'
+                            },
+                            {
+                                id: 22, type: 'number', level: 'Cơ bản', tag: 'Chiến thắng Bạch Đằng',
+                                prompt: 'Ngô Quyền đã đánh tan quân Nam Hán trên sông Bạch Đằng bằng trận địa cọc gỗ bịt sắt nhọn, chấm dứt hơn 1 000 năm Bắc thuộc vào năm nào?',
+                                unit: '', inputLabel: 'Năm chiến thắng:',
+                                answer: 938, displayAnswer: '938',
+                                guidance: 'Chiến thắng vĩ đại này diễn ra vào thế kỉ X (trước năm 1000).',
+                                solution: 'Năm 938.<br>Chiến thắng Bạch Đằng năm 938 mở ra thời kì độc lập, tự chủ lâu dài cho dân tộc ta.'
+                            },
+                            {
+                                id: 23, type: 'mcq', level: 'Vận dụng', tag: 'Triều Lý dời đô',
+                                prompt: 'Năm 1010, vua Lý Thái Tổ quyết định dời đô từ Hoa Lư (Ninh Bình) về thành Đại La và đổi tên thành là gì?',
+                                options: [
+                                    { key: 'A', text: 'Phú Xuân' },
+                                    { key: 'B', text: 'Thăng Long (Hà Nội ngày nay)' },
+                                    { key: 'C', text: 'Tây Đô' },
+                                    { key: 'D', text: 'Cổ Loa' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Thăng Long)',
+                                guidance: 'Tương truyền khi thuyền vua ghé bến có hình ảnh rồng vàng bay lên nên đặt tên là "Rồng bay".',
+                                solution: 'Đáp án đúng là B.<br>Vua Lý Thái Tổ ban "Chiếu dời đô" năm 1010, đặt tên kinh đô mới là Thăng Long.'
+                            },
+                            {
+                                id: 24, type: 'mcq', level: 'Vận dụng', tag: 'Văn Miếu – Quốc Tử Giám',
+                                prompt: 'Dưới triều Lý, trường đại học đầu tiên của nước ta được xây dựng tại kinh thành Thăng Long có tên là gì?',
+                                options: [
+                                    { key: 'A', text: 'Quốc Tử Giám (trong khu di tích Văn Miếu – Quốc Tử Giám)' },
+                                    { key: 'B', text: 'Chùa Một Cột' },
+                                    { key: 'C', text: 'Hoàng thành Huế' },
+                                    { key: 'D', text: 'Đền Ngọc Sơn' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Quốc Tử Giám)',
+                                guidance: 'Ngôi trường nằm ngay phía sau Văn Miếu ở Hà Nội, nơi thờ các bậc hiền triết và đào tạo nhân tài cho đất nước.',
+                                solution: 'Đáp án đúng là A.<br>Năm 1076, vua Lý Nhân Tông cho lập Quốc Tử Giám — trường đại học đầu tiên của Việt Nam.'
+                            },
+                            {
+                                id: 25, type: 'mcq', level: 'Nâng cao', tag: 'Ba lần kháng chiến chống Mông – Nguyên',
+                                prompt: 'Dưới triều Trần, vị Quốc công Tiết chế tài ba đã tổng chỉ huy quân dân Đại Việt ba lần đánh thắng quân xâm lược Mông – Nguyên và viết "Hịch tướng sĩ" là ai?',
+                                options: [
+                                    { key: 'A', text: 'Lý Thường Kiệt' },
+                                    { key: 'B', text: 'Trần Quốc Tuấn (Trần Hưng Đạo)' },
+                                    { key: 'C', text: 'Lê Lợi' },
+                                    { key: 'D', text: 'Quang Trung' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Trần Quốc Tuấn)',
+                                guidance: 'Ông là người có câu nói nổi tiếng tại Hội nghị Diên Hồng và trước vua Trần: "Nếu bệ hạ muốn hàng, xin hãy chém đầu thần trước đã!"',
+                                solution: 'Đáp án đúng là B.<br>Hưng Đạo Đại Vương Trần Quốc Tuấn là vị anh hùng dân tộc kiệt xuất thời nhà Trần.'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            if (typeof window.initOntapSubject === 'function') {
+                window.initOntapSubject(LSDL_CONFIG);
+            }
+        });
+    </script>
+</body>
+
+</html>

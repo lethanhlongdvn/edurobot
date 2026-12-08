@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0284c7">
+    <title>Ôn tập Tiếng Anh 5 Học kì 1 — EduRobot</title>
+    <meta name="description" content="Ôn tập Tiếng Anh lớp 5 Học kì 1 (Global Success Units 1–10): All about me, Our homes, Foreign friends, Free-time activities, Future job, School rooms, Classroom, Outdoor activities & School trip (25 bài × 4 điểm = 100 điểm).">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] } } } };</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./js/core/firebase-config.js?v=2.8"></script>
+    <script src="./js/core/firebase-logic.js?v=2.9"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
+    <script src="./js/ontaphk1-core.js?v=1.0"></script>
+    <style>
+        * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        .olm-input { min-width: 140px; width: 180px; max-width: 320px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
+        .olm-input:focus { border-color: #0284c7; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15); outline: none; }
+        .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
+        .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
+        .tab-scroll::-webkit-scrollbar { height: 6px; }
+        .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    <span>←</span><span class="hidden sm:inline">6 Môn</span>
+                </a>
+                <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">🔤 Tiếng Anh</span><span class="hidden sm:inline">🔤 Tiếng Anh — Ôn tập HK1</span></h1>
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-sky-50 text-sky-700 border-sky-200">25 bài • 100đ</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-sky-50 text-sky-700 border-sky-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-sky-700">0/100</span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/25 câu</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
+                    <span class="text-sm">⏱️</span>
+                    <span id="header-timer" class="text-xs sm:text-sm font-black tabular-nums">00:00</span>
+                </div>
+                <span id="sync-status-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Chế độ khách
+                </span>
+                <div id="auth-logged-out">
+                    <button type="button" onclick="window.ontapOpenLoginModal()"
+                        class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] sm:text-sm shadow-md shadow-blue-200 transition-all active:scale-95 whitespace-nowrap">
+                        Đăng nhập
+                    </button>
+                </div>
+                <div id="auth-logged-in" class="hidden items-center gap-1.5 sm:gap-2">
+                    <div id="user-badge-box" class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                        <span id="user-badge-icon" class="text-sm">🎒</span>
+                        <div class="leading-tight max-w-[85px] sm:max-w-[180px]">
+                            <div id="user-badge-name" class="text-[11px] sm:text-xs font-black truncate">Học sinh</div>
+                            <div id="user-badge-meta" class="text-[9px] sm:text-[10px] font-bold text-emerald-700 truncate">Lớp 5/1</div>
+                        </div>
+                        <button type="button" onclick="window.ontapOpenClassPicker()" id="btn-change-class-inline" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Lớp</button>
+                    </div>
+                    <button type="button" onclick="window.ontapLogout()" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 font-bold text-[11px] sm:text-xs whitespace-nowrap">Đổi TK</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chuyển nhanh giữa 6 môn (cuộn cùng trang, không chiếm chiều cao cố định) -->
+    <div class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll" id="subject-switcher-bar"></div>
+    </div>
+
+    <div id="guest-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                <span>💡</span>
+                <span>Em đang làm ở chế độ <strong>Khách</strong>. <button type="button" onclick="window.ontapOpenLoginModal()" class="underline font-black text-blue-700">Đăng nhập tài khoản EduRobot</button> để lưu điểm và xếp hạng theo lớp!</span>
+            </div>
+            <a href="ontaphocky1.html" class="text-xs font-bold text-blue-700 hover:underline">← Trang chủ 6 môn</a>
+        </div>
+    </div>
+
+    <div id="part-tabs-bar" class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[54px] sm:top-[64px] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="part-tabs" class="tab-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-slate-800 uppercase tracking-wide">Tiến độ môn Tiếng Anh</span>
+                    <span id="overall-rank-tag" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chưa làm bài</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/25</strong></span>
+                    <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/25</strong></span>
+                    <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-sky-600">0/100</strong></span>
+                </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-sky-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <div id="part-container" class="space-y-5"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+            <p>© 2026 EduRobot — Ôn tập Tiếng Anh 5 Học kì 1 (Global Success)</p>
+            <p>Phát triển bởi <strong class="text-blue-600">LÊ THÀNH LONG</strong> • 25 bài × 4 điểm = 100 điểm</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ENGLISH_CONFIG = {
+                subjectId: 'tienganh',
+                parts: [
+                    {
+                        id: 1,
+                        shortTitle: 'Part 1: Units 1–2',
+                        title: 'Part 1: All about me & Our homes (Units 1–2)',
+                        subtitle: 'Giới thiệu bản thân, lớp học, địa chỉ nhà và sở thích (món ăn, màu sắc, động vật).',
+                        exercises: [
+                            {
+                                id: 1, type: 'mcq', level: 'Cơ bản', tag: 'Unit 1: All about me',
+                                prompt: 'Choose the correct answer: "_____ do you live?" — "I live in the countryside."',
+                                options: [
+                                    { key: 'A', text: 'What' },
+                                    { key: 'B', text: 'Where' },
+                                    { key: 'C', text: 'Who' },
+                                    { key: 'D', text: 'When' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Where)',
+                                guidance: 'Câu trả lời chỉ địa điểm sống ("in the countryside" – ở nông thôn), nên dùng từ để hỏi về nơi chốn.',
+                                solution: 'Đáp án đúng là B ("Where").<br>"Where do you live?" dùng để hỏi bạn sống ở đâu.'
+                            },
+                            {
+                                id: 2, type: 'mcq', level: 'Cơ bản', tag: 'Unit 1: Favourite things',
+                                prompt: '"What\'s your favourite _____?" — "It\'s table tennis."',
+                                options: [
+                                    { key: 'A', text: 'colour' },
+                                    { key: 'B', text: 'food' },
+                                    { key: 'C', text: 'sport' },
+                                    { key: 'D', text: 'animal' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (sport)',
+                                guidance: '"table tennis" là môn bóng bàn — một môn thể thao.',
+                                solution: 'Đáp án đúng là C ("sport").<br>Câu hỏi đầy đủ: "What\'s your favourite sport?" (Môn thể thao yêu thích của bạn là gì?).'
+                            },
+                            {
+                                id: 3, type: 'mcq', level: 'Vận dụng', tag: 'Unit 2: Our homes',
+                                prompt: '"Do you live in this house?" — "_____. I live in that flat."',
+                                options: [
+                                    { key: 'A', text: 'Yes, I do' },
+                                    { key: 'B', text: 'No, I don\'t' },
+                                    { key: 'C', text: 'Yes, I am' },
+                                    { key: 'D', text: 'No, it isn\'t' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (No, I don\'t)',
+                                guidance: 'Vế sau nói "I live in that flat" (Tôi sống ở căn hộ kia), tức là không sống ở ngôi nhà này; câu hỏi bắt đầu bằng "Do you...".',
+                                solution: 'Đáp án đúng là B ("No, I don\'t").'
+                            },
+                            {
+                                id: 4, type: 'mcq', level: 'Vận dụng', tag: 'Unit 2: Address',
+                                prompt: 'Complete the sentence: "My address is 45 Nguyen Du _____."',
+                                options: [
+                                    { key: 'A', text: 'Street' },
+                                    { key: 'B', text: 'Flat' },
+                                    { key: 'C', text: 'Tower' },
+                                    { key: 'D', text: 'Country' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Street)',
+                                guidance: 'Trong địa chỉ tiếng Anh, từ đứng sau tên đường (Nguyen Du) chỉ "đường / phố".',
+                                solution: 'Đáp án đúng là A ("Street").<br>"45 Nguyen Du Street" nghĩa là số 45 phố Nguyễn Du.'
+                            },
+                            {
+                                id: 5, type: 'text', level: 'Nâng cao', tag: 'Unit 1: Grade & Class',
+                                prompt: 'Fill in ONE word: "I\'m in _____ 5A at Do Van Nai Primary School."',
+                                inputLabel: 'Missing word:', placeholder: 'Type 1 word...',
+                                answer: 'class', acceptedAnswers: ['class', 'grade'], displayAnswer: 'Class',
+                                guidance: 'Cụm từ chỉ lớp học cụ thể "5A" trong tiếng Anh bắt đầu bằng chữ "c" (Class) hoặc khối lớp.',
+                                solution: 'Đáp án: Class (I\'m in Class 5A).<br>Chúc mừng em!'
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        shortTitle: 'Part 2: Units 3–4',
+                        title: 'Part 2: My foreign friends & Our free-time activities (Units 3–4)',
+                        subtitle: 'Quốc tịch, tính cách bạn bè và các hoạt động trong thời gian rảnh.',
+                        exercises: [
+                            {
+                                id: 6, type: 'mcq', level: 'Cơ bản', tag: 'Unit 3: Nationalities',
+                                prompt: 'He is from Japan. What nationality is he?',
+                                options: [
+                                    { key: 'A', text: 'Australian' },
+                                    { key: 'B', text: 'Japanese' },
+                                    { key: 'C', text: 'American' },
+                                    { key: 'D', text: 'Malaysian' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Japanese)',
+                                guidance: 'Nhớ bảng quốc gia và quốc tịch Unit 3: Japan → người Nhật Bản.',
+                                solution: 'Đáp án đúng là B ("Japanese").<br>Australia → Australian; America → American; Malaysia → Malaysian.'
+                            },
+                            {
+                                id: 7, type: 'mcq', level: 'Cơ bản', tag: 'Unit 3: Personality',
+                                prompt: 'Lan always helps her friends and teachers. She is very _____.',
+                                options: [
+                                    { key: 'A', text: 'helpful' },
+                                    { key: 'B', text: 'lazy' },
+                                    { key: 'C', text: 'noisy' },
+                                    { key: 'D', text: 'shy' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (helpful)',
+                                guidance: 'Tính từ nào mang nghĩa "hay giúp đỡ người khác" (bắt nguồn từ động từ "help")?',
+                                solution: 'Đáp án đúng là A ("helpful" – hay giúp đỡ, tốt bụng).'
+                            },
+                            {
+                                id: 8, type: 'mcq', level: 'Vận dụng', tag: 'Unit 4: Free-time activities',
+                                prompt: '"What do you like doing in your free time?" — "I like _____ the violin."',
+                                options: [
+                                    { key: 'A', text: 'play' },
+                                    { key: 'B', text: 'playing' },
+                                    { key: 'C', text: 'plays' },
+                                    { key: 'D', text: 'played' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (playing)',
+                                guidance: 'Sau động từ "like" (thích làm gì), động từ theo sau thường ở dạng V-ing.',
+                                solution: 'Đáp án đúng là B ("playing").<br>Cấu trúc: like + V-ing.'
+                            },
+                            {
+                                id: 9, type: 'mcq', level: 'Vận dụng', tag: 'Unit 4: Weekend activities',
+                                prompt: '"What do you do at the weekend?" — "I _____ for a walk in the park."',
+                                options: [
+                                    { key: 'A', text: 'go' },
+                                    { key: 'B', text: 'surf' },
+                                    { key: 'C', text: 'water' },
+                                    { key: 'D', text: 'read' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (go)',
+                                guidance: 'Tìm động từ đi với cụm "... for a walk" (đi dạo).',
+                                solution: 'Đáp án đúng là A ("go").<br>Cụm từ cố định: "go for a walk" (đi dạo).'
+                            },
+                            {
+                                id: 10, type: 'text', level: 'Nâng cao', tag: 'Unit 3: Describing appearance/personality',
+                                prompt: 'Fill in ONE word: "What is she _____? — She\'s friendly and clever."',
+                                inputLabel: 'Missing word:', placeholder: 'Type 1 word...',
+                                answer: 'like', acceptedAnswers: ['like'], displayAnswer: 'like',
+                                guidance: 'Mẫu câu hỏi tính cách của ai đó ở Unit 3: "What\'s he/she ...?"',
+                                solution: 'Đáp án là: like.<br>"What is she like?" dùng để hỏi tính cách của cô ấy như thế nào.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        shortTitle: 'Part 3: Units 5–6',
+                        title: 'Part 3: My future job & Our school rooms (Units 5–6)',
+                        subtitle: 'Nghề nghiệp tương lai, lí do yêu thích và chỉ đường tới các phòng học ở trường.',
+                        exercises: [
+                            {
+                                id: 11, type: 'mcq', level: 'Cơ bản', tag: 'Unit 5: Future job',
+                                prompt: '"What would you like to be in the future?" — "I\'d like to be a _____. I like teaching children."',
+                                options: [
+                                    { key: 'A', text: 'firefighter' },
+                                    { key: 'B', text: 'teacher' },
+                                    { key: 'C', text: 'gardener' },
+                                    { key: 'D', text: 'reporter' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (teacher)',
+                                guidance: 'Vế sau cho biết "I like teaching children" (Tôi thích dạy trẻ em).',
+                                solution: 'Đáp án đúng là B ("teacher" – giáo viên).'
+                            },
+                            {
+                                id: 12, type: 'mcq', level: 'Cơ bản', tag: 'Unit 5: Reasons for jobs',
+                                prompt: '"Why would you like to be a writer?" — "_____ I\'d like to write stories for children."',
+                                options: [
+                                    { key: 'A', text: 'So' },
+                                    { key: 'B', text: 'But' },
+                                    { key: 'C', text: 'Because' },
+                                    { key: 'D', text: 'And' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Because)',
+                                guidance: 'Câu hỏi bắt đầu bằng "Why..." (Tại sao...), nên câu trả lời bắt đầu bằng từ chỉ lí do ("Bởi vì...").',
+                                solution: 'Đáp án đúng là C ("Because").'
+                            },
+                            {
+                                id: 13, type: 'mcq', level: 'Vận dụng', tag: 'Unit 6: School rooms',
+                                prompt: '"Where\'s the computer room?" — "It\'s _____ the second floor."',
+                                options: [
+                                    { key: 'A', text: 'in' },
+                                    { key: 'B', text: 'on' },
+                                    { key: 'C', text: 'at' },
+                                    { key: 'D', text: 'under' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (on)',
+                                guidance: 'Trước số thứ tự chỉ tầng lầu ("the first/second/third floor"), ta luôn dùng giới từ nào?',
+                                solution: 'Đáp án đúng là B ("on").<br>Cụm từ đúng: "on the second floor" (ở tầng hai).'
+                            },
+                            {
+                                id: 14, type: 'mcq', level: 'Vận dụng', tag: 'Unit 6: Giving directions',
+                                prompt: '"Could you tell me the way to the art room, please?" — "Go upstairs, go past the library and _____ left."',
+                                options: [
+                                    { key: 'A', text: 'turn' },
+                                    { key: 'B', text: 'walk' },
+                                    { key: 'C', text: 'climb' },
+                                    { key: 'D', text: 'jump' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (turn)',
+                                guidance: 'Cụm từ chỉ hướng "rẽ trái" trong tiếng Anh là "... left".',
+                                solution: 'Đáp án đúng là A ("turn").<br>"turn left" = rẽ trái; "turn right" = rẽ phải.'
+                            },
+                            {
+                                id: 15, type: 'text', level: 'Nâng cao', tag: 'Unit 5: Job vocabulary',
+                                prompt: 'Fill in ONE word for the job: "A _____ helps sick people in a hospital and looks after patients." (starts with d)',
+                                inputLabel: 'Job name:', placeholder: 'd...',
+                                answer: 'doctor', acceptedAnswers: ['doctor'], displayAnswer: 'doctor',
+                                guidance: 'Nghề nghiệp làm việc trong bệnh viện để khám và chữa bệnh cho bệnh nhân (6 chữ cái, bắt đầu bằng "d").',
+                                solution: 'Đáp án là: doctor (bác sĩ).'
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        shortTitle: 'Part 4: Units 7–8',
+                        title: 'Part 4: School activities & In our classroom (Units 7–8)',
+                        subtitle: 'Hoạt động ở trường, đồ dùng học tập, giới từ chỉ vị trí và sở hữu cách.',
+                        exercises: [
+                            {
+                                id: 16, type: 'mcq', level: 'Cơ bản', tag: 'Unit 7: School activities',
+                                prompt: '"What school activity does he like?" — "He likes _____ projects."',
+                                options: [
+                                    { key: 'A', text: 'doing' },
+                                    { key: 'B', text: 'playing' },
+                                    { key: 'C', text: 'singing' },
+                                    { key: 'D', text: 'listening' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (doing)',
+                                guidance: 'Cụm từ trong Unit 7 chỉ hoạt động "làm các dự án học tập": "... projects".',
+                                solution: 'Đáp án đúng là A ("doing").<br>"do projects" = làm các dự án.'
+                            },
+                            {
+                                id: 17, type: 'mcq', level: 'Cơ bản', tag: 'Unit 7: Reasons',
+                                prompt: '"Why does Mary like solving maths problems?" — "Because she thinks it\'s _____."',
+                                options: [
+                                    { key: 'A', text: 'boring' },
+                                    { key: 'B', text: 'useful' },
+                                    { key: 'C', text: 'tired' },
+                                    { key: 'D', text: 'angry' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (useful)',
+                                guidance: 'Tìm tính từ tích cực giải thích vì sao bạn ấy thích giải toán ("hữu ích / có ích").',
+                                solution: 'Đáp án đúng là B ("useful" – hữu ích).'
+                            },
+                            {
+                                id: 18, type: 'mcq', level: 'Vận dụng', tag: 'Unit 8: Prepositions of place',
+                                prompt: 'Look at the desk: the glue stick is _____ the pencil sharpener and the crayon.',
+                                options: [
+                                    { key: 'A', text: 'on' },
+                                    { key: 'B', text: 'between' },
+                                    { key: 'C', text: 'in' },
+                                    { key: 'D', text: 'above' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (between)',
+                                guidance: 'Có hai đồ vật nối với nhau bằng từ "and" phía sau chỗ trống ("... A and B" nghĩa là ở giữa A và B).',
+                                solution: 'Đáp án đúng là B ("between").<br>Cấu trúc: between A and B (ở giữa A và B).'
+                            },
+                            {
+                                id: 19, type: 'mcq', level: 'Vận dụng', tag: 'Unit 8: Possession (Whose)',
+                                prompt: '"_____ set square is this?" — "It\'s Hoa\'s."',
+                                options: [
+                                    { key: 'A', text: 'Who' },
+                                    { key: 'B', text: 'Whose' },
+                                    { key: 'C', text: 'Where' },
+                                    { key: 'D', text: 'Which' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Whose)',
+                                guidance: 'Câu trả lời là "It\'s Hoa\'s" (Nó là của Hoa), nên câu hỏi dùng từ hỏi sở hữu ("Của ai...").',
+                                solution: 'Đáp án đúng là B ("Whose").<br>"Whose + danh từ + is this?" hỏi đồ vật này là của ai.'
+                            },
+                            {
+                                id: 20, type: 'text', level: 'Nâng cao', tag: 'Unit 8: Classroom objects',
+                                prompt: 'Fill in ONE word: "We use a _____ to draw straight lines and measure length in centimetres."',
+                                inputLabel: 'Object name:', placeholder: 'r...',
+                                answer: 'ruler', acceptedAnswers: ['ruler'], displayAnswer: 'ruler',
+                                guidance: 'Đồ dùng học tập dùng để kẻ thẳng và đo độ dài (5 chữ cái, bắt đầu bằng "r").',
+                                solution: 'Đáp án là: ruler (cái thước kẻ).'
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        shortTitle: 'Part 5: Units 9–10 (Past Simple)',
+                        title: 'Part 5: Outdoor activities & Our school trip (Units 9–10)',
+                        subtitle: 'Ôn tập thì Quá khứ đơn (Past Simple) với động từ có quy tắc và bất quy tắc.',
+                        exercises: [
+                            {
+                                id: 21, type: 'mcq', level: 'Cơ bản', tag: 'Unit 9: Past Simple of Be',
+                                prompt: '"_____ you at the campsite yesterday?" — "Yes, we were."',
+                                options: [
+                                    { key: 'A', text: 'Are' },
+                                    { key: 'B', text: 'Do' },
+                                    { key: 'C', text: 'Were' },
+                                    { key: 'D', text: 'Was' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Were)',
+                                guidance: 'Có dấu hiệu quá khứ "yesterday" (hôm qua) và chủ ngữ là "you", câu trả lời là "Yes, we were."',
+                                solution: 'Đáp án đúng là C ("Were").<br>"Were you... yesterday?" dùng cho thì quá khứ đơn của động từ "to be".'
+                            },
+                            {
+                                id: 22, type: 'mcq', level: 'Cơ bản', tag: 'Unit 9: Past Simple activities',
+                                prompt: 'Last Sunday, we went to the sports centre and _____ badminton.',
+                                options: [
+                                    { key: 'A', text: 'play' },
+                                    { key: 'B', text: 'played' },
+                                    { key: 'C', text: 'playing' },
+                                    { key: 'D', text: 'plays' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (played)',
+                                guidance: 'Có cụm thời gian quá khứ "Last Sunday" (Chủ nhật tuần trước), nên động từ phải chia ở thì quá khứ đơn.',
+                                solution: 'Đáp án đúng là B ("played").<br>Động từ có quy tắc thêm "-ed": play → played.'
+                            },
+                            {
+                                id: 23, type: 'mcq', level: 'Vận dụng', tag: 'Unit 10: School trip',
+                                prompt: '"Did they go to Ba Na Hills last month?" — "Yes, they _____."',
+                                options: [
+                                    { key: 'A', text: 'do' },
+                                    { key: 'B', text: 'did' },
+                                    { key: 'C', text: 'were' },
+                                    { key: 'D', text: 'went' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (did)',
+                                guidance: 'Câu hỏi Yes/No ở thì quá khứ đơn bắt đầu bằng trợ động từ "Did...", thì câu trả lời ngắn lặp lại trợ động từ đó.',
+                                solution: 'Đáp án đúng là B ("did").<br>"Yes, they did." / "No, they didn\'t."'
+                            },
+                            {
+                                id: 24, type: 'mcq', level: 'Vận dụng', tag: 'Unit 10: Irregular verbs',
+                                prompt: 'Choose the correct verb form: "What did you do at Hoan Kiem Lake?" — "We _____ around the lake and took photos."',
+                                options: [
+                                    { key: 'A', text: 'walk' },
+                                    { key: 'B', text: 'walked' },
+                                    { key: 'C', text: 'walking' },
+                                    { key: 'D', text: 'walks' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (walked)',
+                                guidance: 'Câu hỏi dùng "did" (quá khứ) và động từ phía sau là "took", nên động từ điền vào cũng phải ở thì quá khứ đơn.',
+                                solution: 'Đáp án đúng là B ("walked").<br>"walked around the lake" = đã đi dạo quanh hồ.'
+                            },
+                            {
+                                id: 25, type: 'text', level: 'Nâng cao', tag: 'Unit 10: Past form of "go"',
+                                prompt: 'Write the past simple form of the verb "go": "Last weekend, my class _____ to Suoi Tien Theme Park."',
+                                inputLabel: 'Past form:', placeholder: 'w...',
+                                answer: 'went', acceptedAnswers: ['went'], displayAnswer: 'went',
+                                guidance: 'Động từ "go" là động từ bất quy tắc ở thì quá khứ đơn (4 chữ cái, bắt đầu bằng "w").',
+                                solution: 'Đáp án là: went.<br>go → went (đã đi).'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            if (typeof window.initOntapSubject === 'function') {
+                window.initOntapSubject(ENGLISH_CONFIG);
+            }
+        });
+    </script>
+</body>
+
+</html>
