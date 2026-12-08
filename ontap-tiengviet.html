@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#e11d48">
+    <title>Ôn tập Tiếng Việt 5 Học kì 1 — EduRobot</title>
+    <meta name="description" content="Ôn tập Tiếng Việt lớp 5 Học kì 1 gồm 5 phần: Danh từ - Động từ - Tính từ - Đại từ, Từ đồng nghĩa - Từ đa nghĩa, Dấu gạch ngang - Kết từ, Điệp từ điệp ngữ - Từ điển, Đọc hiểu & Tập làm văn.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] } } } };</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./js/core/firebase-config.js?v=2.8"></script>
+    <script src="./js/core/firebase-logic.js?v=2.9"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
+    <script src="./js/ontaphk1-core.js?v=1.0"></script>
+    <style>
+        * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.05) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        .olm-input { min-width: 140px; width: 180px; max-width: 320px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
+        .olm-input:focus { border-color: #2563eb; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); outline: none; }
+        .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
+        .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
+        .tab-scroll::-webkit-scrollbar { height: 6px; }
+        .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    <span>←</span><span class="hidden sm:inline">6 Môn</span>
+                </a>
+                <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">📖 Tiếng Việt</span><span class="hidden sm:inline">📖 Tiếng Việt — Ôn tập HK1</span></h1>
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-rose-50 text-rose-700 border-rose-200">25 bài • 100đ</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-rose-50 text-rose-700 border-rose-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-rose-700">0/100</span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/25 câu</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
+                    <span class="text-sm">⏱️</span>
+                    <span id="header-timer" class="text-xs sm:text-sm font-black tabular-nums">00:00</span>
+                </div>
+                <span id="sync-status-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Chế độ khách
+                </span>
+                <div id="auth-logged-out">
+                    <button type="button" onclick="window.ontapOpenLoginModal()"
+                        class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] sm:text-sm shadow-md shadow-blue-200 transition-all active:scale-95 whitespace-nowrap">
+                        Đăng nhập
+                    </button>
+                </div>
+                <div id="auth-logged-in" class="hidden items-center gap-1.5 sm:gap-2">
+                    <div id="user-badge-box" class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                        <span id="user-badge-icon" class="text-sm">🎒</span>
+                        <div class="leading-tight max-w-[85px] sm:max-w-[180px]">
+                            <div id="user-badge-name" class="text-[11px] sm:text-xs font-black truncate">Học sinh</div>
+                            <div id="user-badge-meta" class="text-[9px] sm:text-[10px] font-bold text-emerald-700 truncate">Lớp 5/1</div>
+                        </div>
+                        <button type="button" onclick="window.ontapOpenClassPicker()" id="btn-change-class-inline" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Lớp</button>
+                    </div>
+                    <button type="button" onclick="window.ontapLogout()" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 font-bold text-[11px] sm:text-xs whitespace-nowrap">Đổi TK</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chuyển nhanh giữa 6 môn (cuộn cùng trang, không chiếm chiều cao cố định) -->
+    <div class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll" id="subject-switcher-bar"></div>
+    </div>
+
+    <div id="guest-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                <span>💡</span>
+                <span>Em đang làm ở chế độ <strong>Khách</strong>. <button type="button" onclick="window.ontapOpenLoginModal()" class="underline font-black text-blue-700">Đăng nhập tài khoản EduRobot</button> để lưu điểm và xếp hạng theo lớp!</span>
+            </div>
+            <a href="ontaphocky1.html" class="text-xs font-bold text-blue-700 hover:underline">← Trang chủ 6 môn</a>
+        </div>
+    </div>
+
+    <div id="part-tabs-bar" class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[54px] sm:top-[64px] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="part-tabs" class="tab-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-slate-800 uppercase tracking-wide">Tiến độ môn Tiếng Việt</span>
+                    <span id="overall-rank-tag" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chưa làm bài</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/25</strong></span>
+                    <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/25</strong></span>
+                    <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-rose-600">0/100</strong></span>
+                </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-rose-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <div id="part-container" class="space-y-5"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+            <p>© 2026 EduRobot — Ôn tập Tiếng Việt 5 Học kì 1</p>
+            <p>Phát triển bởi <strong class="text-blue-600">LÊ THÀNH LONG</strong> • 25 bài × 4 điểm = 100 điểm</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const TV_CONFIG = {
+                subjectId: 'tiengviet',
+                parts: [
+                    {
+                        id: 1,
+                        shortTitle: 'Phần 1: Từ loại & Đại từ',
+                        title: 'Phần 1: Danh từ, Động từ, Tính từ & Đại từ',
+                        subtitle: 'Nhận biết từ loại và phân biệt đại từ xưng hô, đại từ thay thế, đại từ nghi vấn.',
+                        exercises: [
+                            {
+                                id: 1, type: 'mcq', level: 'Cơ bản', tag: 'Từ loại',
+                                prompt: 'Trong câu "Mùa thu, bầu trời cao vút và trong xanh lạ thường.", những từ nào là tính từ?',
+                                options: [
+                                    { key: 'A', text: 'mùa thu, bầu trời' },
+                                    { key: 'B', text: 'cao vút, trong xanh' },
+                                    { key: 'C', text: 'lạ thường, bầu trời' },
+                                    { key: 'D', text: 'mùa thu, trong xanh' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (cao vút, trong xanh)',
+                                guidance: 'Tính từ là từ miêu tả đặc điểm hoặc tính chất của sự vật, hoạt động, trạng thái.',
+                                solution: 'Đáp án đúng là B.<br>"cao vút" và "trong xanh" miêu tả đặc điểm của bầu trời nên là tính từ.'
+                            },
+                            {
+                                id: 2, type: 'mcq', level: 'Cơ bản', tag: 'Đại từ xưng hô',
+                                prompt: 'Trong câu "Chúng em rất thích nghe thầy giáo kể chuyện về quê hương.", từ "chúng em" thuộc loại đại từ nào?',
+                                options: [
+                                    { key: 'A', text: 'Đại từ nghi vấn' },
+                                    { key: 'B', text: 'Đại từ thay thế' },
+                                    { key: 'C', text: 'Đại từ xưng hô' },
+                                    { key: 'D', text: 'Danh từ chung' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Đại từ xưng hô)',
+                                guidance: 'Hãy xem từ được hỏi dùng để người nói tự chỉ mình khi giao tiếp với người nghe hay dùng để hỏi.',
+                                solution: 'Đáp án đúng là C.<br>"chúng em" dùng để tự xưng (người nói) một cách lễ phép với thầy giáo nên là đại từ xưng hô.'
+                            },
+                            {
+                                id: 3, type: 'mcq', level: 'Vận dụng', tag: 'Đại từ thay thế',
+                                prompt: 'Trong đoạn: "Hoa phượng nở đỏ rực sân trường. Đó là tín hiệu của mùa hè sắp đến.", từ "Đó" thay thế cho nội dung nào?',
+                                options: [
+                                    { key: 'A', text: 'sân trường' },
+                                    { key: 'B', text: 'mùa hè' },
+                                    { key: 'C', text: 'hoa phượng nở đỏ rực sân trường' },
+                                    { key: 'D', text: 'tín hiệu' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Đọc câu thứ nhất xem điều gì được nhắc tới như một dấu hiệu báo mùa hè về.',
+                                solution: 'Đáp án đúng là C.<br>Đại từ "Đó" dùng để thay thế cho cả sự việc "hoa phượng nở đỏ rực sân trường" đã nêu ở câu trước.'
+                            },
+                            {
+                                id: 4, type: 'mcq', level: 'Vận dụng', tag: 'Đại từ nghi vấn',
+                                prompt: 'Câu nào dưới đây có sử dụng đại từ nghi vấn để hỏi về thời gian?',
+                                options: [
+                                    { key: 'A', text: 'Ai đã vẽ bức tranh phong cảnh tuyệt đẹp này?' },
+                                    { key: 'B', text: 'Bao giờ lớp mình đi tham quan bảo tàng?' },
+                                    { key: 'C', text: 'Cuốn sách này của bạn nào để quên ở đây?' },
+                                    { key: 'D', text: 'Cậu thấy phong cảnh Vịnh Hạ Long thế nào?' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Tìm câu có từ dùng để hỏi về thời điểm diễn ra sự việc.',
+                                solution: 'Đáp án đúng là B.<br>"Bao giờ" là đại từ nghi vấn dùng để hỏi về thời gian.'
+                            },
+                            {
+                                id: 5, type: 'text', level: 'Nâng cao', tag: 'Điền đại từ phù hợp',
+                                prompt: 'Điền 1 đại từ xưng hô thích hợp vào chỗ trống trong câu sau: "Bố ơi, chiều nay bố có rảnh không, ... dẫn con đi nhà sách nhé!"',
+                                inputLabel: 'Từ cần điền:', placeholder: 'Nhập 1 từ...',
+                                answer: 'bố', acceptedAnswers: ['bố'], displayAnswer: 'bố',
+                                guidance: 'Xét quan hệ gia đình giữa người nói (con) và người nghe (bố) để chọn từ xưng hô lễ phép đúng chuẩn Tiếng Việt.',
+                                solution: 'Từ cần điền là "bố".<br>Câu hoàn chỉnh: "Bố ơi, chiều nay bố có rảnh không, bố dẫn con đi nhà sách nhé!"'
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        shortTitle: 'Phần 2: Đồng nghĩa & Đa nghĩa',
+                        title: 'Phần 2: Từ đồng nghĩa & Từ đa nghĩa',
+                        subtitle: 'Phân biệt từ đồng nghĩa hoàn toàn / không hoàn toàn và nghĩa gốc – nghĩa chuyển của từ đa nghĩa.',
+                        exercises: [
+                            {
+                                id: 6, type: 'mcq', level: 'Cơ bản', tag: 'Từ đồng nghĩa',
+                                prompt: 'Nhóm từ nào dưới đây gồm các từ đồng nghĩa với từ "tổ quốc"?',
+                                options: [
+                                    { key: 'A', text: 'đất nước, non sông, giang sơn' },
+                                    { key: 'B', text: 'đồng bào, nhân dân, dân tộc' },
+                                    { key: 'C', text: 'quê hương, làng xóm, phố phường' },
+                                    { key: 'D', text: 'biên cương, hải đảo, núi non' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (đất nước, non sông, giang sơn)',
+                                guidance: 'Từ đồng nghĩa là những từ có nghĩa giống nhau hoặc gần giống nhau cùng chỉ một đối tượng.',
+                                solution: 'Đáp án đúng là A.<br>"đất nước, non sông, giang sơn" đều chỉ Tổ quốc.'
+                            },
+                            {
+                                id: 7, type: 'mcq', level: 'Cơ bản', tag: 'Từ đồng nghĩa',
+                                prompt: 'Chọn từ thích hợp nhất điền vào chỗ trống: "Chú bộ đội ... chiến thắng trở về trong niềm vui của nhân dân."',
+                                options: [
+                                    { key: 'A', text: 'bỏ mạng' },
+                                    { key: 'B', text: 'hi sinh' },
+                                    { key: 'C', text: 'mang' },
+                                    { key: 'D', text: 'gánh vác' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (mang)',
+                                guidance: 'Chú ý sắc thái nghĩa và ngữ cảnh của câu văn nói về sự trở về sau thắng lợi.',
+                                solution: 'Đáp án đúng là C ("mang chiến thắng trở về").'
+                            },
+                            {
+                                id: 8, type: 'mcq', level: 'Vận dụng', tag: 'Từ đa nghĩa',
+                                prompt: 'Trong các từ "chân" dưới đây, từ "chân" nào được dùng với nghĩa gốc?',
+                                options: [
+                                    { key: 'A', text: 'chân bàn' },
+                                    { key: 'B', text: 'chân núi' },
+                                    { key: 'C', text: 'đau chân' },
+                                    { key: 'D', text: 'chân trời' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (đau chân)',
+                                guidance: 'Nghĩa gốc là nghĩa đầu tiên, trực tiếp chỉ bộ phận cơ thể người hoặc động vật dùng để đi, đứng.',
+                                solution: 'Đáp án đúng là C.<br>Trong "đau chân", từ "chân" chỉ bộ phận cơ thể (nghĩa gốc); các trường hợp còn lại là nghĩa chuyển.'
+                            },
+                            {
+                                id: 9, type: 'mcq', level: 'Vận dụng', tag: 'Từ đa nghĩa',
+                                prompt: 'Từ "ngọt" trong câu nào dưới đây mang nghĩa chuyển?',
+                                options: [
+                                    { key: 'A', text: 'Quả cam này rất ngọt.' },
+                                    { key: 'B', text: 'Nước mía ngọt lịm.' },
+                                    { key: 'C', text: 'Cô ấy nói năng rất ngọt ngào.' },
+                                    { key: 'D', text: 'Bánh kẹo có vị ngọt.' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Nghĩa gốc của "ngọt" cảm nhận bằng vị giác (lưỡi). Nghĩa chuyển dùng để chỉ cảm giác êm tai, dễ chịu qua thính giác hoặc thời tiết.',
+                                solution: 'Đáp án đúng là C.<br>"nói năng rất ngọt ngào" chỉ lời nói êm dịu, dễ nghe nên là nghĩa chuyển.'
+                            },
+                            {
+                                id: 10, type: 'text', level: 'Nâng cao', tag: 'Từ đồng nghĩa',
+                                prompt: 'Viết 1 từ đồng nghĩa với "siêng năng" bắt đầu bằng chữ "ch" (gồm 2 tiếng):',
+                                inputLabel: 'Từ cần tìm:', placeholder: 'VD: chăm ...',
+                                answer: 'chăm chỉ', acceptedAnswers: ['chăm chỉ'], displayAnswer: 'chăm chỉ',
+                                guidance: 'Đây là từ ghép rất quen thuộc chỉ đức tính cần cù, chịu khó học tập và làm việc của học sinh.',
+                                solution: 'Từ cần tìm là: chăm chỉ.<br>"chăm chỉ" đồng nghĩa với "siêng năng", "cần cù".'
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        shortTitle: 'Phần 3: Gạch ngang & Kết từ',
+                        title: 'Phần 3: Dấu gạch ngang & Kết từ',
+                        subtitle: 'Công dụng của dấu gạch ngang và cách sử dụng đúng kết từ (quan hệ từ) trong câu.',
+                        exercises: [
+                            {
+                                id: 11, type: 'mcq', level: 'Cơ bản', tag: 'Dấu gạch ngang',
+                                prompt: 'Trong câu: "Hà Nội – Thủ đô ngàn năm văn hiến – nằm bên bờ sông Hồng.", dấu gạch ngang có tác dụng gì?',
+                                options: [
+                                    { key: 'A', text: 'Đánh dấu chỗ bắt đầu lời nói của nhân vật' },
+                                    { key: 'B', text: 'Đánh dấu phần chú thích trong câu' },
+                                    { key: 'C', text: 'Đánh dấu các ý trong một đoạn liệt kê' },
+                                    { key: 'D', text: 'Nối các từ nằm trong một liên danh' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Quan sát cụm từ nằm giữa hai dấu gạch ngang: nó giải thích thêm thông tin về "Hà Nội".',
+                                solution: 'Đáp án đúng là B.<br>Hai dấu gạch ngang tách phần chú thích "Thủ đô ngàn năm văn hiến" cho danh từ "Hà Nội".'
+                            },
+                            {
+                                id: 12, type: 'mcq', level: 'Cơ bản', tag: 'Dấu gạch ngang',
+                                prompt: 'Trường hợp nào sau đây sử dụng dấu gạch ngang để nối các từ ngữ trong một liên danh?',
+                                options: [
+                                    { key: 'A', text: 'Tuyến đường sắt Bắc – Nam' },
+                                    { key: 'B', text: '– Cậu đi đâu đấy?' },
+                                    { key: 'C', text: 'Sông Hương – dòng sông thơ mộng của xứ Huế.' },
+                                    { key: 'D', text: '– Em chào cô ạ!' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Tuyến đường sắt Bắc – Nam)',
+                                guidance: 'Dấu gạch ngang nối hai địa danh, hai tên riêng hoặc hai mốc đầu – cuối tạo thành một liên danh.',
+                                solution: 'Đáp án đúng là A.<br>"Bắc – Nam" dùng dấu gạch ngang nối hai miền trong một liên danh.'
+                            },
+                            {
+                                id: 13, type: 'mcq', level: 'Vận dụng', tag: 'Kết từ',
+                                prompt: 'Chọn kết từ thích hợp điền vào chỗ trống: "... trời mưa to ... bạn Nam vẫn đến lớp đúng giờ."',
+                                options: [
+                                    { key: 'A', text: 'Vì ... nên ...' },
+                                    { key: 'B', text: 'Nếu ... thì ...' },
+                                    { key: 'C', text: 'Tuy ... nhưng ...' },
+                                    { key: 'D', text: 'Không những ... mà ...' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Tuy ... nhưng ...)',
+                                guidance: 'Hai vế câu có nội dung tương phản nhau (trời mưa to đối lập với việc vẫn đi học đúng giờ).',
+                                solution: 'Đáp án đúng là C.<br>Cặp kết từ "Tuy ... nhưng ..." biểu thị quan hệ tương phản.'
+                            },
+                            {
+                                id: 14, type: 'mcq', level: 'Vận dụng', tag: 'Kết từ',
+                                prompt: 'Trong câu "Quyển sách của bạn Mai rất mới.", từ nào là kết từ?',
+                                options: [
+                                    { key: 'A', text: 'quyển' },
+                                    { key: 'B', text: 'của' },
+                                    { key: 'C', text: 'rất' },
+                                    { key: 'D', text: 'mới' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (của)',
+                                guidance: 'Tìm từ dùng để nối "quyển sách" với "bạn Mai" nhằm biểu thị quan hệ sở hữu.',
+                                solution: 'Đáp án đúng là B.<br>Từ "của" là kết từ nối danh từ chỉ vật sở hữu với chủ sở hữu.'
+                            },
+                            {
+                                id: 15, type: 'text', level: 'Nâng cao', tag: 'Cặp kết từ nguyên nhân – kết quả',
+                                prompt: 'Điền 1 kết từ còn thiếu để hoàn thành câu: "Vì chăm chỉ luyện tập ... đội bóng lớp 5A đã giành giải Nhất."',
+                                inputLabel: 'Kết từ cần điền:', placeholder: 'Nhập 1 từ...',
+                                answer: 'nên', acceptedAnswers: ['nên'], displayAnswer: 'nên',
+                                guidance: 'Đây là cặp kết từ chỉ quan hệ nguyên nhân – kết quả đi cùng với từ "Vì".',
+                                solution: 'Từ cần điền là "nên".<br>Cặp kết từ hoàn chỉnh: "Vì ... nên ...".'
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        shortTitle: 'Phần 4: Điệp ngữ & Từ điển',
+                        title: 'Phần 4: Biện pháp điệp từ, điệp ngữ & Sử dụng từ điển',
+                        subtitle: 'Nhận diện tác dụng của điệp từ, điệp ngữ và kĩ năng tra từ điển Tiếng Việt.',
+                        exercises: [
+                            {
+                                id: 16, type: 'mcq', level: 'Cơ bản', tag: 'Điệp từ, điệp ngữ',
+                                prompt: 'Trong hai dòng thơ: "Tre giữ làng, giữ nước, giữ mái nhà tranh, giữ đồng lúa chín.", từ nào được lặp lại để tạo biện pháp điệp từ?',
+                                options: [
+                                    { key: 'A', text: 'tre' },
+                                    { key: 'B', text: 'giữ' },
+                                    { key: 'C', text: 'làng' },
+                                    { key: 'D', text: 'nước' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (giữ)',
+                                guidance: 'Đọc kĩ dòng thơ và tìm từ được nhắc lại nhiều lần liên tiếp.',
+                                solution: 'Đáp án đúng là B.<br>Động từ "giữ" được lặp lại 4 lần nhằm nhấn mạnh công lao gắn bó, bảo vệ quê hương của cây tre.'
+                            },
+                            {
+                                id: 17, type: 'mcq', level: 'Vận dụng', tag: 'Tác dụng của điệp ngữ',
+                                prompt: 'Biện pháp điệp từ, điệp ngữ trong thơ văn thường có tác dụng chính là gì?',
+                                options: [
+                                    { key: 'A', text: 'Làm cho câu văn dài hơn bình thường' },
+                                    { key: 'B', text: 'Nhấn mạnh ý, làm nổi bật cảm xúc và tăng tính nhịp điệu' },
+                                    { key: 'C', text: 'Giải thích nghĩa của các từ khó' },
+                                    { key: 'D', text: 'Thay thế cho các danh từ riêng' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nhớ lại ghi nhớ bài LTVC: "Biện pháp điệp từ, điệp ngữ".',
+                                solution: 'Đáp án đúng là B.<br>Điệp từ, điệp ngữ giúp nhấn mạnh ý, biểu đạt cảm xúc mãnh liệt và tạo nhịp điệu cho câu văn, câu thơ.'
+                            },
+                            {
+                                id: 18, type: 'mcq', level: 'Cơ bản', tag: 'Sử dụng từ điển',
+                                prompt: 'Trong từ điển Tiếng Việt, các từ mục được sắp xếp theo thứ tự nào?',
+                                options: [
+                                    { key: 'A', text: 'Từ ngắn đến dài' },
+                                    { key: 'B', text: 'Theo độ khó của từ' },
+                                    { key: 'C', text: 'Theo thứ tự bảng chữ cái (A, Ă, Â, B, C...)' },
+                                    { key: 'D', text: 'Ngẫu nhiên theo chủ đề' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Nhớ lại cách tra cứu từ trong từ điển Tiếng Việt ở Tuần 10–11.',
+                                solution: 'Đáp án đúng là C.<br>Các từ trong từ điển Tiếng Việt được sắp xếp theo thứ tự chữ cái (A, Ă, Â, B, C, D, Đ...).'
+                            },
+                            {
+                                id: 19, type: 'mcq', level: 'Vận dụng', tag: 'Sử dụng từ điển',
+                                prompt: 'Khi tra các từ: "chăm chỉ", "can đảm", "chín chắn", "cần cù" trong từ điển Tiếng Việt, từ nào sẽ đứng đầu tiên?',
+                                options: [
+                                    { key: 'A', text: 'can đảm' },
+                                    { key: 'B', text: 'cần cù' },
+                                    { key: 'C', text: 'chăm chỉ' },
+                                    { key: 'D', text: 'chín chắn' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (can đảm)',
+                                guidance: 'Cả 4 từ đều bắt đầu bằng chữ "c". Hãy so sánh chữ cái thứ hai của mỗi từ theo thứ tự bảng chữ cái (a, ă, â, ..., h).',
+                                solution: 'Đáp án đúng là A.<br>So sánh chữ cái thứ hai: a (can) đứng trước â (cần) và h (chăm, chín). Do đó "can đảm" đứng đầu tiên.'
+                            },
+                            {
+                                id: 20, type: 'text', level: 'Nâng cao', tag: 'Nhận diện điệp ngữ',
+                                prompt: 'Trong câu thơ: "Sao anh không về chơi thôn Vĩ / Nhìn nắng hàng cau nắng mới lên." Từ nào được lặp lại 2 lần ở dòng thơ thứ hai?',
+                                inputLabel: 'Từ được lặp lại:', placeholder: 'Nhập 1 từ...',
+                                answer: 'nắng', acceptedAnswers: ['nắng'], displayAnswer: 'nắng',
+                                guidance: 'Đọc kĩ dòng thơ "Nhìn nắng hàng cau nắng mới lên" và tìm danh từ xuất hiện 2 lần.',
+                                solution: 'Từ được lặp lại 2 lần là "nắng".<br>Điệp từ "nắng" gợi lên ánh nắng sớm trong trẻo, chan hòa trên hàng cau.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        shortTitle: 'Phần 5: Đọc hiểu & Viết',
+                        title: 'Phần 5: Đọc hiểu văn bản & Kiến thức Tập làm văn HK1',
+                        subtitle: 'Đọc hiểu đoạn văn ngắn và ôn tập các kiểu bài viết đã học trong Học kì 1.',
+                        exercises: [
+                            {
+                                id: 21, type: 'mcq', level: 'Cơ bản', tag: 'Đọc hiểu văn bản',
+                                passage: 'Chiều buông trên cánh đồng quê thật yên ả. Mặt trời như chiếc mâm đồng đỏ ối từ từ khuất sau rặng tre làng. Từng đàn cò trắng thong thả bay về tổ, tiếng sáo diều vi vu ngân nga trong làn gió mát rượi.',
+                                prompt: 'Biện pháp nghệ thuật nào được sử dụng trong câu "Mặt trời như chiếc mâm đồng đỏ ối từ từ khuất sau rặng tre làng."?',
+                                options: [
+                                    { key: 'A', text: 'Nhân hoá' },
+                                    { key: 'B', text: 'So sánh' },
+                                    { key: 'C', text: 'Điệp ngữ' },
+                                    { key: 'D', text: 'Nói quá' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (So sánh)',
+                                guidance: 'Chú ý từ "như" nối giữa "Mặt trời" và "chiếc mâm đồng đỏ ối".',
+                                solution: 'Đáp án đúng là B.<br>Hình ảnh "Mặt trời" được so sánh với "chiếc mâm đồng đỏ ối" qua từ so sánh "như".'
+                            },
+                            {
+                                id: 22, type: 'mcq', level: 'Vận dụng', tag: 'Đọc hiểu văn bản',
+                                passage: 'Chiều buông trên cánh đồng quê thật yên ả. Mặt trời như chiếc mâm đồng đỏ ối từ từ khuất sau rặng tre làng. Từng đàn cò trắng thong thả bay về tổ, tiếng sáo diều vi vu ngân nga trong làn gió mát rượi.',
+                                prompt: 'Đoạn văn trên miêu tả cảnh vật vào thời điểm nào trong ngày?',
+                                options: [
+                                    { key: 'A', text: 'Buổi sáng sớm' },
+                                    { key: 'B', text: 'Buổi trưa nắng' },
+                                    { key: 'C', text: 'Buổi chiều tối (hoàng hôn)' },
+                                    { key: 'D', text: 'Đêm khuya thanh vắng' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Chú ý các chi tiết "chiều buông", "mặt trời... khuất sau rặng tre", "đàn cò bay về tổ".',
+                                solution: 'Đáp án đúng là C.<br>Các chi tiết đều miêu tả cảnh hoàng hôn yên bình trên cánh đồng quê.'
+                            },
+                            {
+                                id: 23, type: 'mcq', level: 'Cơ bản', tag: 'Kiến thức Tập làm văn',
+                                prompt: 'Bài văn tả phong cảnh thường gồm mấy phần và theo trình tự nào?',
+                                options: [
+                                    { key: 'A', text: '2 phần: Mở bài và Kết bài' },
+                                    { key: 'B', text: '3 phần: Mở bài, Thân bài, Kết bài' },
+                                    { key: 'C', text: '4 phần: Tiêu đề, Mở đầu, Nội dung, Kí tên' },
+                                    { key: 'D', text: 'Chỉ cần 1 đoạn văn dài' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (3 phần: Mở bài, Thân bài, Kết bài)',
+                                guidance: 'Nhớ lại cấu tạo của bài văn tả phong cảnh đã học ở Tuần 5–8.',
+                                solution: 'Đáp án đúng là B.<br>Bài văn tả phong cảnh gồm 3 phần: Mở bài, Thân bài và Kết bài.'
+                            },
+                            {
+                                id: 24, type: 'mcq', level: 'Vận dụng', tag: 'Báo cáo công việc',
+                                prompt: 'Khi viết một bản báo cáo công việc (ví dụ báo cáo kết quả thi đua của tổ), phần cuối bản báo cáo thường có nội dung nào?',
+                                options: [
+                                    { key: 'A', text: 'Cảm nghĩ về một nhân vật hoạt hình' },
+                                    { key: 'B', text: 'Chữ kí và họ tên người báo cáo' },
+                                    { key: 'C', text: 'Kể lại toàn bộ câu chuyện cổ tích' },
+                                    { key: 'D', text: 'Câu hỏi đố vui cho bạn đọc' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Báo cáo công việc gồm phần đầu (quốc hiệu/tiêu đề, tên báo cáo, người nhận), phần nội dung công việc đã làm và phần kết thúc.',
+                                solution: 'Đáp án đúng là B.<br>Cuối bản báo cáo cần ghi người viết báo cáo (chữ kí và họ tên).'
+                            },
+                            {
+                                id: 25, type: 'mcq', level: 'Nâng cao', tag: 'Văn kể chuyện sáng tạo',
+                                prompt: 'Điểm khác biệt nổi bật nhất của "kể chuyện sáng tạo" so với kể lại y nguyên câu chuyện đã đọc là gì?',
+                                options: [
+                                    { key: 'A', text: 'Không cần có nhân vật hay sự việc' },
+                                    { key: 'B', text: 'Bắt buộc phải viết thành thơ lục bát' },
+                                    { key: 'C', text: 'Có thể đóng vai nhân vật, thêm chi tiết, lời thoại hoặc viết tiếp kết thúc mới hợp lí' },
+                                    { key: 'D', text: 'Chép lại nguyên văn từng chữ trong sách' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Nhớ lại bài học Tuần 1–2: "Tìm hiểu cách viết bài văn kể chuyện sáng tạo".',
+                                solution: 'Đáp án đúng là C.<br>Kể chuyện sáng tạo cho phép người viết thay đổi ngôi kể (đóng vai nhân vật), thêm chi tiết miêu tả, lời thoại hoặc sáng tạo cái kết hợp lí.'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            if (typeof window.initOntapSubject === 'function') {
+                window.initOntapSubject(TV_CONFIG);
+            }
+        });
+    </script>
+</body>
+
+</html>

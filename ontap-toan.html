@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2563eb">
+    <title>Ôn tập Toán 5 Học kì 1 — EduRobot</title>
+    <meta name="description" content="Ôn tập Toán lớp 5 Học kì 1 gồm 5 phần: Cộng, Trừ, Nhân, Chia số thập phân và Toán có lời văn & Hình học (50 bài × 2 điểm = 100 điểm).">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] } } } };</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./js/core/firebase-config.js?v=2.8"></script>
+    <script src="./js/core/firebase-logic.js?v=2.9"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
+    <script src="./js/ontaphk1-core.js?v=1.0"></script>
+    <style>
+        * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        .olm-input { min-width: 120px; width: 140px; max-width: 280px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
+        .olm-input:focus { border-color: #2563eb; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); outline: none; }
+        .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
+        .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
+        .tab-scroll::-webkit-scrollbar { height: 6px; }
+        .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    <span>←</span><span class="hidden sm:inline">6 Môn</span>
+                </a>
+                <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">📐 Toán học</span><span class="hidden sm:inline">📐 Toán học — Ôn tập HK1</span></h1>
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-blue-50 text-blue-700 border-blue-200">50 bài • 100đ</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-blue-50 text-blue-700 border-blue-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-blue-700">0/100</span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/50 câu</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
+                    <span class="text-sm">⏱️</span>
+                    <span id="header-timer" class="text-xs sm:text-sm font-black tabular-nums">00:00</span>
+                </div>
+                <span id="sync-status-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Chế độ khách
+                </span>
+                <div id="auth-logged-out">
+                    <button type="button" onclick="window.ontapOpenLoginModal()"
+                        class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] sm:text-sm shadow-md shadow-blue-200 transition-all active:scale-95 whitespace-nowrap">
+                        Đăng nhập
+                    </button>
+                </div>
+                <div id="auth-logged-in" class="hidden items-center gap-1.5 sm:gap-2">
+                    <div id="user-badge-box" class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                        <span id="user-badge-icon" class="text-sm">🎒</span>
+                        <div class="leading-tight max-w-[85px] sm:max-w-[180px]">
+                            <div id="user-badge-name" class="text-[11px] sm:text-xs font-black truncate">Học sinh</div>
+                            <div id="user-badge-meta" class="text-[9px] sm:text-[10px] font-bold text-emerald-700 truncate">Lớp 5/1</div>
+                        </div>
+                        <button type="button" onclick="window.ontapOpenClassPicker()" id="btn-change-class-inline" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Lớp</button>
+                    </div>
+                    <button type="button" onclick="window.ontapLogout()" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 font-bold text-[11px] sm:text-xs whitespace-nowrap">Đổi TK</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chuyển nhanh giữa 6 môn (cuộn cùng trang, không chiếm chiều cao cố định) -->
+    <div class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll" id="subject-switcher-bar"></div>
+    </div>
+
+    <div id="guest-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                <span>💡</span>
+                <span>Em đang làm ở chế độ <strong>Khách</strong>. <button type="button" onclick="window.ontapOpenLoginModal()" class="underline font-black text-blue-700">Đăng nhập tài khoản EduRobot</button> để lưu điểm và xếp hạng theo lớp!</span>
+            </div>
+            <a href="ontaphocky1.html" class="text-xs font-bold text-blue-700 hover:underline">← Trang chủ 6 môn</a>
+        </div>
+    </div>
+
+    <div id="part-tabs-bar" class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[54px] sm:top-[64px] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="part-tabs" class="tab-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-slate-800 uppercase tracking-wide">Tiến độ môn Toán</span>
+                    <span id="overall-rank-tag" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chưa làm bài</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/50</strong></span>
+                    <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/50</strong></span>
+                    <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-blue-600">0/100</strong></span>
+                </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <div id="part-container" class="space-y-5"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+            <p>© 2026 EduRobot — Ôn tập Toán 5 Học kì 1</p>
+            <p>Phát triển bởi <strong class="text-blue-600">LÊ THÀNH LONG</strong> • 50 bài × 2 điểm = 100 điểm</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const MATH_CONFIG = {
+                subjectId: 'toan',
+                parts: [
+                    {
+                        id: 1,
+                        shortTitle: 'Phần 1: Cộng STP',
+                        title: 'Phần 1: Phép cộng số thập phân',
+                        subtitle: '10 bài tập rèn kĩ năng đặt tính, cộng nhẩm, tính thuận tiện và tìm thành phần chưa biết.',
+                        exercises: [
+                            { id: 1, level: 'Cơ bản', prompt: '12,4 + 5,3 =', answer: 17.7, displayAnswer: '17,7', guidance: 'Em đặt tính sao cho các chữ số cùng hàng và dấu phẩy thẳng cột với nhau, rồi cộng từ phải sang trái như số tự nhiên.', solution: 'Đặt tính cộng thẳng cột dấu phẩy:<br>12,4 + 5,3 = 17,7.<br>Chúc mừng em đã hoàn thành chính xác!' },
+                            { id: 2, level: 'Cơ bản', prompt: '24,35 + 13,42 =', answer: 37.77, displayAnswer: '37,77', guidance: 'Cộng lần lượt từ hàng phần trăm, hàng phần mười, hàng đơn vị đến hàng chục; đặt dấu phẩy ở tổng thẳng cột với các số hạng.', solution: 'Cộng từng hàng từ phải sang trái:<br>Hàng phần trăm: 5 + 2 = 7; hàng phần mười: 3 + 4 = 7.<br>Phần nguyên: 24 + 13 = 37.<br>Vậy 24,35 + 13,42 = 37,77. Rất tốt!' },
+                            { id: 3, level: 'Cơ bản', prompt: '38,6 + 15,7 =', answer: 54.3, displayAnswer: '54,3', guidance: 'Chú ý phép cộng có nhớ từ hàng phần mười sang hàng đơn vị và từ hàng đơn vị sang hàng chục.', solution: '6 + 7 = 13 viết 3 nhớ 1 sang hàng đơn vị.<br>8 + 5 + 1 = 14 viết 4 nhớ 1; 3 + 1 + 1 = 5.<br>Vậy 38,6 + 15,7 = 54,3. Tuyệt vời!' },
+                            { id: 4, level: 'Cơ bản', prompt: '45,8 + 27,36 =', answer: 73.16, displayAnswer: '73,16', guidance: 'Hai số hạng có số chữ số ở phần thập phân khác nhau. Em hãy viết thêm chữ số 0 vào bên phải phần thập phân của số thứ nhất để đặt tính thẳng cột nhé!', solution: 'Viết 45,8 thành 45,80 rồi đặt tính cộng:<br>45,80 + 27,36 = 73,16.<br>Làm rất chắc chắn!' },
+                            { id: 5, level: 'Vận dụng', prompt: '56 + 18,75 =', answer: 74.75, displayAnswer: '74,75', guidance: 'Số tự nhiên đứng trước có phần thập phân bằng 0. Em chỉ cần cộng hai phần nguyên với nhau và giữ nguyên phần thập phân của số kia.', solution: 'Ta viết 56 = 56,00.<br>56,00 + 18,75 = 74,75.<br>Hoàn toàn chính xác!' },
+                            { id: 6, level: 'Vận dụng', prompt: '128,45 + 64,85 =', answer: 193.3, displayAnswer: '193,3', guidance: 'Cộng cẩn thận từ hàng phần trăm sang trái (có nhớ liên tiếp). Nếu chữ số tận cùng bên phải phần thập phân là 0 thì có thể viết gọn lại.', solution: '128,45 + 64,85 = 193,30 = 193,3.<br>(Hệ thống chấp nhận cả 193,3 và 193,30). Giỏi lắm!' },
+                            { id: 7, level: 'Vận dụng', prompt: '7,685 + 24,57 =', answer: 32.255, displayAnswer: '32,255', guidance: 'Số thứ nhất có 3 chữ số thập phân, số thứ hai có 2 chữ số thập phân. Hãy viết thêm chữ số 0 ở hàng phần nghìn của số thứ hai trước khi cộng.', solution: 'Viết 24,57 = 24,570.<br>7,685 + 24,570 = 32,255.<br>Chúc mừng em đã tính đúng!' },
+                            { id: 8, level: 'Nâng cao', prompt: 'Tính bằng cách thuận tiện: 4,75 + 13,6 + 5,25 + 6,4 =', answer: 30, displayAnswer: '30', guidance: 'Em hãy áp dụng tính chất giao hoán và kết hợp của phép cộng: ghép các cặp số thập phân cộng lại cho ra số tự nhiên tròn chục.', solution: '4,75 + 13,6 + 5,25 + 6,4<br>= (4,75 + 5,25) + (13,6 + 6,4)<br>= 10 + 20 = 30.<br>Rất thông minh!' },
+                            { id: 9, level: 'Nâng cao', prompt: 'Tìm x biết: x − 18,45 = 25,7 + 6,85. Vậy x =', answer: 51, displayAnswer: '51', guidance: 'Bước 1: Tính tổng ở vế phải trước.<br>Bước 2: Muốn tìm số bị trừ x, ta lấy hiệu vừa tìm được cộng với số trừ.', solution: 'x − 18,45 = 25,7 + 6,85<br>x − 18,45 = 32,55<br>x = 32,55 + 18,45 = 51.<br>Xuất sắc!' },
+                            { id: 10, level: 'Nâng cao', prompt: 'Tính tổng (theo đơn vị mét): 4 m 75 cm + 6 m 8 dm + 2 m 45 cm =', unit: 'm', answer: 14, displayAnswer: '14', guidance: 'Bước 1: Đổi tất cả các số đo độ dài về cùng đơn vị mét dưới dạng số thập phân.<br>Bước 2: Nhóm các số hạng thuận tiện rồi cộng lại.', solution: 'Đổi sang mét: 4 m 75 cm = 4,75 m; 6 m 8 dm = 6,8 m; 2 m 45 cm = 2,45 m.<br>Tổng: (4,75 + 2,45) + 6,8 = 7,2 + 6,8 = 14 (m).<br>Tuyệt vời!' }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        shortTitle: 'Phần 2: Trừ STP',
+                        title: 'Phần 2: Phép trừ số thập phân',
+                        subtitle: '10 bài tập đặt tính trừ, trừ có mượn, tính giá trị biểu thức và tính nhanh.',
+                        exercises: [
+                            { id: 11, level: 'Cơ bản', prompt: '18,9 − 6,4 =', answer: 12.5, displayAnswer: '12,5', guidance: 'Đặt số trừ dưới số bị trừ sao cho dấu phẩy thẳng cột, rồi trừ từng hàng từ phải sang trái.', solution: '18,9 − 6,4 = 12,5.<br>Khởi đầu rất tốt!' },
+                            { id: 12, level: 'Cơ bản', prompt: '47,85 − 23,52 =', answer: 24.33, displayAnswer: '24,33', guidance: 'Trừ lần lượt từ hàng phần trăm đến hàng chục và đặt dấu phẩy ở hiệu thẳng cột với số bị trừ và số trừ.', solution: '47,85 − 23,52 = 24,33.<br>Chính xác!' },
+                            { id: 13, level: 'Cơ bản', prompt: '62,3 − 28,7 =', answer: 33.6, displayAnswer: '33,6', guidance: 'Khi chữ số hàng phần mười của số bị trừ nhỏ hơn số trừ, em nhớ mượn 1 đơn vị ở hàng bên trái và trả lại khi trừ hàng tiếp theo nhé!', solution: '13 − 7 = 6 viết 6 nhớ 1.<br>12 − 9 = 3 viết 3 nhớ 1; 6 − 3 = 3.<br>Vậy 62,3 − 28,7 = 33,6. Làm tốt lắm!' },
+                            { id: 14, level: 'Cơ bản', prompt: '54,2 − 17,65 =', answer: 36.55, displayAnswer: '36,55', guidance: 'Số bị trừ chỉ có 1 chữ số phần thập phân, số trừ có 2 chữ số. Em hãy thêm chữ số 0 vào hàng phần trăm của số bị trừ rồi trừ có nhớ.', solution: 'Viết 54,2 thành 54,20.<br>54,20 − 17,65 = 36,55.<br>Hoàn toàn chính xác!' },
+                            { id: 15, level: 'Vận dụng', prompt: '80 − 24,68 =', answer: 55.32, displayAnswer: '55,32', guidance: 'Khi lấy số tự nhiên trừ đi số thập phân, em viết thêm dấu phẩy và các chữ số 0 vào phần thập phân của số tự nhiên cho đủ hàng rồi thực hiện trừ.', solution: 'Viết 80 = 80,00.<br>80,00 − 24,68 = 55,32.<br>Rất cẩn thận!' },
+                            { id: 16, level: 'Vận dụng', prompt: '105,4 − 36,725 =', answer: 68.675, displayAnswer: '68,675', guidance: 'Hãy bổ sung hai chữ số 0 vào cuối phần thập phân của số bị trừ để cả hai số đều có 3 chữ số sau dấu phẩy.', solution: 'Viết 105,4 = 105,400.<br>105,400 − 36,725 = 68,675.<br>Chúc mừng em!' },
+                            { id: 17, level: 'Vận dụng', prompt: 'Tính bằng cách thuận tiện: 72,5 − 18,35 − 14,15 =', answer: 40, displayAnswer: '40', guidance: 'Áp dụng quy tắc một số trừ đi hai số: lấy số bị trừ trừ đi tổng của hai số trừ. Hãy kiểm tra tổng hai số trừ trước nhé!', solution: '72,5 − 18,35 − 14,15<br>= 72,5 − (18,35 + 14,15)<br>= 72,5 − 32,5 = 40.<br>Rất nhanh và chính xác!' },
+                            { id: 18, level: 'Nâng cao', prompt: 'Tìm x biết: 64,5 − x = 19,84. Vậy x =', answer: 44.66, displayAnswer: '44,66', guidance: 'Trong phép trừ này, x đóng vai trò là số trừ. Muốn tìm số trừ, ta lấy số bị trừ trừ đi hiệu.', solution: 'x = 64,5 − 19,84 = 64,50 − 19,84 = 44,66.<br>Chính xác tuyệt đối!' },
+                            { id: 19, level: 'Nâng cao', prompt: 'Tính giá trị biểu thức: 95,2 − (38,45 + 16,75) =', answer: 40, displayAnswer: '40', guidance: 'Thực hiện phép cộng trong dấu ngoặc đơn trước, sau đó lấy số đứng ngoài trừ đi kết quả vừa tính được.', solution: '95,2 − (38,45 + 16,75) = 95,2 − 55,2 = 40.<br>Tuyệt vời!' },
+                            { id: 20, level: 'Nâng cao', prompt: 'Hiệu của hai số là 26,8. Nếu tăng số bị trừ thêm 4,75 và giảm số trừ đi 2,25 thì hiệu mới là bao nhiêu?', answer: 33.8, displayAnswer: '33,8', guidance: 'Khi tăng số bị trừ thì hiệu tăng thêm bấy nhiêu; khi giảm số trừ thì hiệu cũng tăng thêm bấy nhiêu đơn vị. Hãy cộng thêm cả hai phần thay đổi vào hiệu ban đầu.', solution: 'Tăng số bị trừ thêm 4,75 làm hiệu tăng 4,75.<br>Giảm số trừ đi 2,25 làm hiệu tăng thêm 2,25.<br>Hiệu mới là: 26,8 + 4,75 + 2,25 = 26,8 + 7 = 33,8.<br>Tư duy rất xuất sắc!' }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        shortTitle: 'Phần 3: Nhân STP',
+                        title: 'Phần 3: Phép nhân số thập phân',
+                        subtitle: '10 bài tập nhân số thập phân với số tự nhiên, số thập phân, nhân nhẩm và tính thuận tiện.',
+                        exercises: [
+                            { id: 21, level: 'Cơ bản', prompt: '3,4 × 2 =', answer: 6.8, displayAnswer: '6,8', guidance: 'Nhân như nhân hai số tự nhiên, rồi đếm xem phần thập phân của thừa số có mấy chữ số để tách ở tích từ phải sang trái.', solution: '34 × 2 = 68. Tách 1 chữ số phần thập phân được 6,8.<br>Chính xác!' },
+                            { id: 22, level: 'Cơ bản', prompt: '12,5 × 4 =', answer: 50, displayAnswer: '50', guidance: 'Thực hiện nhân như số tự nhiên rồi dùng dấu phẩy tách một chữ số ở tận cùng bên phải của tích.', solution: '125 × 4 = 500. Tách 1 chữ số thập phân ta được 50,0 = 50.<br>Rất tốt!' },
+                            { id: 23, level: 'Cơ bản', prompt: '4,25 × 10 =', answer: 42.5, displayAnswer: '42,5', guidance: 'Khi nhân nhẩm một số thập phân với 10, ta chỉ cần dịch chuyển dấu phẩy sang bên phải một chữ số.', solution: 'Chuyển dấu phẩy của 4,25 sang phải 1 chữ số được 42,5.<br>Chính xác!' },
+                            { id: 24, level: 'Cơ bản', prompt: '3,6 × 2,5 =', answer: 9, displayAnswer: '9', guidance: 'Nhân như hai số tự nhiên, sau đó đếm tổng số chữ số ở phần thập phân của cả hai thừa số để đặt dấu phẩy ở tích.', solution: '36 × 25 = 900. Tách 2 chữ số phần thập phân được 9,00 = 9.<br>Giỏi lắm!' },
+                            { id: 25, level: 'Vận dụng', prompt: '14,8 × 3,5 =', answer: 51.8, displayAnswer: '51,8', guidance: 'Đặt tính nhân như số tự nhiên rồi đếm tổng số chữ số sau dấu phẩy của cả hai thừa số (có 2 chữ số) để tách ở tích.', solution: '148 × 35 = 5180. Tách 2 chữ số ở phần thập phân được 51,80 = 51,8.<br>Chúc mừng em!' },
+                            { id: 26, level: 'Vận dụng', prompt: '68,5 × 0,01 =', answer: 0.685, displayAnswer: '0,685', guidance: 'Khi nhân nhẩm một số thập phân với 0,01, ta chỉ việc chuyển dấu phẩy của số đó sang bên trái hai chữ số.', solution: 'Chuyển dấu phẩy của 68,5 sang trái 2 chữ số ta được 0,685.<br>Quá chuẩn!' },
+                            { id: 27, level: 'Vận dụng', prompt: '2,45 × 3,6 =', answer: 8.82, displayAnswer: '8,82', guidance: 'Đếm kỹ tổng số chữ số phần thập phân của cả hai thừa số (2 + 1 = 3 chữ số) trước khi đặt dấu phẩy vào tích.', solution: '245 × 36 = 8820. Tách 3 chữ số ở phần thập phân ta được 8,820 = 8,82.<br>Tuyệt vời!' },
+                            { id: 28, level: 'Nâng cao', prompt: 'Tính bằng cách thuận tiện: 0,25 × 7,8 × 4 =', answer: 7.8, displayAnswer: '7,8', guidance: 'Dùng tính chất giao hoán và kết hợp của phép nhân: ghép cặp số nào nhân với nhau cho ra số 1 tròn trịa trước.', solution: '0,25 × 7,8 × 4 = (0,25 × 4) × 7,8 = 1 × 7,8 = 7,8.<br>Rất nhanh trí!' },
+                            { id: 29, level: 'Nâng cao', prompt: 'Tính bằng cách thuận tiện: 4,6 × 6,8 + 4,6 × 3,2 =', answer: 46, displayAnswer: '46', guidance: 'Áp dụng tính chất một số nhân với một tổng: đặt thừa số chung ra ngoài ngoặc, bên trong cộng hai thừa số còn lại.', solution: '4,6 × 6,8 + 4,6 × 3,2 = 4,6 × (6,8 + 3,2) = 4,6 × 10 = 46.<br>Xuất sắc!' },
+                            { id: 30, level: 'Nâng cao', prompt: 'Tính giá trị biểu thức: 12,5 × 3,7 × 0,8 − 17 =', answer: 20, displayAnswer: '20', guidance: 'Ở phần tích đầu tiên, em hãy ghép cặp hai thừa số có tích bằng 10 trước, nhân tiếp với số còn lại rồi mới trừ đi 17.', solution: '12,5 × 3,7 × 0,8 − 17 = (12,5 × 0,8) × 3,7 − 17 = 10 × 3,7 − 17 = 37 − 17 = 20.<br>Quá đỉnh!' }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        shortTitle: 'Phần 4: Chia STP',
+                        title: 'Phần 4: Phép chia số thập phân',
+                        subtitle: '10 bài tập chia số thập phân cho số tự nhiên, chia cho số thập phân, chia nhẩm và biểu thức.',
+                        exercises: [
+                            { id: 31, level: 'Cơ bản', prompt: '12,6 : 3 =', answer: 4.2, displayAnswer: '4,2', guidance: 'Chia phần nguyên trước, viết dấu phẩy vào thương, rồi hạ chữ số ở phần thập phân để chia tiếp.', solution: '12 : 3 = 4, viết dấu phẩy. Hạ 6, 6 : 3 = 2.<br>Vậy 12,6 : 3 = 4,2. Chính xác!' },
+                            { id: 32, level: 'Cơ bản', prompt: '25,6 : 4 =', answer: 6.4, displayAnswer: '6,4', guidance: 'Lấy phần nguyên chia cho 4 (có dư), viết dấu phẩy vào thương rồi hạ tiếp chữ số phần thập phân vào bên phải số dư để chia hết.', solution: '25 : 4 = 6 dư 1; viết dấu phẩy. Hạ 6 được 16; 16 : 4 = 4.<br>Vậy 25,6 : 4 = 6,4. Rất tốt!' },
+                            { id: 33, level: 'Cơ bản', prompt: '45,8 : 10 =', answer: 4.58, displayAnswer: '4,58', guidance: 'Khi chia nhẩm một số thập phân cho 10, ta chuyển dấu phẩy của số đó sang bên trái một chữ số.', solution: 'Chuyển dấu phẩy của 45,8 sang trái 1 chữ số được 4,58.<br>Hoàn toàn đúng!' },
+                            { id: 34, level: 'Cơ bản', prompt: '15 : 4 =', answer: 3.75, displayAnswer: '3,75', guidance: 'Khi chia hai số tự nhiên còn dư, em viết dấu phẩy vào bên phải thương rồi viết thêm chữ số 0 vào bên phải số dư để chia tiếp cho đến khi hết.', solution: '15 : 4 = 3 dư 3, viết dấu phẩy.<br>30 : 4 = 7 dư 2; 20 : 4 = 5.<br>Vậy 15 : 4 = 3,75. Tuyệt vời!' },
+                            { id: 35, level: 'Vận dụng', prompt: '18 : 2,5 =', answer: 7.2, displayAnswer: '7,2', guidance: 'Khi chia một số tự nhiên cho số thập phân, đếm xem phần thập phân của số chia có mấy chữ số thì viết thêm bấy nhiêu chữ số 0 vào bên phải số bị chia, bỏ dấu phẩy ở số chia rồi thực hiện phép chia.', solution: '18 : 2,5 = 180 : 25 = 7,2.<br>Rất chính xác!' },
+                            { id: 36, level: 'Vận dụng', prompt: '7,56 : 1,8 =', answer: 4.2, displayAnswer: '4,2', guidance: 'Đếm số chữ số phần thập phân của số chia (1 chữ số), dịch chuyển dấu phẩy của cả số bị chia và số chia sang phải 1 chữ số rồi chia như chia số thập phân cho số tự nhiên.', solution: '7,56 : 1,8 = 75,6 : 18 = 4,2.<br>Giỏi lắm!' },
+                            { id: 37, level: 'Vận dụng', prompt: '6,48 : 0,01 =', answer: 648, displayAnswer: '648', guidance: 'Chia một số cho 0,01 cũng chính là nhân số đó với 100 (chuyển dấu phẩy sang bên phải hai chữ số).', solution: '6,48 : 0,01 = 6,48 × 100 = 648.<br>Chính xác!' },
+                            { id: 38, level: 'Nâng cao', prompt: '27,36 : 3,6 =', answer: 7.6, displayAnswer: '7,6', guidance: 'Chuyển dấu phẩy của số bị chia và số chia sang phải một chữ số để đưa về phép chia cho số tự nhiên, sau đó đặt tính chia cẩn thận.', solution: '27,36 : 3,6 = 273,6 : 36 = 7,6.<br>Xuất sắc!' },
+                            { id: 39, level: 'Nâng cao', prompt: 'Tìm x biết: x × 4,5 = 37,8. Vậy x =', answer: 8.4, displayAnswer: '8,4', guidance: 'Muốn tìm thừa số chưa biết x, ta lấy tích chia cho thừa số đã biết.', solution: 'x = 37,8 : 4,5 = 378 : 45 = 8,4.<br>Chúc mừng em!' },
+                            { id: 40, level: 'Nâng cao', prompt: 'Tính giá trị biểu thức: 42,5 : 0,5 + 42,5 : 0,25 − 42,5 × 4 =', answer: 85, displayAnswer: '85', guidance: 'Nhớ rằng chia cho 0,5 bằng nhân với 2; chia cho 0,25 bằng nhân với 4. Hãy đưa các phép chia về phép nhân rồi tính thuận tiện nhé!', solution: '42,5 : 0,5 + 42,5 : 0,25 − 42,5 × 4<br>= 42,5 × 2 + 42,5 × 4 − 42,5 × 4<br>= 42,5 × 2 = 85.<br>Cách giải cực kì thông minh!' }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        shortTitle: 'Phần 5: Lời văn & Hình học',
+                        title: 'Phần 5: Toán có lời văn & Hình học',
+                        subtitle: '10 bài toán đặc trưng Học kì 1: Rút về đơn vị, Tổng - Hiệu, Trung bình cộng, Tổng - Tỉ, Đơn vị diện tích và Hình tam giác, Hình thang, Hình tròn.',
+                        exercises: [
+                            { id: 41, layout: 'word', level: 'Cơ bản', tag: 'Rút về đơn vị', prompt: 'Một ô tô đi 100 km thì tiêu thụ hết 8,5 l xăng. Hỏi ô tô đó đi quãng đường dài 160 km thì tiêu thụ hết bao nhiêu lít xăng?', unit: 'lít', inputLabel: 'Đáp số:', answer: 13.6, displayAnswer: '13,6', guidance: 'Bước 1: Tìm số lít xăng ô tô tiêu thụ khi đi 1 km.<br>Bước 2: Nhân số lít xăng đó với 160 km để tìm kết quả.', solution: 'Đi 1 km tiêu thụ: 8,5 : 100 = 0,085 (lít).<br>Đi 160 km tiêu thụ: 0,085 × 160 = 13,6 (lít).<br>Đáp số: 13,6 lít. Chính xác!' },
+                            { id: 42, layout: 'word', level: 'Cơ bản', tag: 'Tìm hai số khi biết Tổng và Hiệu', prompt: 'Nam và Việt thu gom giấy vụn làm kế hoạch nhỏ. Cả hai bạn thu gom được 28,6 kg giấy vụn. Biết Nam thu gom được nhiều hơn Việt 3,4 kg. Hỏi Nam thu gom được bao nhiêu ki-lô-gam giấy vụn?', unit: 'kg', inputLabel: 'Đáp số:', answer: 16, displayAnswer: '16', guidance: 'Đây là dạng toán tìm hai số khi biết tổng và hiệu. Số giấy vụn của Nam là số lớn, được tính bằng (Tổng + Hiệu) : 2.', solution: 'Số ki-lô-gam giấy vụn Nam thu gom được là: (28,6 + 3,4) : 2 = 32 : 2 = 16 (kg).<br>Đáp số: 16 kg. Làm tốt lắm!' },
+                            { id: 43, layout: 'word', level: 'Cơ bản', tag: 'Số trung bình cộng', prompt: 'Rô-bốt cân 3 thùng táo: thùng thứ nhất nặng 14,5 kg, thùng thứ hai nặng 16,8 kg, thùng thứ ba nặng hơn thùng thứ hai 1,4 kg. Hỏi trung bình mỗi thùng táo nặng bao nhiêu ki-lô-gam?', unit: 'kg', inputLabel: 'Đáp số:', answer: 16.5, displayAnswer: '16,5', guidance: 'Bước 1: Tìm cân nặng của thùng thứ ba.<br>Bước 2: Tính tổng cân nặng của cả 3 thùng.<br>Bước 3: Lấy tổng vừa tìm được chia cho 3.', solution: 'Thùng thứ ba nặng: 16,8 + 1,4 = 18,2 (kg).<br>Tổng 3 thùng: 14,5 + 16,8 + 18,2 = 49,5 (kg).<br>Trung bình mỗi thùng nặng: 49,5 : 3 = 16,5 (kg).<br>Đáp số: 16,5 kg. Rất chính xác!' },
+                            { id: 44, layout: 'word', level: 'Vận dụng', tag: 'Đổi đơn vị đo diện tích & Phân số', prompt: 'Một khu đất hình chữ nhật có chiều dài 250 m và chiều rộng 120 m. Người ta dùng 2/5 diện tích khu đất đó để trồng hoa, phần còn lại trồng cây ăn quả. Hỏi diện tích trồng cây ăn quả là bao nhiêu héc-ta?', unit: 'ha', inputLabel: 'Đáp số:', answer: 1.8, displayAnswer: '1,8', guidance: 'Bước 1: Tính diện tích khu đất theo mét vuông rồi đổi sang héc-ta (chú ý 1 ha = 10 000 m²).<br>Bước 2: Tìm phân số chỉ phần diện tích trồng cây ăn quả, rồi tính diện tích phần đó.', solution: 'Diện tích khu đất: 250 × 120 = 30 000 (m²) = 3 ha.<br>Diện tích trồng hoa: 3 × 2/5 = 1,2 (ha).<br>Diện tích trồng cây ăn quả: 3 − 1,2 = 1,8 (ha).<br>Đáp số: 1,8 ha. Tuyệt vời!' },
+                            { id: 45, layout: 'word', level: 'Vận dụng', tag: 'Tìm hai số khi biết Tổng và Tỉ số', prompt: 'Hai thùng dầu chứa tất cả 67,5 l dầu. Biết số dầu ở thùng thứ nhất bằng 4/5 số dầu ở thùng thứ hai. Hỏi thùng thứ nhất chứa bao nhiêu lít dầu?', unit: 'lít', inputLabel: 'Đáp số:', answer: 30, displayAnswer: '30', guidance: 'Bước 1: Tính tổng số phần bằng nhau theo tỉ số đã cho.<br>Bước 2: Tìm giá trị 1 phần bằng cách lấy tổng số lít dầu chia cho tổng số phần.<br>Bước 3: Nhân với số phần của thùng thứ nhất.', solution: 'Tổng số phần bằng nhau: 4 + 5 = 9 (phần).<br>Giá trị 1 phần: 67,5 : 9 = 7,5 (lít).<br>Thùng thứ nhất chứa: 7,5 × 4 = 30 (lít).<br>Đáp số: 30 lít. Rất chuẩn!' },
+                            {
+                                id: 46, layout: 'word', level: 'Vận dụng', tag: 'Diện tích hình tam giác',
+                                prompt: 'Một tấm bảng hình tam giác có độ dài đáy là 12,4 dm và chiều cao tương ứng bằng 3/4 độ dài đáy. Tính diện tích tấm bảng đó theo đơn vị đề-xi-mét vuông.',
+                                unit: 'dm²', inputLabel: 'Đáp số:', answer: 57.66, displayAnswer: '57,66',
+                                svg: `<svg viewBox="0 0 320 175" class="w-full max-w-xs mx-auto" role="img" aria-label="Hình tam giác đáy 12,4 dm"><polygon points="40,145 280,145 115,32" fill="#eff6ff" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/><line x1="115" y1="32" x2="115" y2="145" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,4"/><polyline points="115,133 127,133 127,145" fill="none" stroke="#059669" stroke-width="2"/><text x="160" y="166" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">Đáy: 12,4 dm</text><text x="123" y="92" fill="#047857" font-size="13" font-weight="800">h = 3/4 đáy</text></svg>`,
+                                guidance: 'Bước 1: Tính chiều cao hình tam giác bằng cách lấy độ dài đáy nhân với 3/4.<br>Bước 2: Áp dụng công thức diện tích hình tam giác: S = (đáy × chiều cao) : 2.',
+                                solution: 'Chiều cao tấm bảng: 12,4 × 3 : 4 = 9,3 (dm).<br>Diện tích tấm bảng: (12,4 × 9,3) : 2 = 57,66 (dm²).<br>Đáp số: 57,66 dm². Xuất sắc!'
+                            },
+                            {
+                                id: 47, layout: 'word', level: 'Vận dụng', tag: 'Diện tích hình thang',
+                                prompt: 'Một thửa ruộng hình thang có đáy lớn 42 m, đáy bé 28 m và chiều cao 24 m. Trung bình cứ 100 m² thu hoạch được 65 kg thóc. Hỏi cả thửa ruộng thu hoạch được bao nhiêu tạ thóc?',
+                                unit: 'tạ', inputLabel: 'Đáp số:', answer: 5.46, displayAnswer: '5,46',
+                                svg: `<svg viewBox="0 0 340 175" class="w-full max-w-xs mx-auto" role="img" aria-label="Hình thang đáy lớn 42m, đáy bé 28m, cao 24m"><polygon points="85,35 245,35 300,140 40,140" fill="#ecfdf5" stroke="#059669" stroke-width="3" stroke-linejoin="round"/><line x1="100" y1="35" x2="100" y2="140" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4"/><polyline points="100,128 112,128 112,140" fill="none" stroke="#2563eb" stroke-width="2"/><text x="165" y="24" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Đáy bé: 28 m</text><text x="170" y="162" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Đáy lớn: 42 m</text><text x="108" y="92" fill="#1d4ed8" font-size="13" font-weight="800">h = 24 m</text></svg>`,
+                                guidance: 'Bước 1: Tính diện tích hình thang theo công thức S = (đáy lớn + đáy bé) × chiều cao : 2.<br>Bước 2: Tính số ki-lô-gam thóc thu hoạch được, sau đó nhớ đổi từ ki-lô-gam sang tạ (1 tạ = 100 kg).',
+                                solution: 'Diện tích thửa ruộng: (42 + 28) × 24 : 2 = 840 (m²).<br>Số thóc: 840 : 100 × 65 = 546 (kg) = 5,46 tạ.<br>Đáp số: 5,46 tạ. Tuyệt vời!'
+                            },
+                            {
+                                id: 48, layout: 'word', level: 'Nâng cao', tag: 'Chu vi hình tròn',
+                                prompt: 'Bánh xe đạp của Mi có bán kính 0,35 m. Hỏi khi bánh xe lăn trên mặt đất được 100 vòng thì xe đạp đi được quãng đường dài bao nhiêu mét? (Lấy π = 3,14)',
+                                unit: 'm', inputLabel: 'Đáp số:', answer: 219.8, displayAnswer: '219,8',
+                                svg: `<svg viewBox="0 0 260 175" class="w-full max-w-xs mx-auto" role="img" aria-label="Bánh xe hình tròn bán kính 0,35 m"><circle cx="130" cy="82" r="56" fill="#eff6ff" stroke="#2563eb" stroke-width="4"/><circle cx="130" cy="82" r="4" fill="#1e3a8a"/><line x1="130" y1="82" x2="186" y2="82" stroke="#d97706" stroke-width="2.5"/><text x="158" y="75" text-anchor="middle" fill="#b45309" font-size="12" font-weight="800">r = 0,35 m</text><line x1="30" y1="142" x2="230" y2="142" stroke="#64748b" stroke-width="2"/><text x="130" y="164" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">Lăn 100 vòng trên mặt đường</text></svg>`,
+                                guidance: 'Mỗi vòng bánh xe lăn được quãng đường đúng bằng chu vi của bánh xe đó.<br>Bước 1: Tính chu vi hình tròn bằng công thức C = r × 2 × 3,14.<br>Bước 2: Nhân chu vi với 100 vòng.',
+                                solution: 'Chu vi bánh xe: 0,35 × 2 × 3,14 = 2,198 (m).<br>Quãng đường đi được: 2,198 × 100 = 219,8 (m).<br>Đáp số: 219,8 m. Xuất sắc!'
+                            },
+                            {
+                                id: 49, layout: 'word', level: 'Nâng cao', tag: 'Diện tích hình tròn & Phần còn lại',
+                                prompt: 'Ở giữa một sân trường hình chữ nhật có chiều dài 25 m, chiều rộng 16 m, người ta xây một bồn hoa hình tròn có đường kính 8 m. Tính diện tích phần sân còn lại sau khi xây bồn hoa. (Lấy π = 3,14)',
+                                unit: 'm²', inputLabel: 'Đáp số:', answer: 349.76, displayAnswer: '349,76',
+                                svg: `<svg viewBox="0 0 320 185" class="w-full max-w-xs mx-auto" role="img" aria-label="Sân hình chữ nhật 25m x 16m có bồn hoa tròn đường kính 8m"><rect x="35" y="22" width="250" height="130" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="3"/><circle cx="160" cy="87" r="34" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><line x1="126" y1="87" x2="194" y2="87" stroke="#b45309" stroke-width="2" stroke-dasharray="4,3"/><text x="160" y="81" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">d = 8 m</text><text x="160" y="172" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Dài: 25 m</text><text x="20" y="92" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800" transform="rotate(-90 20 92)">Rộng: 16 m</text></svg>`,
+                                guidance: 'Bước 1: Tính diện tích sân trường hình chữ nhật.<br>Bước 2: Tìm bán kính bồn hoa (bằng một nửa đường kính), rồi tính diện tích bồn hoa hình tròn.<br>Bước 3: Lấy diện tích sân trừ đi diện tích bồn hoa.',
+                                solution: 'Diện tích sân trường: 25 × 16 = 400 (m²).<br>Bán kính bồn hoa: 8 : 2 = 4 (m).<br>Diện tích bồn hoa: 4 × 4 × 3,14 = 50,24 (m²).<br>Diện tích phần còn lại: 400 − 50,24 = 349,76 (m²).<br>Đáp số: 349,76 m². Quá giỏi!'
+                            },
+                            {
+                                id: 50, layout: 'word', level: 'Nâng cao', tag: 'Diện tích hình ghép',
+                                prompt: 'Một mảnh bìa gồm một hình chữ nhật có chiều dài 14 cm, chiều rộng 8 cm ghép với hai nửa hình tròn có đường kính bằng chiều rộng hình chữ nhật (như hình vẽ). Tính diện tích mảnh bìa đó. (Lấy π = 3,14)',
+                                unit: 'cm²', inputLabel: 'Đáp số:', answer: 162.24, displayAnswer: '162,24',
+                                svg: `<svg viewBox="0 0 340 175" class="w-full max-w-xs mx-auto" role="img" aria-label="Hình ghép chữ nhật 14cm x 8cm và hai nửa hình tròn đường kính 8cm"><path d="M 100,40 L 240,40 A 45,45 0 0 1 240,130 L 100,130 A 45,45 0 0 1 100,40 Z" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><line x1="100" y1="40" x2="100" y2="130" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/><line x1="240" y1="40" x2="240" y2="130" stroke="#64748b" stroke-width="2" stroke-dasharray="5,4"/><text x="170" y="30" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="800">14 cm</text><text x="170" y="90" text-anchor="middle" fill="#047857" font-size="13" font-weight="800">8 cm</text></svg>`,
+                                guidance: 'Hai nửa hình tròn có cùng đường kính ghép lại chính bằng một hình tròn hoàn chỉnh.<br>Bước 1: Tính diện tích hình chữ nhật.<br>Bước 2: Tìm bán kính rồi tính diện tích hình tròn ghép từ hai nửa hình tròn.<br>Bước 3: Cộng hai diện tích lại với nhau.',
+                                solution: 'Diện tích hình chữ nhật: 14 × 8 = 112 (cm²).<br>Hai nửa hình tròn ghép lại thành 1 hình tròn đường kính 8 cm (r = 4 cm).<br>Diện tích hình tròn đó: 4 × 4 × 3,14 = 50,24 (cm²).<br>Diện tích cả mảnh bìa: 112 + 50,24 = 162,24 (cm²).<br>Đáp số: 162,24 cm². Chúc mừng em!'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            if (typeof window.initOntapSubject === 'function') {
+                window.initOntapSubject(MATH_CONFIG);
+            }
+        });
+    </script>
+</body>
+
+</html>

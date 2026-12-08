@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0d9488">
+    <title>Ôn tập Công nghệ 5 Học kì 1 — EduRobot</title>
+    <meta name="description" content="Ôn tập Công nghệ lớp 5 Học kì 1 gồm 4 phần: Vai trò của công nghệ, Nhà sáng chế, Thiết kế sản phẩm công nghệ, Sử dụng điện thoại & Tủ lạnh (20 bài × 5 điểm = 100 điểm).">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] } } } };</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./js/core/firebase-config.js?v=2.8"></script>
+    <script src="./js/core/firebase-logic.js?v=2.9"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
+    <script src="./js/ontaphk1-core.js?v=1.0"></script>
+    <style>
+        * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        .olm-input { min-width: 140px; width: 180px; max-width: 320px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
+        .olm-input:focus { border-color: #0d9488; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15); outline: none; }
+        .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
+        .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
+        .tab-scroll::-webkit-scrollbar { height: 6px; }
+        .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    <span>←</span><span class="hidden sm:inline">6 Môn</span>
+                </a>
+                <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">⚙️ Công nghệ</span><span class="hidden sm:inline">⚙️ Công nghệ — Ôn tập HK1</span></h1>
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-teal-50 text-teal-800 border-teal-200">20 bài • 100đ</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-teal-50 text-teal-800 border-teal-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-teal-800">0/100</span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/20 câu</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
+                    <span class="text-sm">⏱️</span>
+                    <span id="header-timer" class="text-xs sm:text-sm font-black tabular-nums">00:00</span>
+                </div>
+                <span id="sync-status-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Chế độ khách
+                </span>
+                <div id="auth-logged-out">
+                    <button type="button" onclick="window.ontapOpenLoginModal()"
+                        class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] sm:text-sm shadow-md shadow-blue-200 transition-all active:scale-95 whitespace-nowrap">
+                        Đăng nhập
+                    </button>
+                </div>
+                <div id="auth-logged-in" class="hidden items-center gap-1.5 sm:gap-2">
+                    <div id="user-badge-box" class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                        <span id="user-badge-icon" class="text-sm">🎒</span>
+                        <div class="leading-tight max-w-[85px] sm:max-w-[180px]">
+                            <div id="user-badge-name" class="text-[11px] sm:text-xs font-black truncate">Học sinh</div>
+                            <div id="user-badge-meta" class="text-[9px] sm:text-[10px] font-bold text-emerald-700 truncate">Lớp 5/1</div>
+                        </div>
+                        <button type="button" onclick="window.ontapOpenClassPicker()" id="btn-change-class-inline" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Lớp</button>
+                    </div>
+                    <button type="button" onclick="window.ontapLogout()" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 font-bold text-[11px] sm:text-xs whitespace-nowrap">Đổi TK</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chuyển nhanh giữa 6 môn (cuộn cùng trang, không chiếm chiều cao cố định) -->
+    <div class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll" id="subject-switcher-bar"></div>
+    </div>
+
+    <div id="guest-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                <span>💡</span>
+                <span>Em đang làm ở chế độ <strong>Khách</strong>. <button type="button" onclick="window.ontapOpenLoginModal()" class="underline font-black text-blue-700">Đăng nhập tài khoản EduRobot</button> để lưu điểm và xếp hạng theo lớp!</span>
+            </div>
+            <a href="ontaphocky1.html" class="text-xs font-bold text-blue-700 hover:underline">← Trang chủ 6 môn</a>
+        </div>
+    </div>
+
+    <div id="part-tabs-bar" class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[54px] sm:top-[64px] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="part-tabs" class="tab-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-slate-800 uppercase tracking-wide">Tiến độ môn Công nghệ</span>
+                    <span id="overall-rank-tag" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chưa làm bài</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/20</strong></span>
+                    <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/20</strong></span>
+                    <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-teal-700">0/100</strong></span>
+                </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-teal-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <div id="part-container" class="space-y-5"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+            <p>© 2026 EduRobot — Ôn tập Công nghệ 5 Học kì 1</p>
+            <p>Phát triển bởi <strong class="text-blue-600">LÊ THÀNH LONG</strong> • 20 bài × 5 điểm = 100 điểm</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const CONGNGHE_CONFIG = {
+                subjectId: 'congnghe',
+                parts: [
+                    {
+                        id: 1,
+                        shortTitle: 'Phần 1: Vai trò công nghệ',
+                        title: 'Phần 1: Vai trò của công nghệ trong đời sống',
+                        subtitle: 'Nhận biết sản phẩm công nghệ và hiểu mặt tích cực, mặt trái khi sử dụng công nghệ.',
+                        exercises: [
+                            {
+                                id: 1, type: 'mcq', level: 'Cơ bản', tag: 'Sản phẩm công nghệ',
+                                prompt: 'Nhóm nào dưới đây gồm toàn các sản phẩm công nghệ do con người tạo ra?',
+                                options: [
+                                    { key: 'A', text: 'Đám mây, dòng sông, ngọn núi' },
+                                    { key: 'B', text: 'Tivi, tủ lạnh, điện thoại thông minh, máy giặt' },
+                                    { key: 'C', text: 'Cây cổ thụ, viên sỏi tự nhiên, ánh nắng' },
+                                    { key: 'D', text: 'Gió biển, nước mưa, đất sét' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Sản phẩm công nghệ là những đồ vật, thiết bị do con người sáng tạo và chế tạo để phục vụ đời sống.',
+                                solution: 'Đáp án đúng là B.<br>Tivi, tủ lạnh, điện thoại, máy giặt đều là sản phẩm công nghệ.'
+                            },
+                            {
+                                id: 2, type: 'mcq', level: 'Cơ bản', tag: 'Vai trò tích cực',
+                                prompt: 'Các sản phẩm công nghệ (như nồi cơm điện, máy giặt, máy tính) mang lại lợi ích gì cho con người?',
+                                options: [
+                                    { key: 'A', text: 'Giúp cuộc sống tiện nghi, tiết kiệm sức lao động, thời gian và hỗ trợ học tập, giao tiếp' },
+                                    { key: 'B', text: 'Làm mọi người không cần học tập nữa' },
+                                    { key: 'C', text: 'Gây mất nhiều thời gian làm việc nhà hơn' },
+                                    { key: 'D', text: 'Thay thế hoàn toàn không khí và nước uống' }
+                                ],
+                                answer: 'A', displayAnswer: 'A',
+                                guidance: 'Hãy nghĩ đến công việc nấu cơm, giặt quần áo hay tìm kiếm tài liệu học tập trước và sau khi có thiết bị hiện đại.',
+                                solution: 'Đáp án đúng là A.<br>Công nghệ nâng cao chất lượng cuộc sống và giảm nhẹ sức lao động.'
+                            },
+                            {
+                                id: 3, type: 'mcq', level: 'Vận dụng', tag: 'Tác hại khi lạm dụng',
+                                prompt: 'Việc lạm dụng thiết bị công nghệ (xem điện thoại, chơi trò chơi điện tử quá nhiều giờ mỗi ngày) có thể dẫn đến tác hại nào?',
+                                options: [
+                                    { key: 'A', text: 'Giúp mắt sáng khoẻ hơn' },
+                                    { key: 'B', text: 'Gây cận thị, mệt mỏi, ít vận động và giảm thời gian giao tiếp trực tiếp với gia đình' },
+                                    { key: 'C', text: 'Làm tăng chiều cao nhanh hơn' },
+                                    { key: 'D', text: 'Không gây bất kì ảnh hưởng nào' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Sử dụng màn hình điện tử quá lâu ảnh hưởng trực tiếp tới thị lực và sức khoẻ.',
+                                solution: 'Đáp án đúng là B.<br>Cần sử dụng thiết bị công nghệ hợp lí, có giờ giấc và cân đối với vận động ngoài trời.'
+                            },
+                            {
+                                id: 4, type: 'mcq', level: 'Vận dụng', tag: 'Bảo vệ môi trường công nghệ',
+                                prompt: 'Để hạn chế tác động xấu của công nghệ tới môi trường (như rác thải điện tử, khí thải, tốn điện), chúng ta nên làm gì?',
+                                options: [
+                                    { key: 'A', text: 'Vứt pin cũ và đồ điện hỏng chung với rác sinh hoạt' },
+                                    { key: 'B', text: 'Sử dụng tiết kiệm điện, tái chế hoặc thu gom pin hỏng đúng nơi quy định' },
+                                    { key: 'C', text: 'Bật điều hoà và đèn cả ngày dù không có người ở nhà' },
+                                    { key: 'D', text: 'Đốt các vỏ nhựa thiết bị điện tử ngoài vườn' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Pin cũ chứa kim loại nặng rất độc hại cho đất và nguồn nước nếu bỏ chung vào rác thường.',
+                                solution: 'Đáp án đúng là B.<br>Thu gom rác thải điện tử đúng quy định và dùng điện tiết kiệm góp phần bảo vệ môi trường.'
+                            },
+                            {
+                                id: 5, type: 'mcq', level: 'Nâng cao', tag: 'Ứng dụng công nghệ trong học tập',
+                                prompt: 'Cách sử dụng máy tính bảng hoặc điện thoại thông minh nào sau đây là phù hợp nhất với học sinh lớp 5?',
+                                options: [
+                                    { key: 'A', text: 'Dùng liên tục từ tối đến nửa đêm' },
+                                    { key: 'B', text: 'Học trực tuyến, tra cứu bài học theo thời gian quy định và nghỉ mắt sau mỗi 20–30 phút' },
+                                    { key: 'C', text: 'Vừa ăn cơm vừa xem video' },
+                                    { key: 'D', text: 'Chia sẻ mật khẩu tài khoản cho người lạ trên mạng' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Chọn thói quen vừa tận dụng lợi ích học tập vừa bảo vệ mắt và an toàn thông tin.',
+                                solution: 'Đáp án đúng là B.<br>Sử dụng công nghệ đúng mục đích, đúng thời lượng giúp học tốt và bảo vệ sức khoẻ.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        shortTitle: 'Phần 2: Nhà sáng chế',
+                        title: 'Phần 2: Nhà sáng chế và các phát minh tiêu biểu',
+                        subtitle: 'Tìm hiểu những nhà sáng chế nổi tiếng và phẩm chất cần có để tạo ra sản phẩm mới.',
+                        exercises: [
+                            {
+                                id: 6, type: 'mcq', level: 'Cơ bản', tag: 'Nhà sáng chế',
+                                prompt: 'Nhà sáng chế Giêm Oát (James Watt) nổi tiếng với phát minh vĩ đại nào góp phần mở ra cuộc cách mạng công nghiệp?',
+                                options: [
+                                    { key: 'A', text: 'Máy hơi nước' },
+                                    { key: 'B', text: 'Điện thoại di động' },
+                                    { key: 'C', text: 'Bóng đèn sợi đốt' },
+                                    { key: 'D', text: 'Máy bay chở khách' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Máy hơi nước)',
+                                guidance: 'Câu chuyện tuổi thơ của ông gắn với việc quan sát nắp ấm nước sôi bật lên bởi hơi nước.',
+                                solution: 'Đáp án đúng là A.<br>Giêm Oát cải tiến thành công máy hơi nước vào thế kỉ XVIII.'
+                            },
+                            {
+                                id: 7, type: 'mcq', level: 'Cơ bản', tag: 'Nhà sáng chế',
+                                prompt: 'Nhà sáng chế Tô-mát Ê-đi-xơn (Thomas Edison) đã có đóng góp nổi bật nào giúp thắp sáng thế giới ban đêm?',
+                                options: [
+                                    { key: 'A', text: 'Tàu thuỷ chạy bằng buồm' },
+                                    { key: 'B', text: 'Chế tạo thành công bóng đèn sợi đốt sử dụng lâu dài và hệ thống điện chiếu sáng' },
+                                    { key: 'C', text: 'Phát minh ra xe đạp hai bánh' },
+                                    { key: 'D', text: 'Tìm ra ra-đi-ô' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Ông đã thử nghiệm hàng nghìn vật liệu làm dây tóc trước khi tạo ra chiếc đèn điện thắp sáng bền bỉ.',
+                                solution: 'Đáp án đúng là B.<br>Tô-mát Ê-đi-xơn là nhà sáng chế lỗi lạc gắn với phát minh bóng đèn sợi đốt và hơn 1 000 bằng sáng chế.'
+                            },
+                            {
+                                id: 8, type: 'mcq', level: 'Vận dụng', tag: 'Lịch sử điện thoại',
+                                prompt: 'Ai là nhà sáng chế đầu tiên được cấp bằng sáng chế cho chiếc điện thoại truyền giọng nói từ xa?',
+                                options: [
+                                    { key: 'A', text: 'A-lếch-xan-đơ Gra-ham Beo (Alexander Graham Bell)' },
+                                    { key: 'B', text: 'Anh em nhà Rai (Wright)' },
+                                    { key: 'C', text: 'Các Ben (Karl Benz)' },
+                                    { key: 'D', text: 'I-saắc Niu-tơn (Isaac Newton)' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Alexander Graham Bell)',
+                                guidance: 'Ông sáng chế ra điện thoại năm 1876 và nói câu đầu tiên qua dây dẫn tới người trợ lí.',
+                                solution: 'Đáp án đúng là A.<br>A-lếch-xan-đơ Gra-ham Beo là cha đẻ của chiếc điện thoại đầu tiên.'
+                            },
+                            {
+                                id: 9, type: 'mcq', level: 'Vận dụng', tag: 'Phẩm chất nhà sáng chế',
+                                prompt: 'Để trở thành một nhà sáng chế (hoặc tạo ra sản phẩm hữu ích), phẩm chất nào quan trọng nhất?',
+                                options: [
+                                    { key: 'A', text: 'Chỉ cần chép lại y hệt đồ vật của người khác' },
+                                    { key: 'B', text: 'Bỏ cuộc ngay khi thử nghiệm lần đầu thất bại' },
+                                    { key: 'C', text: 'Tò mò, ham học hỏi, giàu trí tưởng tượng, chăm chỉ quan sát và kiên trì vượt khó' },
+                                    { key: 'D', text: 'Không cần lắng nghe ý kiến góp ý của ai' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Các nhà sáng chế nổi tiếng đều trải qua rất nhiều lần thử nghiệm thất bại trước khi thành công.',
+                                solution: 'Đáp án đúng là C.<br>Óc quan sát, tư duy sáng tạo và lòng kiên trì là chìa khoá của mọi sáng chế.'
+                            },
+                            {
+                                id: 10, type: 'mcq', level: 'Nâng cao', tag: 'Phát minh máy bay',
+                                prompt: 'Hai anh em nhà Rai (Orville và Wilbur Wright) đã đi vào lịch sử nhân loại với sáng chế nào?',
+                                options: [
+                                    { key: 'A', text: 'Tàu ngầm' },
+                                    { key: 'B', text: 'Máy bay có động cơ đầu tiên bay thành công' },
+                                    { key: 'C', text: 'Ô tô chạy điện' },
+                                    { key: 'D', text: 'Tủ lạnh gia đình' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Máy bay)',
+                                guidance: 'Sáng chế này giúp hiện thực hoá ước mơ bay lên bầu trời của con người năm 1903.',
+                                solution: 'Đáp án đúng là B.<br>Anh em nhà Rai đã chế tạo và lái thành công chiếc máy bay có động cơ đầu tiên trên thế giới.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        shortTitle: 'Phần 3: Thiết kế sản phẩm',
+                        title: 'Phần 3: Tìm hiểu thiết kế sản phẩm công nghệ',
+                        subtitle: 'Nắm vững khái niệm thiết kế và các bước cơ bản để thiết kế một sản phẩm công nghệ đơn giản.',
+                        exercises: [
+                            {
+                                id: 11, type: 'mcq', level: 'Cơ bản', tag: 'Khái niệm thiết kế',
+                                prompt: 'Mục đích chính của việc "thiết kế" trước khi làm ra một sản phẩm là gì?',
+                                options: [
+                                    { key: 'A', text: 'Làm cho công việc lâu hơn' },
+                                    { key: 'B', text: 'Hình dung trước hình dáng, kích thước, vật liệu và cách làm để sản phẩm đạt yêu cầu, tránh lãng phí' },
+                                    { key: 'C', text: 'Để bỏ qua bước kiểm tra sản phẩm' },
+                                    { key: 'D', text: 'Chỉ để vẽ tranh trang trí tường' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Hãy nghĩ đến bản vẽ phác thảo trước khi cắt dán làm một chiếc hộp đựng bút hay mô hình.',
+                                solution: 'Đáp án đúng là B.<br>Thiết kế giúp xác định rõ cấu tạo, kích thước, vật liệu trước khi chế tạo sản phẩm.'
+                            },
+                            {
+                                id: 12, type: 'mcq', level: 'Cơ bản', tag: 'Quy trình thiết kế',
+                                prompt: 'Trình tự 4 bước cơ bản để thiết kế một sản phẩm công nghệ là gì?',
+                                options: [
+                                    { key: 'A', text: 'Làm sản phẩm mẫu → Hình thành ý tưởng → Vẽ phác thảo → Đánh giá' },
+                                    { key: 'B', text: 'Hình thành ý tưởng → Vẽ phác thảo và lựa chọn vật liệu → Làm sản phẩm mẫu → Đánh giá và hoàn thiện sản phẩm' },
+                                    { key: 'C', text: 'Đánh giá sản phẩm → Hình thành ý tưởng → Vẽ phác thảo → Làm mẫu' },
+                                    { key: 'D', text: 'Vẽ phác thảo → Đánh giá → Bỏ qua làm mẫu' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Mọi sản phẩm đều bắt đầu từ việc nghĩ ra ý tưởng, vẽ ra giấy, làm thử rồi mới kiểm tra chỉnh sửa.',
+                                solution: 'Đáp án đúng là B.<br>Quy trình chuẩn: (1) Hình thành ý tưởng → (2) Vẽ phác thảo sản phẩm → (3) Làm sản phẩm mẫu → (4) Đánh giá và hoàn thiện.'
+                            },
+                            {
+                                id: 13, type: 'mcq', level: 'Vận dụng', tag: 'Yêu cầu của sản phẩm',
+                                prompt: 'Khi thiết kế một chiếc hộp đựng bút tái chế từ chai nhựa, tiêu chí nào KHÔNG hợp lí?',
+                                options: [
+                                    { key: 'A', text: 'Đứng vững trên bàn và đựng vừa bút thước' },
+                                    { key: 'B', text: 'Mép cắt được bọc an toàn, không sắc nhọn làm đứt tay' },
+                                    { key: 'C', text: 'Làm thật sắc nhọn ở miệng hộp và dễ đổ ngã' },
+                                    { key: 'D', text: 'Trang trí đẹp mắt, tận dụng vật liệu dễ tìm' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Đọc kĩ câu hỏi tìm tiêu chí KHÔNG hợp lí (gây mất an toàn và bất tiện).',
+                                solution: 'Đáp án đúng là C.<br>Sản phẩm thiết kế cho học sinh phải đảm bảo chắc chắn, tiện dụng và an toàn.'
+                            },
+                            {
+                                id: 14, type: 'mcq', level: 'Vận dụng', tag: 'Đánh giá sản phẩm',
+                                prompt: 'Sau khi làm xong sản phẩm mẫu, nếu phát hiện sản phẩm chưa đạt yêu cầu (ví dụ bị nghiêng hoặc thiếu chắc chắn), ta cần làm gì?',
+                                options: [
+                                    { key: 'A', text: 'Vứt bỏ ngay và không làm nữa' },
+                                    { key: 'B', text: 'Tìm nguyên nhân và điều chỉnh, hoàn thiện lại bản thiết kế hoặc sản phẩm' },
+                                    { key: 'C', text: 'Giấu đi để không ai biết' },
+                                    { key: 'D', text: 'Không cần sửa chữa gì thêm' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Bước cuối cùng của quy trình thiết kế là "Đánh giá và hoàn thiện".',
+                                solution: 'Đáp án đúng là B.<br>Đánh giá sản phẩm mẫu giúp phát hiện điểm chưa tốt để kịp thời chỉnh sửa.'
+                            },
+                            {
+                                id: 15, type: 'text', level: 'Nâng cao', tag: 'Chuẩn bị thiết kế',
+                                prompt: 'Trong bước thiết kế trên giấy trước khi bắt tay vào cắt ghép, người ta thường vẽ hình dáng và ghi kích thước sản phẩm gọi là bản vẽ gì? (2 tiếng)',
+                                inputLabel: 'Bản vẽ:', placeholder: 'VD: phác ...',
+                                answer: 'phác thảo', acceptedAnswers: ['phác thảo', 'bản vẽ phác thảo', 'vẽ phác thảo'], displayAnswer: 'phác thảo',
+                                guidance: 'Tên gọi chỉ bản vẽ sơ bộ ban đầu bằng tay để minh hoạ ý tưởng (bắt đầu bằng chữ "ph...").',
+                                solution: 'Đáp án là: phác thảo (bản vẽ phác thảo).<br>Vẽ phác thảo giúp thể hiện trực quan hình dáng và các bộ phận của sản phẩm.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        shortTitle: 'Phần 4: Điện thoại & Tủ lạnh',
+                        title: 'Phần 4: Sử dụng điện thoại và tủ lạnh an toàn, hiệu quả',
+                        subtitle: 'Biết các số điện thoại khẩn cấp, quy tắc sử dụng điện thoại văn minh và bảo quản thực phẩm trong tủ lạnh.',
+                        exercises: [
+                            {
+                                id: 16, type: 'text', level: 'Cơ bản', tag: 'Số điện thoại khẩn cấp',
+                                prompt: 'Khi phát hiện có đám cháy xảy ra, em cần gọi ngay tới số điện thoại khẩn cấp của lực lượng Cảnh sát Phòng cháy chữa cháy và Cứu nạn cứu hộ là số nào?',
+                                inputLabel: 'Số khẩn cấp:', placeholder: 'Nhập 3 chữ số...',
+                                answer: '114', acceptedAnswers: ['114', 'số 114'], displayAnswer: '114',
+                                guidance: 'Hãy nhớ dãy số khẩn cấp quen thuộc của Việt Nam: Công an (113), Cứu hoả (...), Cấp cứu y tế (115), Tổng đài bảo vệ trẻ em (111).',
+                                solution: 'Số khẩn cấp cứu hoả là: 114.<br>Ghi nhớ: 113 (Công an), 114 (Cứu hoả), 115 (Cấp cứu), 111 (Bảo vệ trẻ em).'
+                            },
+                            {
+                                id: 17, type: 'text', level: 'Cơ bản', tag: 'Số điện thoại khẩn cấp',
+                                prompt: 'Số điện thoại đường dây nóng quốc gia tiếp nhận phản ánh và bảo vệ trẻ em là số nào?',
+                                inputLabel: 'Số tổng đài:', placeholder: 'Nhập 3 chữ số...',
+                                answer: '111', acceptedAnswers: ['111', 'số 111'], displayAnswer: '111',
+                                guidance: 'Số gồm 3 chữ số giống hệt nhau đứng trước 112, 113, 114, 115.',
+                                solution: 'Tổng đài quốc gia bảo vệ trẻ em là: 111 (miễn phí cước gọi, hoạt động 24/7).'
+                            },
+                            {
+                                id: 18, type: 'mcq', level: 'Vận dụng', tag: 'An toàn dùng điện thoại',
+                                prompt: 'Hành động nào sau đây GÂY NGUY HIỂM mất an toàn khi sử dụng điện thoại di động?',
+                                options: [
+                                    { key: 'A', text: 'Nghe điện thoại ở nơi yên tĩnh, nói năng lịch sự' },
+                                    { key: 'B', text: 'Vừa cắm sạc pin điện thoại vừa sử dụng (chơi game, gọi điện) hoặc đặt điện thoại dưới gối khi ngủ' },
+                                    { key: 'C', text: 'Dùng bộ sạc chính hãng và rút sạc khi pin đầy' },
+                                    { key: 'D', text: 'Lưu số điện thoại của bố mẹ để liên lạc khi cần' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Vừa sạc vừa dùng làm pin nóng quá mức, có nguy cơ cháy nổ hoặc rò điện rất nguy hiểm.',
+                                solution: 'Đáp án đúng là B.<br>Tuyệt đối không vừa sạc vừa sử dụng điện thoại.'
+                            },
+                            {
+                                id: 19, type: 'mcq', level: 'Vận dụng', tag: 'Sử dụng tủ lạnh đúng cách',
+                                prompt: 'Cách sắp xếp và sử dụng tủ lạnh nào sau đây là đúng và đảm bảo vệ sinh an toàn thực phẩm?',
+                                options: [
+                                    { key: 'A', text: 'Để thức ăn đang còn nóng hổi vào ngay ngăn mát tủ lạnh' },
+                                    { key: 'B', text: 'Để thịt cá sống chung không bọc kín với thức ăn đã nấu chín' },
+                                    { key: 'C', text: 'Bọc kín hoặc cho vào hộp có nắp, để nguội thức ăn chín rồi mới cất vào ngăn mát; phân loại riêng thực phẩm sống và chín' },
+                                    { key: 'D', text: 'Mở cửa tủ lạnh thật lâu để làm mát cả phòng bếp' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Thức ăn nóng làm tăng nhiệt độ tủ và tốn điện; thực phẩm sống dễ nhiễm khuẩn sang đồ ăn chín nếu không đậy kín.',
+                                solution: 'Đáp án đúng là C.<br>Phân loại thực phẩm sống – chín và đậy kín hộp giúp giữ tươi ngon, tránh lây nhiễm chéo và tiết kiệm điện.'
+                            },
+                            {
+                                id: 20, type: 'mcq', level: 'Nâng cao', tag: 'Các ngăn của tủ lạnh',
+                                prompt: 'Trong tủ lạnh gia đình, muốn bảo quản kem, đá viên hoặc cấp đông thịt cá tươi dùng trong nhiều ngày, ta đặt ở ngăn nào?',
+                                options: [
+                                    { key: 'A', text: 'Ngăn rau củ quả' },
+                                    { key: 'B', text: 'Ngăn đá (ngăn đông lạnh, nhiệt độ dưới 0 °C)' },
+                                    { key: 'C', text: 'Khay đựng trứng ở cánh cửa tủ' },
+                                    { key: 'D', text: 'Phía ngoài nóc tủ lạnh' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Ngăn đá)',
+                                guidance: 'Ngăn này có nhiệt độ âm giúp làm đông cứng nước và bảo quản thực phẩm lâu dài.',
+                                solution: 'Đáp án đúng là B.<br>Ngăn đá (ngăn đông) có nhiệt độ âm (thường khoảng −18 °C) dùng để làm đá và bảo quản đông lạnh.'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            if (typeof window.initOntapSubject === 'function') {
+                window.initOntapSubject(CONGNGHE_CONFIG);
+            }
+        });
+    </script>
+</body>
+
+</html>

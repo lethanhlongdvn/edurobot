@@ -47,7 +47,22 @@ if (fs.existsSync('js/data')) {
 }
 
 // Also copy students_data.json and other root JSON if needed
-const filesToCopy = ['students_data.json', 'manifest.json', 'favicon.svg', 'CNAME', 'robots.txt', '.nojekyll'];
+const filesToCopy = [
+    'ontaphocky1.html',
+    'ontap-toan.html',
+    'ontap-tiengviet.html',
+    'ontap-khoahoc.html',
+    'ontap-lichsu-diali.html',
+    'ontap-congnghe.html',
+    'ontap-tienganh.html',
+    'ontaptoanhk1.html',
+    'students_data.json',
+    'manifest.json',
+    'favicon.svg',
+    'CNAME',
+    'robots.txt',
+    '.nojekyll'
+];
 filesToCopy.forEach(file => {
     if (fs.existsSync(file)) {
         console.log(`Copying "${file}" to "dist/${file}"...`);

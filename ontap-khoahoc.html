@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <title>Ôn tập Khoa học 5 Học kì 1 — EduRobot</title>
+    <meta name="description" content="Ôn tập Khoa học lớp 5 Học kì 1 gồm 5 phần: Đất và bảo vệ đất, Hỗn hợp & Dung dịch, Biến đổi chất, Năng lượng & Điện (25 bài × 4 điểm = 100 điểm).">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Be Vietnam Pro', 'sans-serif'] } } } };</script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="./js/core/firebase-config.js?v=2.8"></script>
+    <script src="./js/core/firebase-logic.js?v=2.9"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
+    <script src="./js/ontaphk1-core.js?v=1.0"></script>
+    <style>
+        * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(5, 150, 105, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        .olm-input { min-width: 140px; width: 180px; max-width: 320px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
+        .olm-input:focus { border-color: #059669; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.15); outline: none; }
+        .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
+        .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
+        .tab-scroll::-webkit-scrollbar { height: 6px; }
+        .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    <span>←</span><span class="hidden sm:inline">6 Môn</span>
+                </a>
+                <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">🔬 Khoa học</span><span class="hidden sm:inline">🔬 Khoa học — Ôn tập HK1</span></h1>
+                <span class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-emerald-50 text-emerald-700 border-emerald-200">25 bài • 100đ</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-emerald-50 text-emerald-700 border-emerald-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-emerald-700">0/100</span>
+                    <span class="hidden sm:inline text-slate-300">|</span>
+                    <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/25 câu</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
+                    <span class="text-sm">⏱️</span>
+                    <span id="header-timer" class="text-xs sm:text-sm font-black tabular-nums">00:00</span>
+                </div>
+                <span id="sync-status-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span> Chế độ khách
+                </span>
+                <div id="auth-logged-out">
+                    <button type="button" onclick="window.ontapOpenLoginModal()"
+                        class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] sm:text-sm shadow-md shadow-blue-200 transition-all active:scale-95 whitespace-nowrap">
+                        Đăng nhập
+                    </button>
+                </div>
+                <div id="auth-logged-in" class="hidden items-center gap-1.5 sm:gap-2">
+                    <div id="user-badge-box" class="flex items-center gap-1.5 sm:gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl">
+                        <span id="user-badge-icon" class="text-sm">🎒</span>
+                        <div class="leading-tight max-w-[85px] sm:max-w-[180px]">
+                            <div id="user-badge-name" class="text-[11px] sm:text-xs font-black truncate">Học sinh</div>
+                            <div id="user-badge-meta" class="text-[9px] sm:text-[10px] font-bold text-emerald-700 truncate">Lớp 5/1</div>
+                        </div>
+                        <button type="button" onclick="window.ontapOpenClassPicker()" id="btn-change-class-inline" class="hidden px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Lớp</button>
+                    </div>
+                    <button type="button" onclick="window.ontapLogout()" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 border border-slate-200 font-bold text-[11px] sm:text-xs whitespace-nowrap">Đổi TK</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chuyển nhanh giữa 6 môn (cuộn cùng trang, không chiếm chiều cao cố định) -->
+    <div class="bg-slate-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto tab-scroll" id="subject-switcher-bar"></div>
+    </div>
+
+    <div id="guest-banner" class="bg-amber-50 border-b border-amber-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-amber-900 font-semibold">
+                <span>💡</span>
+                <span>Em đang làm ở chế độ <strong>Khách</strong>. <button type="button" onclick="window.ontapOpenLoginModal()" class="underline font-black text-blue-700">Đăng nhập tài khoản EduRobot</button> để lưu điểm và xếp hạng theo lớp!</span>
+            </div>
+            <a href="ontaphocky1.html" class="text-xs font-bold text-blue-700 hover:underline">← Trang chủ 6 môn</a>
+        </div>
+    </div>
+
+    <div id="part-tabs-bar" class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[54px] sm:top-[64px] z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="part-tabs" class="tab-scroll flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-black text-slate-800 uppercase tracking-wide">Tiến độ môn Khoa học</span>
+                    <span id="overall-rank-tag" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-600">Chưa làm bài</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-600">
+                    <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/25</strong></span>
+                    <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/25</strong></span>
+                    <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-emerald-600">0/100</strong></span>
+                </div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <div id="part-container" class="space-y-5"></div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-semibold">
+            <p>© 2026 EduRobot — Ôn tập Khoa học 5 Học kì 1</p>
+            <p>Phát triển bởi <strong class="text-blue-600">LÊ THÀNH LONG</strong> • 25 bài × 4 điểm = 100 điểm</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const KHOAHOC_CONFIG = {
+                subjectId: 'khoahoc',
+                parts: [
+                    {
+                        id: 1,
+                        shortTitle: 'Phần 1: Đất & Bảo vệ đất',
+                        title: 'Phần 1: Thành phần, vai trò của đất & Bảo vệ môi trường đất',
+                        subtitle: 'Ôn tập thành phần của đất, vai trò của đất với cây trồng, nguyên nhân ô nhiễm và biện pháp bảo vệ đất.',
+                        exercises: [
+                            {
+                                id: 1, type: 'mcq', level: 'Cơ bản', tag: 'Thành phần của đất',
+                                prompt: 'Những thành phần chính có trong đất gồm những gì?',
+                                options: [
+                                    { key: 'A', text: 'Chỉ có cát và sỏi đá' },
+                                    { key: 'B', text: 'Chất khoáng, mùn, không khí, nước và sinh vật sống trong đất' },
+                                    { key: 'C', text: 'Chỉ có nước và chất khoáng' },
+                                    { key: 'D', text: 'Nhựa, kim loại và lá cây khô' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nhớ lại thí nghiệm tìm hiểu thành phần của đất (bỏ mẫu đất vào cốc nước thấy bọt khí nổi lên, lớp cát/sét lắng dưới, lớp váng mùn nổi trên).',
+                                solution: 'Đáp án đúng là B.<br>Đất gồm: chất khoáng, chất hữu cơ (mùn), không khí, nước và các sinh vật sống trong đất.'
+                            },
+                            {
+                                id: 2, type: 'mcq', level: 'Cơ bản', tag: 'Vai trò của đất',
+                                prompt: 'Đất có vai trò nào sau đây đối với cây trồng?',
+                                options: [
+                                    { key: 'A', text: 'Cung cấp ánh sáng cho cây quang hợp' },
+                                    { key: 'B', text: 'Giúp cây đứng vững, cung cấp nước, chất khoáng và không khí cho rễ cây' },
+                                    { key: 'C', text: 'Làm cây không cần tưới nước vẫn sống' },
+                                    { key: 'D', text: 'Chỉ dùng để trang trí cho khu vườn' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Hãy nghĩ đến chức năng của bộ rễ cắm sâu vào lòng đất đối với sự sống của cây xanh.',
+                                solution: 'Đáp án đúng là B.<br>Đất giữ cho cây đứng vững và cung cấp nước, chất khoáng (mùn), không khí cho rễ cây hô hấp và phát triển.'
+                            },
+                            {
+                                id: 3, type: 'mcq', level: 'Vận dụng', tag: 'Ô nhiễm đất',
+                                prompt: 'Hoạt động nào dưới đây gây ô nhiễm môi trường đất và làm đất bạc màu nhanh chóng?',
+                                options: [
+                                    { key: 'A', text: 'Bón phân hữu cơ ủ hoai mục hợp lí' },
+                                    { key: 'B', text: 'Trồng xen canh và luân canh cây trồng' },
+                                    { key: 'C', text: 'Lạm dụng thuốc bảo vệ thực vật, phân bón hoá học và xả rác thải nhựa bừa bãi' },
+                                    { key: 'D', text: 'Trồng cây gây rừng phủ xanh đồi trọc' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Tìm hành động đưa các chất độc hại, khó phân huỷ trực tiếp vào đất.',
+                                solution: 'Đáp án đúng là C.<br>Thuốc trừ sâu hoá học quá mức và rác thải khó phân huỷ gây ô nhiễm đất nghiêm trọng.'
+                            },
+                            {
+                                id: 4, type: 'mcq', level: 'Vận dụng', tag: 'Chống xói mòn đất',
+                                prompt: 'Ở vùng đồi núi dốc, người dân thường làm ruộng bậc thang chủ yếu để làm gì?',
+                                options: [
+                                    { key: 'A', text: 'Để tăng tốc độ dòng chảy của nước mưa' },
+                                    { key: 'B', text: 'Hạn chế rửa trôi, chống xói mòn đất và giữ nước tưới cho cây trồng' },
+                                    { key: 'C', text: 'Để chặt bỏ hết cây rừng' },
+                                    { key: 'D', text: 'Để dễ dàng xả nước thải' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nước mưa chảy thẳng từ đỉnh dốc xuống dễ cuốn trôi lớp đất màu mỡ. Các bậc thang giúp giữ nước lại.',
+                                solution: 'Đáp án đúng là B.<br>Ruộng bậc thang làm giảm độ dốc, giữ nước và ngăn chặn hiện tượng xói mòn, sạt lở đất.'
+                            },
+                            {
+                                id: 5, type: 'text', level: 'Nâng cao', tag: 'Thành phần dinh dưỡng của đất',
+                                prompt: 'Thành phần nào trong đất được hình thành từ xác động vật, thực vật phân huỷ và cung cấp nhiều chất dinh dưỡng cho cây?',
+                                inputLabel: 'Tên thành phần (1 tiếng):', placeholder: 'Nhập tên...',
+                                answer: 'mùn', acceptedAnswers: ['mùn', 'chất mùn'], displayAnswer: 'mùn',
+                                guidance: 'Thành phần này có màu sẫm, nhẹ, thường nổi lên khi khuấy đất vào nước (gồm 1 chữ cái đầu là m).',
+                                solution: 'Đáp án là: mùn (hoặc chất mùn).<br>Đất nhiều mùn thì tơi xốp và rất màu mỡ.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        shortTitle: 'Phần 2: Hỗn hợp & Dung dịch',
+                        title: 'Phần 2: Hỗn hợp và Dung dịch',
+                        subtitle: 'Phân biệt hỗn hợp và dung dịch, biết cách tách một số chất ra khỏi hỗn hợp.',
+                        exercises: [
+                            {
+                                id: 6, type: 'mcq', level: 'Cơ bản', tag: 'Khái niệm hỗn hợp',
+                                prompt: 'Trường hợp nào sau đây là một hỗn hợp (chưa tạo thành dung dịch)?',
+                                options: [
+                                    { key: 'A', text: 'Nước muối hoà tan hoàn toàn' },
+                                    { key: 'B', text: 'Nước đường khuấy tan đều' },
+                                    { key: 'C', text: 'Hạt đậu đen trộn với hạt gạo' },
+                                    { key: 'D', text: 'Nước chanh pha đường tan hết' }
+                                ],
+                                answer: 'C', displayAnswer: 'C (Hạt đậu đen trộn với hạt gạo)',
+                                guidance: 'Dung dịch là hỗn hợp chất lỏng với chất rắn hoà tan hoàn toàn (hoặc chất lỏng hoà tan với nhau) đồng nhất; còn hai chất rắn trộn với nhau vẫn giữ nguyên tính chất riêng.',
+                                solution: 'Đáp án đúng là C.<br>Đậu đen và gạo trộn lẫn tạo thành hỗn hợp mà ta vẫn nhìn rõ và tách riêng từng loại dễ dàng.'
+                            },
+                            {
+                                id: 7, type: 'mcq', level: 'Cơ bản', tag: 'Dung dịch',
+                                prompt: 'Điều kiện để tạo thành một dung dịch là gì?',
+                                options: [
+                                    { key: 'A', text: 'Trộn hai chất rắn không tan vào nhau' },
+                                    { key: 'B', text: 'Trộn chất lỏng với chất rắn hoà tan được vào chất lỏng đó (hoặc các chất lỏng hoà tan hoàn toàn vào nhau)' },
+                                    { key: 'C', text: 'Cho cát vào nước rồi để lắng' },
+                                    { key: 'D', text: 'Đổ dầu ăn vào nước và lắc mạnh' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Cát hay dầu ăn đều không tan trong nước nên không tạo ra dung dịch.',
+                                solution: 'Đáp án đúng là B.<br>Dung dịch là hỗn hợp đồng nhất do chất tan hoà tan hoàn toàn trong dung môi.'
+                            },
+                            {
+                                id: 8, type: 'mcq', level: 'Vận dụng', tag: 'Tách chất',
+                                prompt: 'Để tách cát lẫn trong nước, phương pháp nào đơn giản và hiệu quả nhất?',
+                                options: [
+                                    { key: 'A', text: 'Dùng nam châm hút' },
+                                    { key: 'B', text: 'Lọc bằng phễu có giấy lọc (hoặc để lắng rồi gạn)' },
+                                    { key: 'C', text: 'Bỏ thêm đường vào khuấy đều' },
+                                    { key: 'D', text: 'Cho vào tủ lạnh' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Cát không tan trong nước và có kích thước hạt lớn hơn lỗ giấy lọc.',
+                                solution: 'Đáp án đúng là B.<br>Khi rót hỗn hợp qua giấy lọc, nước chảy xuống cốc còn cát bị giữ lại trên giấy lọc.'
+                            },
+                            {
+                                id: 9, type: 'mcq', level: 'Vận dụng', tag: 'Tách muối từ nước biển',
+                                prompt: 'Diêm dân ở vùng biển thu được muối ăn từ nước biển bằng cách nào?',
+                                options: [
+                                    { key: 'A', text: 'Lọc nước biển qua rây' },
+                                    { key: 'B', text: 'Phơi nước biển dưới ánh nắng mặt trời để nước bay hơi hết, còn lại muối kết tinh' },
+                                    { key: 'C', text: 'Làm lạnh nước biển thành đá' },
+                                    { key: 'D', text: 'Dùng nam châm tách muối' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Muối hoà tan trong nước nên đi qua được giấy lọc; nhưng khi nước bay hơi thì muối không bay hơi theo.',
+                                solution: 'Đáp án đúng là B.<br>Phương pháp làm bay hơi nước (chưng cất/phơi nắng) giúp tách chất rắn đã hoà tan ra khỏi dung dịch.'
+                            },
+                            {
+                                id: 10, type: 'text', level: 'Nâng cao', tag: 'Tách mạt sắt',
+                                prompt: 'Để tách nhanh các mạt sắt (vụn sắt) bị trộn lẫn trong cát khô, em nên dùng dụng cụ gì?',
+                                inputLabel: 'Tên dụng cụ:', placeholder: 'Nhập tên dụng cụ...',
+                                answer: 'nam châm', acceptedAnswers: ['nam châm', 'cục nam châm'], displayAnswer: 'nam châm',
+                                guidance: 'Dụng cụ này có từ tính, hút được sắt và thép nhưng không hút được cát.',
+                                solution: 'Đáp án là: nam châm.<br>Nam châm hút toàn bộ mạt sắt ra khỏi hỗn hợp cát rất nhanh chóng.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        shortTitle: 'Phần 3: Biến đổi chất',
+                        title: 'Phần 3: Sự biến đổi trạng thái và biến đổi hoá học của chất',
+                        subtitle: 'Phân biệt biến đổi trạng thái (rắn – lỏng – khí) và sự biến đổi hoá học tạo thành chất mới.',
+                        exercises: [
+                            {
+                                id: 11, type: 'mcq', level: 'Cơ bản', tag: 'Biến đổi trạng thái',
+                                prompt: 'Quá trình nước đá để ở nhiệt độ phòng tan dần thành nước lỏng là hiện tượng gì?',
+                                options: [
+                                    { key: 'A', text: 'Biến đổi hoá học tạo chất mới' },
+                                    { key: 'B', text: 'Sự biến đổi trạng thái từ thể rắn sang thể lỏng (nóng chảy)' },
+                                    { key: 'C', text: 'Sự ngưng tụ hơi nước' },
+                                    { key: 'D', text: 'Sự cháy' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nước đá tan ra vẫn là nước, không tạo ra chất khác.',
+                                solution: 'Đáp án đúng là B.<br>Đây là sự chuyển thể (nóng chảy) từ rắn sang lỏng, bản chất của nước không đổi.'
+                            },
+                            {
+                                id: 12, type: 'mcq', level: 'Cơ bản', tag: 'Biến đổi hoá học',
+                                prompt: 'Hiện tượng nào sau đây là sự biến đổi hoá học (tạo thành chất mới)?',
+                                options: [
+                                    { key: 'A', text: 'Xé tờ giấy thành nhiều mảnh nhỏ' },
+                                    { key: 'B', text: 'Đun nước sôi bốc hơi' },
+                                    { key: 'C', text: 'Đốt tờ giấy cháy thành tro và khói' },
+                                    { key: 'D', text: 'Hoà tan đường vào nước ấm' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Biến đổi hoá học là sự biến đổi từ chất này thành chất khác có tính chất hoàn toàn mới.',
+                                solution: 'Đáp án đúng là C.<br>Giấy bị đốt cháy tạo ra tro, khí các-bô-níc và hơi nước — không còn là giấy ban đầu.'
+                            },
+                            {
+                                id: 13, type: 'mcq', level: 'Vận dụng', tag: 'Biến đổi hoá học trong đời sống',
+                                prompt: 'Chiếc đinh sắt mới để lâu ngoài không khí ẩm bị phủ một lớp gỉ màu nâu đỏ, giòn và dễ vỡ. Hiện tượng này thuộc loại nào?',
+                                options: [
+                                    { key: 'A', text: 'Biến đổi trạng thái của sắt' },
+                                    { key: 'B', text: 'Biến đổi hoá học vì sắt đã biến đổi thành gỉ sắt' },
+                                    { key: 'C', text: 'Hoà tan sắt vào nước' },
+                                    { key: 'D', text: 'Làm sạch bề mặt sắt' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Lớp gỉ sắt màu nâu đỏ không còn độ cứng và độ dẻo như kim loại sắt ban đầu.',
+                                solution: 'Đáp án đúng là B.<br>Sắt tác dụng với ô-xi và hơi nước trong không khí tạo thành chất mới là gỉ sắt.'
+                            },
+                            {
+                                id: 14, type: 'mcq', level: 'Vận dụng', tag: 'Chứng minh biến đổi hoá học',
+                                prompt: 'Khi nhỏ giấm ăn vào vỏ trứng (hoặc đá vôi), ta thấy có bọt khí sủi lên. Điều đó chứng tỏ điều gì?',
+                                options: [
+                                    { key: 'A', text: 'Vỏ trứng chỉ bị ướt bề mặt' },
+                                    { key: 'B', text: 'Đã có sự biến đổi hoá học sinh ra chất khí mới' },
+                                    { key: 'C', text: 'Giấm đang đông đặc lại' },
+                                    { key: 'D', text: 'Không có biến đổi nào xảy ra' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Sự xuất hiện bọt khí, đổi màu hay có chất kết tủa mới là dấu hiệu nhận biết sự biến đổi hoá học.',
+                                solution: 'Đáp án đúng là B.<br>A-xít trong giấm tác dụng với đá vôi trong vỏ trứng tạo ra chất khí mới (khí các-bô-níc) sủi bọt.'
+                            },
+                            {
+                                id: 15, type: 'mcq', level: 'Nâng cao', tag: 'Nhận biết biến đổi hoá học',
+                                prompt: 'Khi đun đường trên ngọn lửa nhỏ một lúc lâu, đường nóng chảy rồi chuyển sang màu nâu sẫm và có mùi thơm/khét (làm nước hàng). Giai đoạn chuyển sang màu nâu sẫm có mùi khác biệt là:',
+                                options: [
+                                    { key: 'A', text: 'Biến đổi hoá học' },
+                                    { key: 'B', text: 'Chỉ là sự bay hơi' },
+                                    { key: 'C', text: 'Chỉ là sự đông đặc' },
+                                    { key: 'D', text: 'Sự trộn lẫn hỗn hợp' }
+                                ],
+                                answer: 'A', displayAnswer: 'A (Biến đổi hoá học)',
+                                guidance: 'Đường trắng ngọt ban đầu đã chuyển thành chất khác có màu nâu sẫm và vị đắng/mùi thơm đặc trưng.',
+                                solution: 'Đáp án đúng là A.<br>Dưới tác dụng của nhiệt cao, đường đã biến đổi hoá học thành caramen (hoặc than nếu cháy khét).'
+                            }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        shortTitle: 'Phần 4: Các nguồn năng lượng',
+                        title: 'Phần 4: Năng lượng chất đốt, Mặt Trời, Gió và Nước chảy',
+                        subtitle: 'Hiểu về các nguồn năng lượng phổ biến và cách sử dụng an toàn, tiết kiệm năng lượng.',
+                        exercises: [
+                            {
+                                id: 16, type: 'mcq', level: 'Cơ bản', tag: 'Năng lượng tái tạo',
+                                prompt: 'Nhóm nào dưới đây gồm toàn các nguồn năng lượng sạch, có thể tái tạo trong tự nhiên?',
+                                options: [
+                                    { key: 'A', text: 'Than đá, dầu mỏ, khí tự nhiên' },
+                                    { key: 'B', text: 'Năng lượng mặt trời, năng lượng gió, năng lượng nước chảy' },
+                                    { key: 'C', text: 'Xăng, dầu hoả, than củi' },
+                                    { key: 'D', text: 'Khí ga, dầu đi-ê-zen, than đá' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Than đá, xăng, dầu mỏ là nhiên liệu hoá thạch sẽ dần cạn kiệt và thải nhiều khí độc khi đốt.',
+                                solution: 'Đáp án đúng là B.<br>Mặt Trời, gió và nước chảy là các nguồn năng lượng sạch, thân thiện với môi trường.'
+                            },
+                            {
+                                id: 17, type: 'mcq', level: 'Cơ bản', tag: 'Năng lượng mặt trời',
+                                prompt: 'Con người sử dụng năng lượng mặt trời vào những việc nào sau đây?',
+                                options: [
+                                    { key: 'A', text: 'Phơi thóc, làm muối, đun nóng nước và tạo ra điện bằng pin mặt trời' },
+                                    { key: 'B', text: 'Chỉ để chạy động cơ xăng ô tô' },
+                                    { key: 'C', text: 'Để làm đóng băng nước trong tủ lạnh' },
+                                    { key: 'D', text: 'Để đốt cháy than đá dưới lòng đất' }
+                                ],
+                                answer: 'A', displayAnswer: 'A',
+                                guidance: 'Ánh sáng và nhiệt từ Mặt Trời giúp làm khô nông sản, làm nóng nước và sản xuất điện.',
+                                solution: 'Đáp án đúng là A.<br>Năng lượng mặt trời được ứng dụng rất rộng rãi: phơi khô, làm muối, máy nước nóng năng lượng mặt trời và pin mặt trời.'
+                            },
+                            {
+                                id: 18, type: 'mcq', level: 'Vận dụng', tag: 'Năng lượng nước chảy & gió',
+                                prompt: 'Trong nhà máy thuỷ điện, dạng năng lượng tự nhiên nào làm quay tua-bin của máy phát điện?',
+                                options: [
+                                    { key: 'A', text: 'Năng lượng gió' },
+                                    { key: 'B', text: 'Năng lượng nước chảy từ trên cao xuống' },
+                                    { key: 'C', text: 'Năng lượng chất đốt' },
+                                    { key: 'D', text: 'Năng lượng âm thanh' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Chú ý từ "thuỷ" nghĩa là nước (đập thuỷ điện tích nước trên cao rồi xả xuống tua-bin).',
+                                solution: 'Đáp án đúng là B.<br>Nhà máy thuỷ điện sử dụng năng lượng nước chảy từ trên cao làm quay tua-bin phát ra điện.'
+                            },
+                            {
+                                id: 19, type: 'mcq', level: 'Vận dụng', tag: 'An toàn chất đốt',
+                                prompt: 'Biện pháp nào giúp phòng tránh cháy nổ và ngộ độc khí khi sử dụng bếp ga hoặc bếp than trong gia đình?',
+                                options: [
+                                    { key: 'A', text: 'Đóng kín hết cửa khi đốt bếp than tổ ong trong phòng ngủ' },
+                                    { key: 'B', text: 'Để bật lửa và giấy báo ngay sát bình ga' },
+                                    { key: 'C', text: 'Khoá van bình ga sau khi nấu, đặt bếp nơi thoáng khí và kiểm tra ống dẫn ga thường xuyên' },
+                                    { key: 'D', text: 'Bật công tắc điện ngay khi ngửi thấy mùi khí ga rò rỉ' }
+                                ],
+                                answer: 'C', displayAnswer: 'C',
+                                guidance: 'Đốt than trong phòng kín gây ngộ độc khí CO rất nguy hiểm; bật công tắc điện khi rò ga có thể phát sinh tia lửa điện gây nổ.',
+                                solution: 'Đáp án đúng là C.<br>Luôn khoá van bình ga sau khi dùng và giữ nhà bếp thông thoáng để đảm bảo an toàn.'
+                            },
+                            {
+                                id: 20, type: 'text', level: 'Nâng cao', tag: 'Tiết kiệm năng lượng',
+                                prompt: 'Khi rời khỏi phòng học mà không còn ai bên trong, việc đầu tiên chúng ta cần làm với quạt và bóng đèn để tiết kiệm năng lượng là gì? (Điền 1 động từ 1 tiếng)',
+                                inputLabel: 'Động từ cần điền:', placeholder: 'Nhập 1 từ...',
+                                answer: 'tắt', acceptedAnswers: ['tắt'], displayAnswer: 'tắt',
+                                guidance: 'Hành động ngắt nguồn điện cấp cho thiết bị khi không sử dụng.',
+                                solution: 'Đáp án là: tắt.<br>Tắt các thiết bị điện khi không sử dụng là thói quen tiết kiệm năng lượng hiệu quả nhất.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        shortTitle: 'Phần 5: Năng lượng điện',
+                        title: 'Phần 5: Năng lượng điện, Mạch điện đơn giản & An toàn điện',
+                        subtitle: 'Nhận biết vật dẫn điện – vật cách điện, cấu tạo mạch điện thắp sáng và quy tắc an toàn khi dùng điện.',
+                        exercises: [
+                            {
+                                id: 21, type: 'mcq', level: 'Cơ bản', tag: 'Mạch điện đơn giản',
+                                prompt: 'Một mạch điện thắp sáng đơn giản gồm những bộ phận cơ bản nào?',
+                                options: [
+                                    { key: 'A', text: 'Pin (nguồn điện), dây dẫn điện, bóng đèn và công tắc (nếu có)' },
+                                    { key: 'B', text: 'Chỉ cần một sợi dây nhựa và bóng đèn' },
+                                    { key: 'C', text: 'Pin và thanh gỗ khô' },
+                                    { key: 'D', text: 'Bóng đèn và thước kẻ nhựa' }
+                                ],
+                                answer: 'A', displayAnswer: 'A',
+                                guidance: 'Để bóng đèn sáng được cần có nguồn cung cấp điện, vật tiêu thụ điện và đường dây khép kín.',
+                                solution: 'Đáp án đúng là A.<br>Khi đóng công tắc tạo thành mạch kín nối hai cực của pin qua bóng đèn thì đèn sẽ phát sáng.'
+                            },
+                            {
+                                id: 22, type: 'mcq', level: 'Cơ bản', tag: 'Vật dẫn điện và cách điện',
+                                prompt: 'Nhóm vật liệu nào sau đây toàn là vật dẫn điện?',
+                                options: [
+                                    { key: 'A', text: 'Nhựa, cao su, thuỷ tinh' },
+                                    { key: 'B', text: 'Đồng, nhôm, sắt' },
+                                    { key: 'C', text: 'Gỗ khô, giấy, sứ' },
+                                    { key: 'D', text: 'Vải khô, nhựa, đồng' }
+                                ],
+                                answer: 'B', displayAnswer: 'B (Đồng, nhôm, sắt)',
+                                guidance: 'Các kim loại là chất dẫn điện tốt; nhựa, cao su, gỗ khô, sứ là chất cách điện.',
+                                solution: 'Đáp án đúng là B.<br>Đồng, nhôm, sắt đều là kim loại dẫn điện tốt (đồng thường dùng làm lõi dây điện).'
+                            },
+                            {
+                                id: 23, type: 'mcq', level: 'Vận dụng', tag: 'Cấu tạo dây điện',
+                                prompt: 'Vì sao dây điện thường có lõi bằng đồng hoặc nhôm nhưng bên ngoài lại bọc lớp vỏ nhựa hoặc cao su?',
+                                options: [
+                                    { key: 'A', text: 'Để cho dây điện nặng hơn' },
+                                    { key: 'B', text: 'Lõi kim loại dẫn điện, còn vỏ nhựa cách điện để bảo vệ an toàn cho người sử dụng' },
+                                    { key: 'C', text: 'Vì nhựa dẫn điện tốt hơn đồng' },
+                                    { key: 'D', text: 'Chỉ để trang trí nhiều màu sắc' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Kết hợp kiến thức về tính dẫn điện của kim loại và tính cách điện của nhựa/cao su.',
+                                solution: 'Đáp án đúng là B.<br>Lõi đồng dẫn điện bên trong, vỏ nhựa cách điện bên ngoài giúp ngăn ngừa giật điện.'
+                            },
+                            {
+                                id: 24, type: 'mcq', level: 'Vận dụng', tag: 'An toàn điện',
+                                prompt: 'Hành động nào sau đây CỰC KÌ NGUY HIỂM và tuyệt đối không được làm để phòng tránh điện giật?',
+                                options: [
+                                    { key: 'A', text: 'Rút phích cắm bằng cách cầm vào phần vỏ nhựa cách điện' },
+                                    { key: 'B', text: 'Dùng tay ướt chạm vào ổ cắm hoặc chọc vật kim loại vào lỗ ổ cắm điện' },
+                                    { key: 'C', text: 'Báo cho người lớn khi thấy dây điện bị hở, đứt' },
+                                    { key: 'D', text: 'Không thả diều gần đường dây điện cao thế' }
+                                ],
+                                answer: 'B', displayAnswer: 'B',
+                                guidance: 'Nước có chứa khoáng chất và kim loại đều dẫn điện rất mạnh.',
+                                solution: 'Đáp án đúng là B.<br>Không bao giờ chạm tay ướt vào thiết bị điện hay đưa vật kim loại vào ổ cắm.'
+                            },
+                            {
+                                id: 25, type: 'text', level: 'Nâng cao', tag: 'Đóng ngắt mạch điện',
+                                prompt: 'Trong một mạch điện thắp sáng đơn giản dùng pin, bộ phận nào giúp đóng mạch hoặc ngắt mạch điện một cách thuận tiện?',
+                                inputLabel: 'Tên bộ phận:', placeholder: 'Nhập 2 tiếng...',
+                                answer: 'công tắc', acceptedAnswers: ['công tắc', 'cái công tắc'], displayAnswer: 'công tắc',
+                                guidance: 'Bộ phận quen thuộc gắn trên tường hoặc trên mạch điện thí nghiệm để bật/tắt đèn.',
+                                solution: 'Đáp án là: công tắc.<br>Khi đóng công tắc mạch điện kín đèn sáng; khi mở công tắc mạch hở đèn tắt.'
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            if (typeof window.initOntapSubject === 'function') {
+                window.initOntapSubject(KHOAHOC_CONFIG);
+            }
+        });
+    </script>
+</body>
+
+</html>
