@@ -8,6 +8,42 @@ import { loginTeacher, loginStudent, registerUser, sendPasswordReset } from './a
 // Bind globals for HTML event handlers
 window.togglePasswordVisibility = togglePasswordVisibility;
 
+let isAuthActionInProgress = false;
+
+function escapeAuthText(str) {
+    if (typeof window !== 'undefined' && typeof window.escapeHTML === 'function') {
+        return window.escapeHTML(str);
+    }
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+window.handleSwitchAccount = async function() {
+    if (typeof window.clearAuthStorage === 'function') {
+        window.clearAuthStorage({ clearLastUsername: true });
+    }
+    try {
+        if (window.firebase && typeof firebase.auth === 'function') {
+            await firebase.auth().signOut();
+        }
+    } catch (e) {
+        console.warn('Switch account sign out failed:', e);
+    }
+    const banner = document.getElementById('already-logged-in-banner');
+    const loginForm = document.getElementById('form-login');
+    const usernameInput = document.getElementById('login-student-username');
+    if (banner) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+    }
+    if (loginForm) loginForm.classList.remove('hidden');
+    if (usernameInput) usernameInput.value = '';
+};
+
 /**
  * Tab Switching
  */
@@ -101,6 +137,7 @@ window.handleLogin = async function(event) {
     const btn = document.getElementById('btn-login');
     const originalText = btn.textContent;
     
+    isAuthActionInProgress = true;
     btn.disabled = true;
     btn.textContent = 'Đang đăng nhập...';
     clearErrors('login-general-error');
@@ -109,22 +146,23 @@ window.handleLogin = async function(event) {
         if (window.currentLoginMode === 'teacher') {
             const email = document.getElementById('login-email').value.trim();
             const pass = document.getElementById('login-password').value;
-            const user = await loginTeacher(email, pass);
+            await loginTeacher(email, pass);
             
             // Fetch role again to be absolutely sure for redirection
             const role = localStorage.getItem('userRole');
             if (role === 'admin') {
-                window.location.href = 'admin.html';
+                window.location.replace('admin.html');
             } else {
-                window.location.href = 'teacher.html'; // General teacher dashboard
+                window.location.replace('teacher.html'); // General teacher dashboard
             }
         } else {
             const user = document.getElementById('login-student-username').value.trim();
             const pass = document.getElementById('login-password').value;
             await loginStudent(user, pass);
-            window.location.href = '../index.html'; // Go back to student landing
+            window.location.replace('../index.html'); // Go back to student landing
         }
     } catch (e) {
+        isAuthActionInProgress = false;
         showError('login-general-error', e.message);
     } finally {
         btn.disabled = false;
@@ -135,6 +173,7 @@ window.handleLogin = async function(event) {
 window.handleRegister = async function(event) {
     if (event) event.preventDefault();
     const btn = document.getElementById('btn-register');
+    isAuthActionInProgress = true;
     btn.disabled = true;
     btn.textContent = 'Đang tạo tài khoản...';
     clearErrors('register-general-error');
@@ -151,15 +190,21 @@ window.handleRegister = async function(event) {
             email = document.getElementById('register-email').value;
         } else {
             const userElem = document.getElementById('register-username');
-            const user = userElem ? userElem.value : name.toLowerCase().replace(/s/g, ''); // default if missing
+            const user = userElem ? userElem.value : name.toLowerCase().replace(/\s+/g, ''); // default if missing
             email = generateStudentEmail(user);
             studentClass = document.getElementById('register-class') ? document.getElementById('register-class').value : '';
         }
 
         await registerUser({ email, password: pass, name, role, school, studentClass });
-        showToast('Đăng ký thành công!');
-        setTimeout(() => window.location.reload(), 1500);
+        if (role === 'student') {
+            showToast('Đăng ký thành công! Đang vào học...');
+            setTimeout(() => window.location.replace('../index.html'), 800);
+        } else {
+            isAuthActionInProgress = false;
+            showToast('Đăng ký thành công! Vui lòng chờ Admin duyệt tài khoản.');
+        }
     } catch (e) {
+        isAuthActionInProgress = false;
         showError('register-general-error', e.message);
     } finally {
         btn.disabled = false;
@@ -191,4 +236,57 @@ document.addEventListener('DOMContentLoaded', () => {
     // Explicitly set the UI to match the currentMode
     window.switchLoginMode('student'); // Force UI to match 'student' since the HTML defaults to student having the blue background
     window.selectRole('student');
+
+    // Pre-fill last student username if available
+    const usernameInput = document.getElementById('login-student-username');
+    const lastUsername = localStorage.getItem('edurobot_last_student_username');
+    if (usernameInput && !usernameInput.value && lastUsername) {
+        usernameInput.value = lastUsername;
+    }
+
+    // Auto-resume existing session when opening auth.html
+    if (window.firebase && typeof firebase.auth === 'function') {
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!user || isAuthActionInProgress) return;
+            if (urlParams.get('mode') === 'register' || urlParams.get('switch') === '1') return;
+
+            const profile = typeof window.resolveEduUserProfile === 'function'
+                ? await window.resolveEduUserProfile(user)
+                : null;
+            if (!profile || profile.offlineError || !profile.approved) return;
+
+            if (typeof window.syncAuthProfileToStorage === 'function') {
+                window.syncAuthProfileToStorage(profile);
+            }
+
+            const banner = document.getElementById('already-logged-in-banner');
+            const loginForm = document.getElementById('form-login');
+            const safeName = escapeAuthText(profile.name || 'Học sinh');
+
+            if (profile.role === 'student') {
+                if (banner) {
+                    banner.innerHTML = `
+                        <div class="flex items-center justify-between gap-3">
+                            <span>✅ Đang tự động vào học với tài khoản <strong>${safeName}</strong>...</span>
+                        </div>
+                    `;
+                    banner.classList.remove('hidden');
+                }
+                window.location.replace('../index.html');
+            } else if (['teacher', 'admin', 'teacher-admin'].includes(profile.role)) {
+                const targetUrl = profile.role === 'admin' ? 'admin.html' : 'teacher.html';
+                if (loginForm) loginForm.classList.add('hidden');
+                if (banner) {
+                    banner.innerHTML = `
+                        <p>Bạn đang đăng nhập với tài khoản <strong>${safeName}</strong>.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="${targetUrl}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all">Tiếp tục vào hệ thống</a>
+                            <button type="button" onclick="window.handleSwitchAccount()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-black uppercase tracking-wider transition-all">Đổi tài khoản</button>
+                        </div>
+                    `;
+                    banner.classList.remove('hidden');
+                }
+            }
+        });
+    }
 });

@@ -87,6 +87,9 @@ export async function checkLogin(emailId, passwordId, buttonId, showDashboard) {
 
         // Core login operation
         const loginOperation = (async () => {
+            if (typeof auth.setPersistence === 'function' && firebase?.auth?.Auth?.Persistence?.LOCAL) {
+                await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+            }
             const userCredential = await auth.signInWithEmailAndPassword(email, pass);
             const user = userCredential.user;
             const userDoc = await db.collection('users').doc(user.uid).get();

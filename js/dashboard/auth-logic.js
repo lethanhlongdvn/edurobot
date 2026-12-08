@@ -4,6 +4,23 @@
 
 import { getVietnameseError, generateStudentEmail } from './utils.js';
 
+async function ensureLocalPersistence() {
+    if (typeof window !== 'undefined' && typeof window.ensureLocalAuthPersistence === 'function') {
+        await window.ensureLocalAuthPersistence();
+        return;
+    }
+    if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function' && firebase.auth.Auth?.Persistence?.LOCAL) {
+        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    }
+}
+
+async function settleAuthPersistence(user) {
+    if (user && typeof user.getIdToken === 'function') {
+        await user.getIdToken().catch(() => {});
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+}
+
 /**
  * Login a teacher via Email/Password.
  */
@@ -11,7 +28,7 @@ export async function loginTeacher(email, password) {
     if (!email || !password) throw new Error("Vui lòng nhập đầy đủ email và mật khẩu.");
     try {
         // Set explicit persistence to LOCAL so user stays logged in after closing the browser
-        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        await ensureLocalPersistence();
         const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
         const user = userCredential.user;
         
@@ -26,7 +43,7 @@ export async function loginTeacher(email, password) {
         const role = userData.role;
         const isApproved = userData.approved === true;
         
-        if (role !== 'teacher' && role !== 'admin') {
+        if (role !== 'teacher' && role !== 'admin' && role !== 'teacher-admin') {
             await firebase.auth().signOut();
             throw new Error("Tài khoản không có quyền truy cập vùng giáo viên.");
         }
@@ -38,7 +55,10 @@ export async function loginTeacher(email, password) {
         
         localStorage.setItem('userRole', role);
         localStorage.setItem('teacherName', userData.displayName || userData.name || user.email);
-        localStorage.setItem('userApproved', 'true'); 
+        localStorage.setItem('userApproved', 'true');
+        localStorage.setItem('userEmail', user.email || email);
+        localStorage.setItem('eduMathUid', user.uid || '');
+        await settleAuthPersistence(user);
         return user;
     } catch (e) {
         throw new Error(getVietnameseError(e));
@@ -53,22 +73,58 @@ export async function loginStudent(username, password) {
     const email = generateStudentEmail(username);
     try {
         // Set explicit persistence to LOCAL so user stays logged in after closing the browser
-        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        await ensureLocalPersistence();
         const userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
         const user = userCredential.user;
 
-        // Fetch user metadata for name display
-        const doc = await firebase.firestore().collection('users').doc(user.uid).get();
-        if (doc.exists) {
-            const data = doc.data();
-            localStorage.setItem('eduMathName', data.name || data.displayName || username);
-            localStorage.setItem('eduMathSchool', data.school || "");
-            localStorage.setItem('eduMathClass', data.studentClass || "");
+        let profile = null;
+        if (typeof window !== 'undefined' && typeof window.resolveEduUserProfile === 'function') {
+            profile = await window.resolveEduUserProfile(user);
+        } else {
+            const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+            if (doc.exists) {
+                const data = doc.data();
+                profile = {
+                    role: data.role || 'student',
+                    approved: data.approved !== false,
+                    name: data.name || data.displayName || username,
+                    studentClass: data.studentClass || "",
+                    school: data.school || "",
+                    email: user.email || email,
+                    uid: user.uid
+                };
+            } else {
+                profile = {
+                    role: 'student',
+                    approved: true,
+                    name: username,
+                    studentClass: "",
+                    school: "",
+                    email: user.email || email,
+                    uid: user.uid
+                };
+            }
         }
-        
-        localStorage.setItem('userRole', 'student');
-        localStorage.setItem('userApproved', 'true'); // Auto-approve on login for students if account exists
-        
+
+        if (profile && profile.approved === false) {
+            await firebase.auth().signOut();
+            throw new Error("Tài khoản học sinh của bạn đang tạm khóa. Vui lòng liên hệ Thầy/Cô.");
+        }
+
+        if (typeof window !== 'undefined' && typeof window.syncAuthProfileToStorage === 'function' && profile) {
+            window.syncAuthProfileToStorage(profile);
+        } else {
+            localStorage.setItem('eduMathName', profile?.name || username);
+            localStorage.setItem('eduMathSchool', profile?.school || "");
+            localStorage.setItem('eduMathClass', profile?.studentClass || "");
+            localStorage.setItem('userRole', 'student');
+            localStorage.setItem('userApproved', 'true');
+            localStorage.setItem('userEmail', user.email || email);
+            localStorage.setItem('eduMathUid', user.uid || '');
+            localStorage.setItem('edurobot_last_student_username', (user.email || email).split('@')[0]);
+        }
+
+        await settleAuthPersistence(user);
         return user;
     } catch (e) {
         throw new Error(getVietnameseError(e));
@@ -81,6 +137,7 @@ export async function loginStudent(username, password) {
 export async function registerUser(userData) {
     const { email, password, name, role, school, studentClass } = userData;
     try {
+        await ensureLocalPersistence();
         const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
         const user = userCredential.user;
         
@@ -91,16 +148,22 @@ export async function registerUser(userData) {
 
         // Store metadata in localStorage for immediate UI update
         localStorage.setItem('userRole', role);
+        localStorage.setItem('userEmail', user.email || email);
+        localStorage.setItem('eduMathUid', user.uid || '');
         if (role === 'student') {
             localStorage.setItem('eduMathName', name);
             localStorage.setItem('eduMathSchool', school || "");
             localStorage.setItem('eduMathClass', studentClass || "");
             localStorage.setItem('userApproved', 'true'); // Auto-approve for practice
+            if ((user.email || email || '').toLowerCase().endsWith('@edurobot.app')) {
+                localStorage.setItem('edurobot_last_student_username', (user.email || email).split('@')[0]);
+            }
         } else {
             localStorage.setItem('teacherName', name);
             localStorage.setItem('userApproved', 'false'); // Teachers need manual approval
         }
         
+        await settleAuthPersistence(user);
         return user;
     } catch (e) {
         throw new Error(getVietnameseError(e));
