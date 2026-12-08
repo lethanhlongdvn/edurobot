@@ -29,6 +29,191 @@ window.sanitizeInput = function (value) {
     return value.trim().replace(/[<>'"&]/g, '').substring(0, 50);
 };
 
+window.ensureLocalAuthPersistence = async function () {
+    if (window.__eduAuthPersistencePromise) {
+        return window.__eduAuthPersistencePromise;
+    }
+    const auth = window.auth || (window.firebase && typeof firebase.auth === 'function' ? firebase.auth() : null);
+    if (!auth || typeof auth.setPersistence !== 'function' || !window.firebase?.auth?.Auth?.Persistence?.LOCAL) {
+        return null;
+    }
+    window.__eduAuthPersistencePromise = auth
+        .setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+        .catch((err) => {
+            console.warn("Could not enforce LOCAL auth persistence:", err);
+            window.__eduAuthPersistencePromise = null;
+            return null;
+        });
+    return window.__eduAuthPersistencePromise;
+};
+
+window.clearAuthStorage = function (options = {}) {
+    const keys = [
+        'userRole',
+        'userApproved',
+        'teacherName',
+        'userEmail',
+        'eduMathUid',
+        'eduMathName',
+        'eduMathClass',
+        'eduMathSchool',
+        'eduMathOtherSchool'
+    ];
+    if (options && options.clearLastUsername === true) {
+        keys.push('edurobot_last_student_username');
+    }
+    try {
+        keys.forEach((key) => localStorage.removeItem(key));
+    } catch (e) {
+        console.warn("Could not clear auth storage:", e);
+    }
+};
+
+async function lookupStudentInStaticJson(email) {
+    if (!email) return null;
+    const lowerEmail = email.trim().toLowerCase();
+    try {
+        if (!Array.isArray(window.__eduStudentsJsonCache)) {
+            let res = await fetch('/students_data.json').catch(() => null);
+            if (!res || !res.ok) {
+                res = await fetch('../students_data.json').catch(() => null);
+            }
+            if (res && res.ok) {
+                const parsed = await res.json();
+                if (Array.isArray(parsed)) {
+                    window.__eduStudentsJsonCache = parsed;
+                }
+            }
+        }
+        if (Array.isArray(window.__eduStudentsJsonCache)) {
+            return window.__eduStudentsJsonCache.find(
+                (s) => s && typeof s.email === 'string' && s.email.trim().toLowerCase() === lowerEmail
+            ) || null;
+        }
+    } catch (e) {
+        console.warn("Static student lookup failed:", e);
+    }
+    return null;
+}
+
+window.resolveEduUserProfile = async function (user) {
+    if (!user) return null;
+    const email = (user.email || '').trim();
+    const lowerEmail = email.toLowerCase();
+    const isStudentVirtualEmail = lowerEmail.endsWith('@edurobot.app');
+
+    try {
+        const db = window.db || (window.firebase && typeof firebase.firestore === 'function' ? firebase.firestore() : null);
+        let doc = null;
+
+        if (db) {
+            doc = await db.collection('users').doc(user.uid).get();
+
+            if ((!doc || !doc.exists) && email) {
+                const emailSlug = email.replace(/[^a-zA-Z0-9]/g, '_');
+                doc = await db.collection('users').doc(emailSlug).get();
+            }
+
+            if ((!doc || !doc.exists) && email) {
+                let snap = await db.collection('users').where('email', '==', lowerEmail).limit(1).get();
+                if (snap.empty && email !== lowerEmail) {
+                    snap = await db.collection('users').where('email', '==', email).limit(1).get();
+                }
+                if (!snap.empty) {
+                    doc = snap.docs[0];
+                }
+            }
+        }
+
+        if (doc && doc.exists) {
+            const data = doc.data() || {};
+            const role = data.role || 'student';
+            const isStaff = ['teacher', 'admin', 'teacher-admin'].includes(role);
+            const approved = isStaff ? data.approved === true : data.approved !== false;
+
+            return {
+                role,
+                approved,
+                name: data.name || data.displayName || user.displayName || (email ? email.split('@')[0] : 'Học sinh'),
+                studentClass: data.studentClass || data.className || '',
+                school: data.school || '',
+                email: email || data.email || '',
+                uid: user.uid,
+                foundInFirestore: true
+            };
+        }
+
+        if (isStudentVirtualEmail) {
+            const matchesCachedStudent =
+                (localStorage.getItem('userEmail') || '').toLowerCase() === lowerEmail ||
+                localStorage.getItem('eduMathUid') === user.uid;
+            const cachedName = matchesCachedStudent ? (localStorage.getItem('eduMathName') || '') : '';
+            const cachedClass = matchesCachedStudent ? (localStorage.getItem('eduMathClass') || '') : '';
+            const cachedSchool = matchesCachedStudent ? (localStorage.getItem('eduMathSchool') || '') : '';
+
+            let staticMatch = null;
+            if (!cachedName || !cachedClass || !cachedSchool) {
+                staticMatch = await lookupStudentInStaticJson(lowerEmail);
+            }
+
+            return {
+                role: 'student',
+                approved: true,
+                name: staticMatch?.name || cachedName || user.displayName || lowerEmail.split('@')[0],
+                studentClass: staticMatch?.studentClass || cachedClass || '',
+                school: staticMatch?.school || cachedSchool || '',
+                email,
+                uid: user.uid,
+                foundInFirestore: false
+            };
+        }
+
+        return null;
+    } catch (e) {
+        console.error("Lỗi xác thực thông tin người dùng từ Firestore:", e);
+        if (
+            isStudentVirtualEmail ||
+            (localStorage.getItem('userRole') === 'student' && localStorage.getItem('eduMathUid') === user.uid)
+        ) {
+            return {
+                role: 'student',
+                approved: true,
+                name: localStorage.getItem('eduMathName') || user.displayName || (email ? email.split('@')[0] : 'Học sinh'),
+                studentClass: localStorage.getItem('eduMathClass') || '',
+                school: localStorage.getItem('eduMathSchool') || '',
+                email,
+                uid: user.uid,
+                offlineFallback: true
+            };
+        }
+        return { offlineError: true };
+    }
+};
+
+window.syncAuthProfileToStorage = function (profile) {
+    if (!profile) return;
+    try {
+        localStorage.setItem('userRole', profile.role);
+        localStorage.setItem('userApproved', profile.approved ? 'true' : 'false');
+        localStorage.setItem('userEmail', profile.email || '');
+        localStorage.setItem('eduMathUid', profile.uid || '');
+
+        if (['teacher', 'admin', 'teacher-admin'].includes(profile.role)) {
+            localStorage.setItem('teacherName', profile.name || profile.email || 'Giáo viên');
+        } else {
+            localStorage.setItem('eduMathName', profile.name || '');
+            localStorage.setItem('eduMathSchool', profile.school || '');
+            localStorage.setItem('eduMathClass', profile.studentClass || '');
+            if (profile.email && profile.email.toLowerCase().endsWith('@edurobot.app')) {
+                localStorage.setItem('edurobot_last_student_username', profile.email.split('@')[0]);
+            }
+            localStorage.removeItem('teacherName');
+        }
+    } catch (e) {
+        console.warn("Could not sync auth profile to storage:", e);
+    }
+};
+
 // Initialize Firebase safely
 function initFirebase() {
     try {
@@ -56,6 +241,7 @@ function initFirebase() {
             // Firebase Auth
             if (typeof firebase.auth === 'function') {
                 window.auth = firebase.auth();
+                window.ensureLocalAuthPersistence();
             } else {
                 console.warn("Firebase Auth SDK not ready.");
                 window.auth = null;
@@ -421,7 +607,7 @@ window.submitMathLesson = async function (content, score, btnId, timeTaken = 0, 
         }
     }
 
-    if (!userRole || !userApproved) {
+    if (!userRole || userApproved !== 'true') {
         // Tài khoản khách/chưa duyệt: Cho phép xem đáp án thoải mái, chỉ hiện toast nhắc nhở nhẹ nhàng không lưu điểm
         showEduRobotToast("Bạn đang dùng tài khoản Khách. Điểm số bài học sẽ không được lưu vào sổ điểm của lớp.");
         return;
@@ -611,7 +797,7 @@ window.syncRealtimeProgress = async function (data, forceAuth = false) {
     const userRole = localStorage.getItem('userRole');
     const userApproved = localStorage.getItem('userApproved');
 
-    if (!userRole || !userApproved || userRole !== 'student') {
+    if (!userRole || userApproved !== 'true' || userRole !== 'student') {
         if (forceAuth) {
             // Hiển thị thông báo yêu cầu đăng nhập bằng Toast tự biến mất
             let container = document.getElementById('edurobot-toast-container');
@@ -935,32 +1121,29 @@ window.showStudentBadge = function () {
     }
 };
 
-window.logoutStudent = function () {
+window.logoutStudent = async function () {
     const userRole = localStorage.getItem('userRole');
-    
-    if (userRole === 'teacher') {
-        if (confirm('Thầy/Cô có muốn đăng xuất khỏi tài khoản Giáo viên không?')) {
-            localStorage.removeItem('userRole');
-            localStorage.removeItem('teacherName');
-            // Firebase Auth sign out
-            if (window.auth) window.auth.signOut().catch(() => {});
-            window.location.reload();
+    const isStaff = ['teacher', 'admin', 'teacher-admin'].includes(userRole);
+    const confirmMsg = isStaff
+        ? 'Thầy/Cô có muốn đăng xuất khỏi tài khoản Giáo viên không?'
+        : 'Bạn muốn đăng xuất để đổi học sinh khác?';
+
+    if (!confirm(confirmMsg)) return;
+
+    window.clearAuthStorage({ clearLastUsername: true });
+    const badge = document.getElementById('student-badge-li');
+    if (badge) badge.classList.add('hidden');
+
+    try {
+        const auth = window.auth || (window.firebase && typeof firebase.auth === 'function' ? firebase.auth() : null);
+        if (auth && typeof auth.signOut === 'function') {
+            await auth.signOut();
         }
-        return;
+    } catch (e) {
+        console.warn("Sign out error:", e);
     }
 
-    if (confirm('Bạn muốn đổi học sinh? Thông tin đã lưu sẽ bị xóa.')) {
-        localStorage.removeItem('eduMathName');
-        localStorage.removeItem('eduMathClass');
-        localStorage.removeItem('eduMathSchool');
-        localStorage.removeItem('eduMathOtherSchool');
-        localStorage.removeItem('userRole');
-        // Firebase Auth sign out
-        if (window.auth) window.auth.signOut().catch(() => {});
-        const badge = document.getElementById('student-badge-li');
-        if (badge) badge.classList.add('hidden');
-        window.location.reload();
-    }
+    window.location.reload();
 };
 
 /**
@@ -1027,52 +1210,39 @@ window.resetStudentPasswordHint = async function (studentUid) {
 };
 
 // Auto-show badge on page load & auth change
-document.addEventListener('DOMContentLoaded', () => {
-    // Initial call
-    setTimeout(() => window.showStudentBadge(), 500);
-    
+function initAuthStateObserver() {
+    if (window.__eduAuthObserverRegistered) return;
+    window.__eduAuthObserverRegistered = true;
+
+    window.showStudentBadge();
+
     // Auth state observer
-    if (window.firebase && firebase.auth) {
+    if (window.firebase && typeof firebase.auth === 'function') {
+        window.ensureLocalAuthPersistence();
         firebase.auth().onAuthStateChanged(async (user) => {
             console.log("Auth state changed:", user ? user.email : "Logged out");
             if (user) {
-                try {
-                    const db = window.db || firebase.firestore();
-                    const doc = await db.collection('users').doc(user.uid).get();
-                    if (doc.exists) {
-                        const data = doc.data();
-                        const role = data.role || 'student';
-                        const approved = !!data.approved;
-                        localStorage.setItem('userRole', role);
-                        localStorage.setItem('userApproved', approved ? 'true' : 'false');
-                        if (['teacher', 'admin', 'teacher-admin'].includes(role)) {
-                            localStorage.setItem('teacherName', data.displayName || data.name || user.email);
-                        } else {
-                            localStorage.setItem('eduMathName', data.name || data.displayName || user.email.split('@')[0]);
-                            localStorage.setItem('eduMathSchool', data.school || "");
-                            localStorage.setItem('eduMathClass', data.studentClass || "");
-                        }
-                        if (window.router && typeof window.router.setVerifiedAuth === 'function') {
-                            window.router.setVerifiedAuth(role, approved);
-                        }
-                        if (window.ProgressService && typeof window.ProgressService.syncFromFirestore === 'function') {
-                            window.ProgressService.syncFromFirestore(user.uid);
-                        }
-                    } else {
-                        localStorage.removeItem('userRole');
-                        localStorage.removeItem('userApproved');
-                        localStorage.removeItem('teacherName');
-                        if (window.router && typeof window.router.setVerifiedAuth === 'function') {
-                            window.router.setVerifiedAuth(null, false);
-                        }
+                const profile = await window.resolveEduUserProfile(user);
+                if (profile && !profile.offlineError) {
+                    window.syncAuthProfileToStorage(profile);
+                    if (window.router && typeof window.router.setVerifiedAuth === 'function') {
+                        window.router.setVerifiedAuth(profile.role, profile.approved);
                     }
-                } catch (e) {
-                    console.error("Lỗi xác thực thông tin người dùng từ Firestore:", e);
+                    if (profile.role === 'student' && window.ProgressService && typeof window.ProgressService.syncFromFirestore === 'function') {
+                        window.ProgressService.syncFromFirestore(user.uid);
+                    }
+                } else if (!profile) {
+                    window.clearAuthStorage();
+                    if (window.router && typeof window.router.setVerifiedAuth === 'function') {
+                        window.router.setVerifiedAuth(null, false);
+                    }
+                } else {
+                    if (window.router && typeof window.router.setVerifiedAuth === 'function') {
+                        window.router.setVerifiedAuth(null, false);
+                    }
                 }
             } else {
-                localStorage.removeItem('userRole');
-                localStorage.removeItem('userApproved');
-                localStorage.removeItem('teacherName');
+                window.clearAuthStorage();
                 if (window.router && typeof window.router.setVerifiedAuth === 'function') {
                     window.router.setVerifiedAuth(null, false);
                 }
@@ -1080,7 +1250,13 @@ document.addEventListener('DOMContentLoaded', () => {
             window.showStudentBadge();
         });
     }
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAuthStateObserver);
+} else {
+    initAuthStateObserver();
+}
 
 /**
  * Persist star count for a student to Firestore

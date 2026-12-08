@@ -167,7 +167,7 @@
 
     <!-- Scripts -->
     <script src="../js/core/firebase-config.js?v=2.8"></script>
-    <script src="../js/core/firebase-logic.js"></script>
+    <script src="../js/core/firebase-logic.js?v=2.9"></script>
     <script src="../js/core/floating-menu.js?v=1009"></script>
     <script>
         // Simple security
@@ -185,6 +185,9 @@
             btn.innerHTML = '<span>⏳ Đang đăng nhập...</span>';
 
             try {
+                if (typeof auth.setPersistence === 'function' && firebase?.auth?.Auth?.Persistence?.LOCAL) {
+                    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+                }
                 const userCredential = await auth.signInWithEmailAndPassword(email, pass);
                 const user = userCredential.user;
 
