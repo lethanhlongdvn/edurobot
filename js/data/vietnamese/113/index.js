@@ -108,7 +108,19 @@ export const lesson113 = {
                     </button>
                 </div>
 
-                <div class="serif-font text-gray-800 leading-relaxed text-justify space-y-6 text-xl md:text-4xl">
+                <div class="serif-font text-gray-800 leading-relaxed text-justify space-y-6 text-xl md:text-4xl overflow-hidden">
+                    <div class="float-none md:float-right mx-auto md:mx-0 md:ml-8 mb-6 w-full md:w-[440px] bg-white p-4 rounded-3xl border-4 border-white shadow-lg ring-1 ring-sky-100 space-y-2.5 font-sans">
+                        <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black shadow-inner">
+                            <video id="vn113-story-video" controls playsinline preload="metadata" poster="assets/images/tiengviet_5_1/113/storyboard/ref_01_chua_mot_cot.jpg" class="w-full h-full object-cover">
+                                <source src="assets/video/mot_ngoi_chua_doc_dao.mp4" type="video/mp4">
+                                Trình duyệt của em không hỗ trợ phát video.
+                            </video>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <p class="text-xs text-gray-700 font-bold leading-tight">🎬 Video minh họa 16:9: Một ngôi chùa độc đáo</p>
+                            <button type="button" onclick="window.fullscreenVideoVn113()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-black border border-sky-200 shrink-0 transition-all active:scale-95 cursor-pointer" title="Xem toàn màn hình">⛶ Toàn màn hình</button>
+                        </div>
+                    </div>
                     <p class="indent-10">Ở quận Ba Đình – trung tâm Thủ đô Hà Nội – có một ngôi chùa được xây dựng năm 1049, thời vua Lý Thái Tông. Đó là chùa Một Cột.</p>
                     <p class="indent-10">Tên chùa đã gợi ra nét kiến trúc độc nhất vô nhị: Chùa ngự trên một cột đá tròn. Tám thanh gỗ bao quanh trụ đá giống hình đài sen, tạo thành giá đỡ vững chãi cho ngôi chùa. Nhìn từ xa, chùa Một Cột tựa đoá sen khổng lồ vươn lên từ mặt nước, bình yên đón ánh mặt trời. Vì thế, ban đầu chùa có tên gọi là Liên Hoa Đài.</p>
                     <p class="indent-10">Bên cạnh nét độc đáo kể trên, chùa Một Cột còn mang nét đẹp cổ kính của kiến trúc Á Đông. Nóc chùa được trang trí hai con rồng chầu mặt nguyệt. Chùa có bốn mái cong cong mềm mại. Ngôi chùa càng thêm nổi bật giữa khung cảnh cây cối xanh tươi và hồ nước yên bình.</p>
@@ -612,5 +624,15 @@ window.nopBaiVn113 = function() {
             '🌸', 
             '<div class="text-center p-6"><span class="text-7xl block mb-4">🌸</span><p class="text-xl md:text-3xl font-bold text-sky-950">Tuyệt vời! Con đã hoàn thành xuất sắc bài đọc Một ngôi chùa độc đáo!</p><p class="text-lg text-gray-600 mt-3">Hãy luôn tự hào về những biểu tượng di sản lịch sử văn hóa rạng ngời của đất nước ta.</p></div>'
         );
+    }
+};
+
+window.fullscreenVideoVn113 = function() {
+    const videoEl = document.getElementById('vn113-story-video');
+    if (!videoEl) return;
+    if (videoEl.requestFullscreen) {
+        videoEl.requestFullscreen();
+    } else if (videoEl.webkitRequestFullscreen) {
+        videoEl.webkitRequestFullscreen();
     }
 };
