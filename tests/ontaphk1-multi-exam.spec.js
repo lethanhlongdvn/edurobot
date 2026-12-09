@@ -1,0 +1,180 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
+  test('home page renders 6 subjects with De 1 & De 2 ready (/1200) on desktop & mobile without errors or overflow', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/ontaphocky1.html');
+
+    await expect(page.locator('#ontap-home-root article')).toHaveCount(6);
+    await expect(page.locator('#ontap-home-root')).toContainText('/1200');
+    await expect(page.locator('#ontap-home-root')).toContainText('/12 đề');
+    await expect(page.locator('#ontap-home-root a[href="ontap-toan.html?de=de2"]')).toHaveCount(1);
+    await expect(page.locator('#home-leaderboard-section')).toContainText('Tất cả đề (2 đề)');
+    await expect(page.locator('#home-leaderboard-section')).toContainText('Đề 2');
+
+    const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(desktopOverflow).toBe(false);
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(mobileOverflow).toBe(false);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('De 1 grading preserves backward-compatible localStorage key and updates home summary', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/ontap-toan.html');
+
+    const examBar = page.locator('#exam-switcher-bar');
+    await expect(examBar.locator('button[data-exam-id="de1"]')).toContainText('Đề 1');
+    await expect(examBar.locator('button[data-exam-id="de2"]')).toContainText('Đề 2');
+
+    await page.locator('#input-ex-1').fill('17,7');
+    await page.locator('#card-ex-1 button[title="Kiểm tra Bài 1"]').click();
+
+    await expect(page.locator('#header-score')).toHaveText('2/100');
+    await expect(page.locator('#status-ex-1')).toContainText('+2 điểm');
+
+    const saved = await page.evaluate(() => {
+      const raw = localStorage.getItem('edurobot_ontaphk1_v1_toan_guest');
+      return raw ? JSON.parse(raw) : null;
+    });
+    expect(saved).not.toBeNull();
+    expect(saved.bestScore).toBe(2);
+    expect(saved.answers['1']?.isCorrect).toBe(true);
+
+    await page.goto('/ontaphocky1.html');
+    await expect(page.locator('#ontap-home-root')).toContainText('2/100 đ');
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('Toan De 2 supports tableHtml, list fill_blanks, partial score & separate storage', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/ontap-toan.html?de=de2');
+    await expect(page.locator('#header-exam-badge')).toContainText('Đề 2 • 10 câu • 100đ');
+
+    // Solve Exercise 1 (MCQ: B) -> +10 pts
+    await page.locator('#card-ex-1 button[data-opt-key="B"]').click();
+    await page.locator('#card-ex-1 button[title="Kiểm tra Bài 1"]').click();
+    await expect(page.locator('#header-score')).toHaveText('10/100');
+
+    // Exercise 6 (tableHtml + list fill_blanks): 1 right + 1 wrong -> partial 5/10 pts
+    await expect(page.locator('#card-ex-6 table')).toBeVisible();
+    await page.locator('#input-ex-6-blank-0').fill('Nghệ An');
+    await page.locator('#input-ex-6-blank-1').fill('17000');
+    await page.locator('#card-ex-6 button[title="Kiểm tra Bài 6"]').click();
+    await expect(page.locator('#status-ex-6')).toContainText('+5/10 điểm');
+    await expect(page.locator('#header-score')).toHaveText('15/100');
+
+    // Fix blank 1 -> full 10/10 pts
+    await page.locator('#input-ex-6-blank-1').fill('16000');
+    await page.locator('#card-ex-6 button[title="Kiểm tra Bài 6"]').click();
+    await expect(page.locator('#status-ex-6')).toContainText('+10 điểm');
+    await expect(page.locator('#header-score')).toHaveText('20/100');
+
+    // Switch to Part II and test Exercise 7 (4 numeric operations)
+    await page.locator('#part-tabs button', { hasText: 'Phần II' }).click();
+    await page.locator('#input-ex-7-blank-0').fill('42,45');
+    await page.locator('#input-ex-7-blank-1').fill('56,84');
+    await page.locator('#input-ex-7-blank-2').fill('61,37');
+    await page.locator('#input-ex-7-blank-3').fill('10,4');
+    await page.locator('#card-ex-7 button[title="Kiểm tra Bài 7"]').click();
+    await expect(page.locator('#status-ex-7')).toContainText('+20 điểm');
+    await expect(page.locator('#header-score')).toHaveText('40/100');
+
+    const keys = await page.evaluate(() => ({
+      de1: localStorage.getItem('edurobot_ontaphk1_v1_toan_guest'),
+      de2: JSON.parse(localStorage.getItem('edurobot_ontaphk1_v1_toan_de2_guest') || '{}')
+    }));
+    expect(keys.de1).toBeNull();
+    expect(keys.de2.bestScore).toBe(40);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('Khoa hoc De 2 supports wordBank, match, truefalse, diagram & multi_select on mobile without overflow', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/ontap-khoahoc.html?de=de2');
+    await expect(page.locator('#header-exam-badge')).toContainText('Đề 2 • 12 câu • 100đ');
+
+    // Exercise 6: fill_blanks with wordBank
+    for (const w of ['thụ tinh', 'phôi', 'hạt', 'quả']) {
+      await page.locator('#card-ex-6 button', { hasText: w }).first().click();
+    }
+    await page.locator('#card-ex-6 button[title="Kiểm tra Bài 6"]').click();
+    await expect(page.locator('#status-ex-6')).toContainText('+10 điểm');
+
+    // Exercise 7: match
+    const matchCard = page.locator('#card-ex-7');
+    const matchRows = matchCard.locator('div.p-3\\.5.rounded-2xl.border-2');
+    await matchRows.nth(0).locator('button', { hasText: 'c' }).click();
+    await matchRows.nth(1).locator('button', { hasText: 'd' }).click();
+    await matchRows.nth(2).locator('button', { hasText: 'a' }).click();
+    await matchRows.nth(3).locator('button', { hasText: 'b' }).click();
+    await matchCard.locator('button[title="Kiểm tra Bài 7"]').click();
+    await expect(page.locator('#status-ex-7')).toContainText('+10 điểm');
+
+    // Exercise 8: truefalse
+    const tfCard = page.locator('#card-ex-8');
+    const tfRows = tfCard.locator('div.p-3\\.5.rounded-2xl.border-2');
+    await tfRows.nth(0).locator('button', { hasText: /^Đ$/ }).click();
+    await tfRows.nth(1).locator('button', { hasText: /^S$/ }).click();
+    await tfRows.nth(2).locator('button', { hasText: /^S$/ }).click();
+    await tfRows.nth(3).locator('button', { hasText: /^Đ$/ }).click();
+    await tfCard.locator('button[title="Kiểm tra Bài 8"]').click();
+    await expect(page.locator('#status-ex-8')).toContainText('+10 điểm');
+
+    // Exercise 9: diagram
+    for (const w of ['Trứng', 'Sâu bướm', 'Nhộng', 'Bướm']) {
+      await page.locator('#card-ex-9').getByRole('button', { name: w, exact: true }).click();
+    }
+    await page.locator('#card-ex-9 button[title="Kiểm tra Bài 9"]').click();
+    await expect(page.locator('#status-ex-9')).toContainText('+10 điểm');
+
+    const overflowPart1 = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflowPart1).toBe(false);
+
+    // Part II: multi_select
+    await page.locator('#part-tabs button', { hasText: 'Phần II' }).click();
+    await page.locator('#card-ex-10 button', { hasText: 'A.' }).click();
+    await page.locator('#card-ex-10 button', { hasText: 'B.' }).click();
+    await page.locator('#card-ex-10 button', { hasText: 'D.' }).click();
+    await page.locator('#card-ex-10 button[title="Kiểm tra Bài 10"]').click();
+    await expect(page.locator('#status-ex-10')).toContainText('+10 điểm');
+    await expect(page.locator('#header-score')).toHaveText('50/100');
+
+    const khStorage = await page.evaluate(() => JSON.parse(localStorage.getItem('edurobot_ontaphk1_v1_khoahoc_de2_guest') || '{}'));
+    expect(khStorage.bestScore).toBe(50);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('remaining 4 subjects load De 2 cleanly without console or page errors', async ({ page }) => {
+    const subjects = [
+      'ontap-tiengviet.html?de=de2',
+      'ontap-lichsu-diali.html?de=de2',
+      'ontap-congnghe.html?de=de2',
+      'ontap-tienganh.html?de=de2'
+    ];
+
+    for (const url of subjects) {
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+      await page.goto(`/${url}`);
+      await expect(page.locator('#header-exam-badge')).toContainText('Đề 2 • 12 câu • 100đ');
+      expect(pageErrors).toEqual([]);
+    }
+  });
+});
