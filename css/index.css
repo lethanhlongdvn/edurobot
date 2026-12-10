@@ -2295,3 +2295,8 @@ body.mobile-mode #lesson-practice-container .math-exercise {
   transform: translateY(-2px);
   background: #059669;
 }
+
+/* Teacher-only solution toggle buttons ("Hiện bài giải") */
+body:not(.is-teacher-mode) .teacher-only-solution-btn {
+  display: none !important;
+}

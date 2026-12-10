@@ -80,6 +80,16 @@ export const router = {
         const previewBtn = document.getElementById('btn-teacher-preview-toggle');
         const mobilePreviewBtn = document.getElementById('mobile-btn-teacher-preview');
         const isStaff = this.isStaffVerified();
+        const isTeacherActive = this.isAdmin();
+
+        if (typeof document !== 'undefined' && document.body) {
+            document.body.classList.toggle('is-teacher-mode', isTeacherActive);
+            if (!isTeacherActive) {
+                document.querySelectorAll('[data-teacher-solution-panel="true"]').forEach((el) => {
+                    el.classList.add('hidden');
+                });
+            }
+        }
 
         if (controls) {
             controls.classList.toggle('hidden', !isStaff);
@@ -106,6 +116,14 @@ export const router = {
 
     async init() {
         window.router = this; // Phải gán trước khi renderHome vì renderHome gọi các UI component dùng router toàn cục
+        if (window.__eduVerifiedAuth) {
+            this.verifiedRole = window.__eduVerifiedAuth.role || null;
+            this.verifiedApproved = !!window.__eduVerifiedAuth.approved;
+            if (!this.isStaffVerified()) {
+                this.teacherPreviewAsStudent = false;
+            }
+        }
+        this.updateTeacherModeUI();
         window.UI = UI;
         window.subjects = subjects;
         window.lessons = lessons;
@@ -197,8 +215,12 @@ export const router = {
             .replace(/tư/g, 'bốn');
 
         window.toggleSolution = function(elementId) {
+            if (!window.router || typeof window.router.isAdmin !== 'function' || !window.router.isAdmin()) {
+                return;
+            }
             const el = document.getElementById(elementId);
             if (el) {
+                el.dataset.teacherSolutionPanel = 'true';
                 el.classList.toggle('hidden');
             }
         };
@@ -733,20 +755,27 @@ export const router = {
             else if (!lesson.content) {
                 const padded = String(lesson.period).padStart(3, '0');
                 const pathsToTry = [];
+                const addPath = (p) => {
+                    if (p && !pathsToTry.includes(p)) pathsToTry.push(p);
+                };
                 
                 // Path 1: Explicit modulePath (from manifest)
                 if (lesson.modulePath) {
                     const cleanModulePath = lesson.modulePath.replace('./', '').replace(/\.js$/i, '');
-                    pathsToTry.push(`/js/data/${subId}/${cleanModulePath}.js`);
+                    addPath(`/js/data/${subId}/${cleanModulePath}.js`);
+                    addPath(`../data/${subId}/${cleanModulePath}.js`);
                 }
                 
                 // Path 2: Standard Modular Folder (id/index.js)
-                pathsToTry.push(`/js/data/${subId}/${padded}/index.js`);
+                addPath(`/js/data/${subId}/${padded}/index.js`);
+                addPath(`../data/${subId}/${padded}/index.js`);
                 
                 // Path 3: Legacy Flat File (id.js)
-                pathsToTry.push(`/js/data/${subId}/${padded}.js`);
+                addPath(`/js/data/${subId}/${padded}.js`);
+                addPath(`../data/${subId}/${padded}.js`);
 
                 let mod = null;
+                let lastImportError = null;
                 for (const path of pathsToTry) {
                     try {
                         const importPath = path + `?v=${Date.now()}`;
@@ -754,7 +783,8 @@ export const router = {
                         mod = await import(importPath);
                         if (mod) break;
                     } catch (e) {
-                        // Silently fail and try next path
+                        lastImportError = e;
+                        console.warn(`[Router] Failed to load ${path}:`, e);
                     }
                 }
 
@@ -791,6 +821,11 @@ export const router = {
                     Object.assign(lesson, loadedData);
                     cache.set(cacheKey, loadedData);
                 } else {
+                    const isNetworkError = (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+                        /Failed to fetch|ERR_CONNECTION_REFUSED|Load failed|NetworkError/i.test(String(lastImportError?.message || ''));
+                    if (isNetworkError) {
+                        throw new Error(`Không thể kết nối tới máy chủ để tải bài học (${subId}/${period}). Vui lòng kiểm tra kết nối mạng hoặc khởi động lại máy chủ cục bộ (Mở dự án.bat) rồi bấm "Thử lại".`);
+                    }
                     throw new Error(`Không thể tìm thấy nội dung bài học: ${subId}/${period}`);
                 }
             }
@@ -1283,6 +1318,22 @@ export const router = {
                 const isTutor = text === 'e' || title.includes('thầy e') || text.includes('ai chấm') || text.includes('edurobot') || text.includes('góp ý');
                 const isCheck = title.includes('kiểm tra') || text.includes('kiểm tra');
                 const isRetry = text.includes('làm lại') || text.includes('reset') || text.includes('thử lại');
+                const onclickAttr = (btn.getAttribute('onclick') || '').trim();
+                const isSolutionBtn =
+                    text.includes('hiện bài giải') ||
+                    text.includes('ẩn bài giải') ||
+                    text.includes('xem bài giải') ||
+                    text.includes('hiện lời giải') ||
+                    text.includes('ẩn lời giải') ||
+                    text.includes('xem lời giải') ||
+                    /\btoggleSolution\w*\s*\(/i.test(onclickAttr) ||
+                    /\btoggleBai\d+Solution\s*\(/i.test(onclickAttr) ||
+                    /\btoggle_\d+_\d+_sol\s*\(/i.test(onclickAttr) ||
+                    /getElementById\(['"](?:sol|solution)-[^'"]+['"]\)\.classList\.toggle\(['"]hidden['"]\)/i.test(onclickAttr);
+
+                if (isSolutionBtn) {
+                    btn.classList.add('teacher-only-solution-btn');
+                }
 
                 if (isSubmit &&
                     !btn.classList.contains('btn-submit-global') &&
