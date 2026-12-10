@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0284c7">
+    <meta name="theme-color" content="#2563eb">
     <title>Ôn tập Tiếng Anh 5 Học kì 1 — EduRobot</title>
     <meta name="description" content="Ôn tập Tiếng Anh lớp 5 Học kì 1 (Global Success Units 1–10): All about me, Our homes, Foreign friends, Free-time activities, Future job, School rooms, Classroom, Outdoor activities & School trip (25 bài × 4 điểm = 100 điểm).">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -19,13 +19,13 @@
     <script src="./js/core/firebase-config.js?v=2.8"></script>
     <script src="./js/core/firebase-logic.js?v=2.9"></script>
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js" defer></script>
-    <script src="./js/ontaphk1/exam-catalog.js?v=2.1"></script>
-    <script src="./js/ontaphk1-core.js?v=2.2"></script>
+    <script src="./js/ontaphk1/exam-catalog.js?v=2.2"></script>
+    <script src="./js/ontaphk1-core.js?v=2.3"></script>
     <style>
         * { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; }
-        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
+        body { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 50%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%); color: #0f172a; min-height: 100vh; }
         .olm-input { min-width: 140px; width: 180px; max-width: 320px; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, width 0.12s; }
-        .olm-input:focus { border-color: #0284c7; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15); outline: none; }
+        .olm-input:focus { border-color: #2563eb; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); outline: none; }
         .olm-input.is-correct { border-color: #10b981; background-color: #ecfdf5; color: #047857; }
         .olm-input.is-wrong { border-color: #f43f5e; background-color: #fff1f2; color: #be123c; }
         .tab-scroll::-webkit-scrollbar { height: 6px; }
@@ -41,16 +41,16 @@
         <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-3 flex flex-nowrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                 <a href="ontaphocky1.html" title="Về Trang chủ Ôn tập HK1"
-                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
+                    class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 font-black text-xs flex items-center gap-1 shrink-0 transition-colors">
                     <span>←</span><span class="hidden sm:inline">6 Môn</span>
                 </a>
                 <h1 class="text-sm sm:text-xl font-black text-slate-900 truncate"><span class="sm:hidden">🔤 Tiếng Anh</span><span class="hidden sm:inline">🔤 Tiếng Anh — Ôn tập HK1</span></h1>
-                <span id="header-exam-badge" class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-sky-50 text-sky-700 border-sky-200">Đề 1 • 25 bài • 100đ</span>
+                <span id="header-exam-badge" class="hidden md:inline-flex px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase shrink-0 bg-blue-50 text-blue-700 border-blue-200">Đề 1 • 25 bài • 100đ</span>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-sky-50 text-sky-700 border-sky-200">
-                    <span id="header-score" class="text-xs sm:text-base font-black text-sky-700">0/100</span>
+                <div class="flex items-center gap-1.5 sm:gap-2 border rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 bg-blue-50 text-blue-700 border-blue-200">
+                    <span id="header-score" class="text-xs sm:text-base font-black text-blue-700">0/100</span>
                     <span class="hidden sm:inline text-slate-300">|</span>
                     <span id="header-correct" class="hidden sm:inline text-xs sm:text-sm font-extrabold text-emerald-700">0/25 câu</span>
                 </div>
@@ -117,11 +117,11 @@
                     <span>Đã làm: <strong id="progress-attempted" class="text-slate-900">0/25</strong></span>
                     <span>Đúng: <strong id="progress-correct" class="text-emerald-600">0/25</strong></span>
                     <span class="md:hidden inline-flex items-center gap-1 text-slate-700">⏱️ <strong class="ontap-timer-display tabular-nums">00:00</strong></span>
-                    <span>Kỷ lục: <strong id="progress-best" class="text-sky-600">0/100</strong></span>
+                    <span>Kỷ lục: <strong id="progress-best" class="text-blue-600">0/100</strong></span>
                 </div>
             </div>
             <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-sky-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
         </section>
 
