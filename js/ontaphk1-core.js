@@ -261,6 +261,7 @@
         bestPartScores: {},
         bestElapsedSeconds: 0,
         elapsedSeconds: 0,
+        hasStarted: false,
         user: null,
         profile: null,
         loginMode: 'student',
@@ -279,6 +280,57 @@
     };
 
     let timerInterval = null;
+
+    function updateTimerDisplays() {
+        const formatted = formatSeconds(state.elapsedSeconds);
+        const tEl = document.getElementById('header-timer');
+        if (tEl) {
+            tEl.textContent = formatted;
+            if (tEl.parentElement) {
+                tEl.parentElement.className = state.hasStarted
+                    ? 'hidden md:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-emerald-700'
+                    : 'hidden md:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-500';
+            }
+        }
+        document.querySelectorAll('.ontap-timer-display').forEach((el) => {
+            el.textContent = formatted;
+        });
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        updateTimerDisplays();
+    }
+
+    function startTimer() {
+        stopTimer();
+        state.hasStarted = true;
+        updateTimerDisplays();
+        timerInterval = setInterval(() => {
+            state.elapsedSeconds += 1;
+            updateTimerDisplays();
+        }, 1000);
+    }
+
+    window.ontapStartExam = function () {
+        if (state.mode !== 'subject' || !state.subjectConfig) return;
+        const wasResuming = state.elapsedSeconds > 0 || Object.values(state.answers).some((a) => a && a.checked);
+        if (state.activeTab === 'summary') {
+            state.activeTab = getActiveParts()[0]?.id || 1;
+        }
+        state.hasStarted = true;
+        startTimer();
+        renderSubjectPage();
+        showToast(
+            wasResuming
+                ? 'Đã tiếp tục tính giờ! Chúc em làm bài thật tốt nhé!'
+                : 'Đã bắt đầu tính giờ! Chúc em làm bài thật tốt nhé!',
+            'info'
+        );
+    };
 
     // =========================================================================
     // TIỆN ÍCH CƠ BẢN
@@ -692,6 +744,7 @@
             computeSubjectMetrics();
             saveCurrentSubjectLocal();
             renderSubjectPage();
+            updateTimerDisplays();
 
             if (!doc.exists || (guestData && Object.keys(guestData.answers || {}).length > 0)) {
                 syncToFirestoreNow();
@@ -1687,6 +1740,8 @@
         (examConfig.parts || []).forEach((p) => { state.bestPartScores[p.id] = 0; });
         state.bestElapsedSeconds = 0;
         state.elapsedSeconds = 0;
+        state.hasStarted = false;
+        stopTimer();
         state.subjectLeaderboardExamFilter = norm;
     }
 
@@ -2406,12 +2461,89 @@
         tabsEl.innerHTML = partTabHtml + summaryBtn;
     }
 
+    function renderExamStartScreen(container) {
+        const meta = SUBJECT_MAP.get(state.subjectConfig.subjectId);
+        const style = COLOR_STYLES[meta?.color || 'blue'] || COLOR_STYLES.blue;
+        const parts = getActiveParts();
+        const metrics = computeSubjectMetrics();
+        const examTitle = state.activeExamMeta?.title || getExamLabel(state.activeExamId);
+        const isVariable = Boolean(state.activeExamMeta?.variablePoints || state.activeExamConfig?.variablePoints);
+        const isResuming = metrics.totalAttempted > 0 || state.elapsedSeconds > 0;
+        const examSubtitle = state.activeExamMeta?.subtitle || state.activeExamConfig?.subtitle || meta?.desc || '';
+
+        container.innerHTML = `
+            <div class="bg-gradient-to-r ${style.hero} rounded-3xl p-5 sm:p-7 text-white shadow-lg">
+                <div class="text-xs font-extrabold uppercase tracking-widest text-white/80 mb-1">
+                    ${safeHtml(meta?.name || 'Ôn tập HK1')} • ${safeHtml(examTitle)}
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black">${isResuming ? 'Tiếp tục làm bài' : 'Sẵn sàng làm bài'} — ${safeHtml(examTitle)}</h2>
+                ${examSubtitle ? `<p class="text-xs sm:text-sm text-white/90 font-medium mt-1.5">${safeHtml(examSubtitle)}</p>` : ''}
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-5 animate-pop">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cấu trúc</div>
+                        <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">${parts.length} phần</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Số lượng</div>
+                        <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">${metrics.totalCount} ${isVariable ? 'câu' : 'bài'}</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Thang điểm</div>
+                        <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">100 điểm</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Đồng hồ</div>
+                        <div class="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
+                            <span class="ontap-timer-display tabular-nums">${formatSeconds(state.elapsedSeconds)}</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-500">${isResuming ? 'Đang tạm dừng' : 'Chưa tính giờ'}</div>
+                    </div>
+                </div>
+
+                ${isResuming ? `
+                    <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-blue-50 border border-blue-200 text-xs sm:text-sm font-bold text-blue-800">
+                        <span>Đã làm <strong>${metrics.totalAttempted}/${metrics.totalCount}</strong></span>
+                        <span class="text-blue-300">•</span>
+                        <span>Điểm hiện tại: <strong>${metrics.totalScore}/100</strong></span>
+                        <span class="text-blue-300">•</span>
+                        <span>Kỷ lục: <strong>${state.bestScore}/100</strong></span>
+                    </div>
+                ` : ''}
+
+                <p class="text-sm sm:text-base font-bold text-slate-600">
+                    ⏱️ Hệ thống chỉ bắt đầu tính giờ sau khi em bấm nút bên dưới.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                    <button type="button" id="btn-start-exam" onclick="window.ontapStartExam()"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-9 py-3.5 sm:py-4 rounded-2xl ${style.btn} text-white font-black text-base sm:text-lg shadow-lg transition-all active:scale-95">
+                        <span>▶</span>
+                        <span>${isResuming ? 'Tiếp tục làm bài' : 'Bắt đầu làm bài'}</span>
+                    </button>
+                    <button type="button" onclick="window.ontapSwitchTab('summary')"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs sm:text-sm transition-colors">
+                        <span>🏆</span>
+                        <span>Xem tổng kết &amp; bảng xếp hạng</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
     function renderActiveSubjectPart() {
         const container = document.getElementById('part-container');
         if (!container || !state.subjectConfig) return;
 
         if (state.activeTab === 'summary') {
             renderSubjectSummaryAndRanking(container);
+            return;
+        }
+
+        if (!state.hasStarted) {
+            renderExamStartScreen(container);
             return;
         }
 
@@ -2513,6 +2645,12 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        ${!state.hasStarted ? `
+                            <button type="button" onclick="window.ontapStartExam()"
+                                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider shadow transition-all active:scale-95">
+                                ▶ ${(metrics.totalAttempted > 0 || state.elapsedSeconds > 0) ? 'Tiếp tục làm bài' : 'Bắt đầu làm bài'}
+                            </button>
+                        ` : ''}
                         <a href="ontaphocky1.html"
                             class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black uppercase tracking-wider transition-colors">
                             🏠 Về cổng 6 môn
@@ -2825,6 +2963,7 @@
         updateSubjectHeaderAndTabs();
         renderActiveSubjectPart();
         syncStickyTabsOffset();
+        updateTimerDisplays();
     }
 
     // =========================================================================
@@ -3198,12 +3337,15 @@
     window.ontapResetSubject = function () {
         const examTitle = state.activeExamMeta?.title || getExamLabel(state.activeExamId);
         if (!confirm(`Em có chắc muốn xóa các đáp án đang làm ở ${examTitle} để làm lại lượt mới không? (Kỷ lục điểm cao nhất vẫn được giữ lại!)`)) return;
+        stopTimer();
+        state.hasStarted = false;
         state.answers = {};
         state.elapsedSeconds = 0;
+        state.activeTab = getActiveParts()[0]?.id || 1;
         saveCurrentSubjectLocal();
         renderSubjectPage();
         scheduleCloudSync(true);
-        showToast(`Đã làm mới ${examTitle}! Chúc em đạt điểm cao hơn!`, 'info');
+        showToast(`Đã làm mới ${examTitle}! Bấm "Bắt đầu làm bài" khi em sẵn sàng nhé!`, 'info');
     };
 
     window.ontapSwitchTab = function (tabId) {
@@ -3470,16 +3612,7 @@
         }
         window.addEventListener('resize', syncStickyTabsOffset);
 
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-            state.elapsedSeconds += 1;
-            const formatted = formatSeconds(state.elapsedSeconds);
-            const tEl = document.getElementById('header-timer');
-            if (tEl) tEl.textContent = formatted;
-            document.querySelectorAll('.ontap-timer-display').forEach((el) => {
-                el.textContent = formatted;
-            });
-        }, 1000);
+        stopTimer();
 
         if (window.db) subscribeLeaderboardData();
         observeAuth();

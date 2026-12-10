@@ -35,6 +35,8 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
     await expect(examBar.locator('button[data-exam-id="de1"]')).toContainText('Đề 1');
     await expect(examBar.locator('button[data-exam-id="de2"]')).toContainText('Đề 2');
 
+    await page.locator('#btn-start-exam').click();
+
     await page.locator('#input-ex-1').fill('17,7');
     await page.locator('#card-ex-1 button[title="Kiểm tra Bài 1"]').click();
 
@@ -61,6 +63,8 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
 
     await page.goto('/ontap-toan.html?de=de2');
     await expect(page.locator('#header-exam-badge')).toContainText('Đề 2 • 10 câu • 100đ');
+
+    await page.locator('#btn-start-exam').click();
 
     // Solve Exercise 1 (MCQ: B) -> +10 pts
     await page.locator('#card-ex-1 button[data-opt-key="B"]').click();
@@ -108,6 +112,8 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/ontap-khoahoc.html?de=de2');
     await expect(page.locator('#header-exam-badge')).toContainText('Đề 2 • 12 câu • 100đ');
+
+    await page.locator('#btn-start-exam').click();
 
     // Exercise 6: fill_blanks with wordBank
     for (const w of ['thụ tinh', 'phôi', 'hạt', 'quả']) {
@@ -174,7 +180,54 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
       page.on('pageerror', (err) => pageErrors.push(err.message));
       await page.goto(`/${url}`);
       await expect(page.locator('#header-exam-badge')).toContainText('Đề 2 • 12 câu • 100đ');
+      await expect(page.locator('#btn-start-exam')).toBeVisible();
       expect(pageErrors).toEqual([]);
     }
+  });
+
+  test('timer stays at 00:00 until Start button is clicked and resets on exam switch', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/ontap-toan.html');
+
+    await expect(page.locator('#btn-start-exam')).toBeVisible();
+    await expect(page.locator('#card-ex-1')).toHaveCount(0);
+    await expect(page.locator('#header-timer')).toHaveText('00:00');
+
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#header-timer')).toHaveText('00:00');
+
+    // Can still view summary & leaderboard without starting the timer
+    await page.locator('#part-tabs button', { hasText: 'Tổng kết' }).click();
+    await expect(page.locator('#subject-leaderboard-section')).toBeVisible();
+    await expect(page.locator('#header-timer')).toHaveText('00:00');
+
+    // Return to Part 1 and verify no horizontal overflow on mobile start screen
+    await page.locator('#part-tabs button').first().click();
+    await page.setViewportSize({ width: 375, height: 667 });
+    const mobileStartOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(mobileStartOverflow).toBe(false);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.locator('#btn-start-exam').click();
+    await expect(page.locator('#btn-start-exam')).toHaveCount(0);
+    await expect(page.locator('#card-ex-1')).toBeVisible();
+
+    await page.waitForTimeout(2200);
+    const timerAfterStart = await page.locator('#header-timer').textContent();
+    const parts = String(timerAfterStart || '00:00').trim().split(':').map(Number);
+    const elapsedAfterStart = (parts[0] || 0) * 60 + (parts[1] || 0);
+    expect(elapsedAfterStart).toBeGreaterThanOrEqual(1);
+
+    // Switching to De 2 resets and pauses timer until Start is clicked again
+    await page.locator('#exam-switcher-bar button[data-exam-id="de2"]').click();
+    await expect(page.locator('#btn-start-exam')).toBeVisible();
+    await expect(page.locator('#header-timer')).toHaveText('00:00');
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#header-timer')).toHaveText('00:00');
+
+    expect(pageErrors).toEqual([]);
   });
 });
