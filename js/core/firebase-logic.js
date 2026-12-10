@@ -1225,6 +1225,7 @@ function initAuthStateObserver() {
                 const profile = await window.resolveEduUserProfile(user);
                 if (profile && !profile.offlineError) {
                     window.syncAuthProfileToStorage(profile);
+                    window.__eduVerifiedAuth = { role: profile.role, approved: profile.approved };
                     if (window.router && typeof window.router.setVerifiedAuth === 'function') {
                         window.router.setVerifiedAuth(profile.role, profile.approved);
                     }
@@ -1233,16 +1234,19 @@ function initAuthStateObserver() {
                     }
                 } else if (!profile) {
                     window.clearAuthStorage();
+                    window.__eduVerifiedAuth = { role: null, approved: false };
                     if (window.router && typeof window.router.setVerifiedAuth === 'function') {
                         window.router.setVerifiedAuth(null, false);
                     }
                 } else {
+                    window.__eduVerifiedAuth = { role: null, approved: false };
                     if (window.router && typeof window.router.setVerifiedAuth === 'function') {
                         window.router.setVerifiedAuth(null, false);
                     }
                 }
             } else {
                 window.clearAuthStorage();
+                window.__eduVerifiedAuth = { role: null, approved: false };
                 if (window.router && typeof window.router.setVerifiedAuth === 'function') {
                     window.router.setVerifiedAuth(null, false);
                 }

@@ -110,4 +110,51 @@ test.describe('EduRobot LMS Upgrade Verification', () => {
     const mathModalVisible = await page.locator('#math-modal-overlay').isVisible().catch(() => false);
     expect(mathModalVisible).toBe(false);
   });
+
+  test('solution buttons ("Hiện bài giải") are only visible and functional for verified teachers', async ({ page }) => {
+    await page.goto('/#/lesson/math/66');
+    await expect(page.locator('#tab-practice')).toBeVisible({ timeout: 10000 });
+    await page.locator('#tab-practice').click();
+    await expect(page.locator('#lesson-practice-container')).toBeVisible({ timeout: 10000 });
+
+    const solBtns = page.locator('.teacher-only-solution-btn');
+    await expect.poll(async () => solBtns.count()).toBeGreaterThan(0);
+
+    // 1. Logged out / student: button and solution panel are hidden, toggleSolution is blocked
+    await expect(solBtns.first()).toBeHidden();
+    await page.evaluate(() => {
+      if (typeof window.toggleSolution === 'function') {
+        window.toggleSolution('sol-66-bt1');
+      }
+    });
+    await expect(page.locator('#sol-66-bt1')).toBeHidden();
+
+    // 2. localStorage spoofing does NOT reveal solution buttons
+    await page.evaluate(() => {
+      localStorage.setItem('userRole', 'teacher');
+      localStorage.setItem('userApproved', 'true');
+      if (window.router && typeof window.router.updateTeacherModeUI === 'function') {
+        window.router.updateTeacherModeUI();
+      }
+    });
+    await expect(solBtns.first()).toBeHidden();
+
+    // 3. Verified teacher in active teacher mode: button is visible and toggles solution
+    await page.evaluate(() => {
+      window.router.setVerifiedAuth('teacher', true);
+    });
+    await expect(page.locator('body')).toHaveClass(/is-teacher-mode/);
+    await expect(solBtns.first()).toBeVisible();
+    await solBtns.first().click();
+    await expect(page.locator('#sol-66-bt1')).toBeVisible();
+
+    // 4. Switching to "Xem như HS" preview mode hides solution buttons again
+    await page.evaluate(() => {
+      window.router.toggleTeacherPreviewMode();
+    });
+    await expect(page.locator('#tab-practice')).toBeVisible({ timeout: 10000 });
+    await page.locator('#tab-practice').click();
+    await expect(page.locator('#lesson-practice-container')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.teacher-only-solution-btn').first()).toBeHidden();
+  });
 });
