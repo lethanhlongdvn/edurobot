@@ -1,3 +1,7 @@
+import { initLesson70Games } from './games.js';
+
+window.initLesson70Games = initLesson70Games;
+
 const metadata = {
     "lessonInfo": {
         "period": "70",
@@ -150,17 +154,47 @@ export const lesson70 = {
                                 </div>
                             </div>
 
+                            <!-- Trò chơi xếp hình Tangram tương tác 7 mảnh -->
+                            <div id="tangram-game-70" class="bg-blue-50/50 p-4 md:p-6 rounded-3xl border-2 border-blue-200 space-y-4">
+                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                                    <div id="tangram-modes-70" class="flex flex-wrap gap-2"></div>
+                                    <div id="tangram-status-70" class="text-sm md:text-base font-black text-slate-700 bg-white px-4 py-2 rounded-2xl border border-blue-100 shadow-sm">
+                                        Đã ghép: 0 / 7 mảnh
+                                    </div>
+                                </div>
+
+                                <div id="tangram-banner-70" class="hidden px-4 py-2.5 rounded-2xl bg-emerald-600 text-white font-black text-sm md:text-base text-center shadow-md animate-in fade-in duration-300"></div>
+
+                                <div class="bg-white rounded-3xl border border-slate-200 p-2 md:p-3 shadow-inner overflow-hidden">
+                                    <svg id="tangram-stage-70" viewBox="0 0 840 500" class="w-full h-auto max-h-[460px] select-none block" style="touch-action: none;"></svg>
+                                </div>
+
+                                <div class="flex flex-col md:flex-row items-center justify-between gap-3 bg-white/90 p-3 rounded-2xl border border-blue-100">
+                                    <span id="tangram-selected-70" class="text-xs md:text-sm font-bold text-slate-600">
+                                        Chạm vào một mảnh ghép để xoay hoặc lật
+                                    </span>
+                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                        <button type="button" onclick="window.tangram70 && window.tangram70.rotate(-45)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border-2 border-blue-200 font-black text-xs md:text-sm transition-all active:scale-95">↺ Xoay trái 45°</button>
+                                        <button type="button" onclick="window.tangram70 && window.tangram70.rotate(45)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border-2 border-blue-200 font-black text-xs md:text-sm transition-all active:scale-95">↻ Xoay phải 45°</button>
+                                        <button type="button" id="btn-tangram-flip-70" onclick="window.tangram70 && window.tangram70.flipSelected()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 font-black text-xs md:text-sm transition-all active:scale-95">⇄ Lật mảnh</button>
+                                        <button type="button" onclick="window.tangram70 && window.tangram70.showHint()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 font-black text-xs md:text-sm transition-all active:scale-95">💡 Gợi ý</button>
+                                        <button type="button" onclick="window.tangram70 && window.tangram70.reset()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-200 font-black text-xs md:text-sm transition-all active:scale-95">🔄 Xếp lại</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Câu hỏi quan sát bộ xếp hình SGK -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
                                     <p class="text-sm md:text-base font-bold text-slate-600 leading-relaxed">
                                         Quan sát bộ trò chơi xếp hình mẫu bên phải và trả lời:
                                     </p>
-                                    
+
                                     <div class="space-y-4 font-bold text-slate-700">
                                         <div class="space-y-2">
                                             <p>1. Bộ trò chơi xếp hình gồm bao nhiêu miếng ghép?</p>
                                             <div class="flex items-center gap-2">
-                                                <input type="text" id="inp-70-bt2-1" class="w-24 text-center p-2 text-lg font-black border-2 border-slate-350 rounded-xl focus:border-blue-500 focus:outline-none" style="padding: 0px !important; font-size: 1.25rem !important; line-height: 38px !important;" placeholder="">
+                                                <input type="text" id="inp-70-bt2-1" class="w-24 text-center p-2 text-lg font-black border-2 border-slate-300 rounded-xl focus:border-blue-500 focus:outline-none" style="padding: 0px !important; font-size: 1.25rem !important; line-height: 38px !important;" placeholder="">
                                                 <span class="text-slate-500 text-sm">miếng ghép</span>
                                             </div>
                                         </div>
@@ -168,16 +202,16 @@ export const lesson70 = {
                                         <div class="space-y-2">
                                             <p>2. Trong đó, có bao nhiêu miếng ghép hình tam giác?</p>
                                             <div class="flex items-center gap-2">
-                                                <input type="text" id="inp-70-bt2-2" class="w-24 text-center p-2 text-lg font-black border-2 border-slate-350 rounded-xl focus:border-blue-500 focus:outline-none" style="padding: 0px !important; font-size: 1.25rem !important; line-height: 38px !important;" placeholder="">
+                                                <input type="text" id="inp-70-bt2-2" class="w-24 text-center p-2 text-lg font-black border-2 border-slate-300 rounded-xl focus:border-blue-500 focus:outline-none" style="padding: 0px !important; font-size: 1.25rem !important; line-height: 38px !important;" placeholder="">
                                                 <span class="text-slate-500 text-sm">hình tam giác</span>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="flex flex-col items-center gap-3">
-                                    <img src="./assets/images/toan/toan_tap_1/70/2.png" alt="Tangram 7 miếng" class="max-h-40 object-contain rounded-2xl shadow-sm border border-slate-100 p-1">
-                                    <img src="./assets/images/toan/toan_tap_1/70/2de.png" alt="Các hình xếp mẫu" class="max-h-36 object-contain rounded-2xl">
+                                <div class="flex flex-col sm:flex-row md:flex-col items-center justify-center gap-3 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+                                    <img src="./assets/images/toan/toan_tap_1/70/2de.png" alt="Tangram 7 miếng" class="max-h-36 object-contain rounded-2xl border border-slate-100 p-1">
+                                    <img src="./assets/images/toan/toan_tap_1/70/2.png" alt="Các hình xếp mẫu" class="max-h-32 object-contain rounded-2xl">
                                 </div>
                             </div>
 
@@ -197,6 +231,12 @@ export const lesson70 = {
 
                     <!-- Bài 3: Hướng dẫn gấp thuyền buồm -->
                     <div class="ltTrang" style="width: 100%; min-width: 100%; max-width: 100%; flex-shrink: 0; box-sizing: border-box; overflow: hidden; padding: 0 1rem;">
+                        <style>
+                            @keyframes boatFloat70 {
+                                0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
+                                50% { transform: translateY(-6px) rotate(1.2deg); }
+                            }
+                        </style>
                         <div class="space-y-6">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                                 <div class="flex items-center gap-3">
@@ -205,17 +245,46 @@ export const lesson70 = {
                                 </div>
                             </div>
 
-                            <div class="space-y-6 max-w-3xl mx-auto">
-                                <div class="flex justify-center bg-white p-4 rounded-3xl border border-slate-150 shadow-sm">
-                                    <img src="./assets/images/toan/toan_tap_1/70/3.png" alt="Các bước gấp thuyền buồm" class="max-h-[480px] md:max-h-[540px] object-contain rounded-2xl">
+                            <!-- Trò chơi gấp thuyền buồm 8 bước tương tác -->
+                            <div id="origami-game-70" class="bg-sky-50/60 p-4 md:p-6 rounded-3xl border-2 border-sky-200 space-y-4">
+                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                    <div id="origami-steps-70" class="flex flex-wrap gap-1.5"></div>
+                                    <div id="origami-themes-70" class="flex flex-wrap items-center gap-1.5"></div>
                                 </div>
 
+                                <div class="bg-white rounded-3xl border border-sky-100 p-4 shadow-sm space-y-4">
+                                    <div class="space-y-1 text-center">
+                                        <h4 id="origami-step-title-70" class="text-base md:text-xl font-black text-blue-800"></h4>
+                                        <p id="origami-step-tip-70" class="text-xs md:text-sm font-bold text-slate-500"></p>
+                                    </div>
+
+                                    <div class="max-w-xl mx-auto">
+                                        <svg id="origami-stage-70" viewBox="0 0 520 290" class="w-full h-auto max-h-[320px] rounded-2xl border border-slate-200 select-none block cursor-pointer" style="touch-action: none;"></svg>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                                        <button type="button" onclick="window.origami70 && window.origami70.prevStep()" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs md:text-sm active:scale-95 transition-all">◀ Bước trước</button>
+                                        <button type="button" id="btn-origami-fold-70" onclick="window.origami70 && window.origami70.foldCurrent()" class="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm md:text-base shadow-md active:scale-95 transition-all">✨ Gấp bước này</button>
+                                        <button type="button" onclick="window.origami70 && window.origami70.nextStep()" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs md:text-sm active:scale-95 transition-all">Bước tiếp ▶</button>
+                                        <button type="button" id="btn-origami-auto-70" onclick="window.origami70 && window.origami70.toggleAutoPlay()" class="px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300 font-black text-xs md:text-sm active:scale-95 transition-all">▶ Tự động gấp</button>
+                                        <button type="button" onclick="window.origami70 && window.origami70.restart()" class="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-600 border-2 border-slate-200 font-black text-xs md:text-sm active:scale-95 transition-all">🔄 Gấp lại từ đầu</button>
+                                        <button type="button" id="btn-origami-sgk-70" onclick="window.origami70 && window.origami70.toggleSgkDiagram()" class="px-3.5 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 font-black text-xs md:text-sm active:scale-95 transition-all">📖 Xem sơ đồ SGK</button>
+                                    </div>
+                                </div>
+
+                                <div id="origami-sgk-wrap-70" class="hidden flex justify-center bg-white p-4 rounded-3xl border border-sky-200 shadow-sm animate-in fade-in duration-300">
+                                    <img src="./assets/images/toan/toan_tap_1/70/3.png" alt="Các bước gấp thuyền buồm SGK" class="max-h-[460px] object-contain rounded-2xl">
+                                </div>
+                            </div>
+
+                            <!-- Câu hỏi củng cố kiến thức Bước 1 -->
+                            <div class="max-w-3xl mx-auto">
                                 <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6">
-                                    <div class="space-y-3 font-semibold text-slate-750 text-sm md:text-base leading-relaxed">
+                                    <div class="space-y-3 font-semibold text-slate-700 text-sm md:text-base leading-relaxed">
                                         <p><strong>Câu hỏi:</strong></p>
                                         <p>Ở Bước 1, chúng ta cần chuẩn bị một tờ giấy hình gì để bắt đầu gấp thuyền buồm?</p>
                                     </div>
-                                    
+
                                     <div class="flex flex-col gap-3 max-w-xs mx-auto">
                                         <label onclick="window.selectB3Option70('Hình vuông')" id="lbl-b3-1" class="flex items-center gap-3 p-3 bg-slate-50 border-2 border-slate-200 rounded-2xl cursor-pointer hover:bg-slate-100 transition-all font-black text-slate-700 text-sm">
                                             <span class="w-5 h-5 rounded-full border-2 border-slate-400 flex items-center justify-center text-xs" id="dot-b3-1"></span>
@@ -251,6 +320,7 @@ export const lesson70 = {
 
                 </div>
             </div>
+            <script>if (window.initLesson70Games) window.initLesson70Games();</script>
         </div>
     `
 };
