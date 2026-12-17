@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
-  test('home page renders 6 subjects with De 1 & De 2 ready (/1200) on desktop & mobile without errors or overflow', async ({ page }) => {
+test.describe('OntapHK1 Multi-Exam Portal (De 1, De 2 & De 3)', () => {
+  test('home page renders 6 subjects with De 1, De 2 & De 3 ready (/1800) on desktop & mobile without errors or overflow', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
@@ -9,11 +9,13 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
     await page.goto('/ontaphocky1.html');
 
     await expect(page.locator('#ontap-home-root article')).toHaveCount(6);
-    await expect(page.locator('#ontap-home-root')).toContainText('/1200');
-    await expect(page.locator('#ontap-home-root')).toContainText('/12 đề');
+    await expect(page.locator('#ontap-home-root')).toContainText('/1800');
+    await expect(page.locator('#ontap-home-root')).toContainText('/18 đề');
     await expect(page.locator('#ontap-home-root a[href="ontap-toan.html?de=de2"]')).toHaveCount(1);
-    await expect(page.locator('#home-leaderboard-section')).toContainText('Tất cả đề (2 đề)');
+    await expect(page.locator('#ontap-home-root a[href="ontap-toan.html?de=de3"]')).toHaveCount(1);
+    await expect(page.locator('#home-leaderboard-section')).toContainText('Tất cả đề (3 đề)');
     await expect(page.locator('#home-leaderboard-section')).toContainText('Đề 2');
+    await expect(page.locator('#home-leaderboard-section')).toContainText('Đề 3');
 
     const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     expect(desktopOverflow).toBe(false);
@@ -34,6 +36,7 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
     const examBar = page.locator('#exam-switcher-bar');
     await expect(examBar.locator('button[data-exam-id="de1"]')).toContainText('Đề 1');
     await expect(examBar.locator('button[data-exam-id="de2"]')).toContainText('Đề 2');
+    await expect(examBar.locator('button[data-exam-id="de3"]')).toContainText('Đề 3');
 
     await page.locator('#btn-start-exam').click();
 
@@ -183,6 +186,77 @@ test.describe('OntapHK1 Multi-Exam Portal (De 1 & De 2)', () => {
       await expect(page.locator('#btn-start-exam')).toBeVisible();
       expect(pageErrors).toEqual([]);
     }
+  });
+
+  test('Toan De 3 supports tableHtml, list fill_blanks & separate storage', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/ontap-toan.html?de=de3');
+    await expect(page.locator('#header-exam-badge')).toContainText('Đề 3 • 10 câu • 100đ');
+
+    await page.locator('#btn-start-exam').click();
+
+    await page.locator('#card-ex-1 button[data-opt-key="B"]').click();
+    await page.locator('#card-ex-1 button[title="Kiểm tra Bài 1"]').click();
+    await expect(page.locator('#header-score')).toHaveText('10/100');
+
+    await expect(page.locator('#card-ex-6 table')).toBeVisible();
+    await page.locator('#input-ex-6-blank-0').fill('Tháng 8');
+    await page.locator('#input-ex-6-blank-1').fill('848,5');
+    await page.locator('#card-ex-6 button[title="Kiểm tra Bài 6"]').click();
+    await expect(page.locator('#status-ex-6')).toContainText('+10 điểm');
+
+    await page.locator('#part-tabs button', { hasText: 'Phần II' }).click();
+    await page.locator('#input-ex-7-blank-0').fill('78,34');
+    await page.locator('#input-ex-7-blank-1').fill('62,75');
+    await page.locator('#input-ex-7-blank-2').fill('63,7');
+    await page.locator('#input-ex-7-blank-3').fill('14,5');
+    await page.locator('#card-ex-7 button[title="Kiểm tra Bài 7"]').click();
+    await expect(page.locator('#status-ex-7')).toContainText('+20 điểm');
+    await expect(page.locator('#header-score')).toHaveText('40/100');
+
+    const keys = await page.evaluate(() => ({
+      de1: localStorage.getItem('edurobot_ontaphk1_v1_toan_guest'),
+      de2: localStorage.getItem('edurobot_ontaphk1_v1_toan_de2_guest'),
+      de3: JSON.parse(localStorage.getItem('edurobot_ontaphk1_v1_toan_de3_guest') || '{}')
+    }));
+    expect(keys.de1).toBeNull();
+    expect(keys.de2).toBeNull();
+    expect(keys.de3.bestScore).toBe(40);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('remaining 5 subjects load De 3 cleanly and Khoa hoc De 3 works on mobile without overflow', async ({ page }) => {
+    const subjects = [
+      'ontap-tiengviet.html?de=de3',
+      'ontap-khoahoc.html?de=de3',
+      'ontap-lichsu-diali.html?de=de3',
+      'ontap-congnghe.html?de=de3',
+      'ontap-tienganh.html?de=de3'
+    ];
+
+    for (const url of subjects) {
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+      await page.goto(`/${url}`);
+      await expect(page.locator('#header-exam-badge')).toContainText('Đề 3 • 12 câu • 100đ');
+      await expect(page.locator('#btn-start-exam')).toBeVisible();
+      expect(pageErrors).toEqual([]);
+    }
+
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/ontap-khoahoc.html?de=de3');
+    await page.locator('#btn-start-exam').click();
+    for (const w of ['Trứng', 'Nòng nọc', 'Nòng nọc mọc chân', 'Ếch trưởng thành']) {
+      await page.locator('#card-ex-9').getByRole('button', { name: w, exact: true }).click();
+    }
+    await page.locator('#card-ex-9 button[title="Kiểm tra Bài 9"]').click();
+    await expect(page.locator('#status-ex-9')).toContainText('+10 điểm');
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow).toBe(false);
   });
 
   test('timer stays at 00:00 until Start button is clicked and resets on exam switch', async ({ page }) => {

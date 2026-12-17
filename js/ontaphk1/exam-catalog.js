@@ -58,6 +58,19 @@
                     variablePoints: true,
                     totalCount: 10,
                     partsCount: 2
+                },
+                {
+                    examId: 'de3',
+                    number: 3,
+                    title: 'Đề 3',
+                    shortTitle: 'Đề 3',
+                    subtitle: 'Đề kiểm tra tổng hợp số 3 theo ma trận 3 mức: Hỗn số, Đơn vị diện tích, Hình tròn, Bảng thống kê & Đặt tính',
+                    status: 'ready',
+                    source: 'script',
+                    scriptSrc: './js/ontaphk1/data/toan-de3.js',
+                    variablePoints: true,
+                    totalCount: 10,
+                    partsCount: 2
                 }
             ]
         },
@@ -94,6 +107,19 @@
                     status: 'ready',
                     source: 'script',
                     scriptSrc: './js/ontaphk1/data/tiengviet-de2.js',
+                    variablePoints: true,
+                    totalCount: 12,
+                    partsCount: 3
+                },
+                {
+                    examId: 'de3',
+                    number: 3,
+                    title: 'Đề 3',
+                    shortTitle: 'Đề 3',
+                    subtitle: 'Đọc hiểu văn bản, Luyện từ và câu (Kết từ, Đa nghĩa, Đồng nghĩa, Đại từ) & Văn tả phong cảnh',
+                    status: 'ready',
+                    source: 'script',
+                    scriptSrc: './js/ontaphk1/data/tiengviet-de3.js',
                     variablePoints: true,
                     totalCount: 12,
                     partsCount: 3
@@ -136,6 +162,19 @@
                     variablePoints: true,
                     totalCount: 12,
                     partsCount: 2
+                },
+                {
+                    examId: 'de3',
+                    number: 3,
+                    title: 'Đề 3',
+                    shortTitle: 'Đề 3',
+                    subtitle: 'Ma trận 3 chủ đề (Chất, Năng lượng, Thực vật & Động vật): Xói mòn, Tách chất, Thụ phấn, Vòng đời ếch & An toàn chất đốt',
+                    status: 'ready',
+                    source: 'script',
+                    scriptSrc: './js/ontaphk1/data/khoahoc-de3.js',
+                    variablePoints: true,
+                    totalCount: 12,
+                    partsCount: 2
                 }
             ]
         },
@@ -172,6 +211,19 @@
                     status: 'ready',
                     source: 'script',
                     scriptSrc: './js/ontaphk1/data/lichsudiali-de2.js',
+                    variablePoints: true,
+                    totalCount: 12,
+                    partsCount: 2
+                },
+                {
+                    examId: 'de3',
+                    number: 3,
+                    title: 'Đề 3',
+                    shortTitle: 'Đề 3',
+                    subtitle: 'Thiên nhiên & Dân cư Việt Nam, Văn Lang – Âu Lạc, Bạch Đằng 938, Lý – Trần & Trục thời gian lịch sử',
+                    status: 'ready',
+                    source: 'script',
+                    scriptSrc: './js/ontaphk1/data/lichsudiali-de3.js',
                     variablePoints: true,
                     totalCount: 12,
                     partsCount: 2
@@ -214,6 +266,19 @@
                     variablePoints: true,
                     totalCount: 12,
                     partsCount: 2
+                },
+                {
+                    examId: 'de3',
+                    number: 3,
+                    title: 'Đề 3',
+                    shortTitle: 'Đề 3',
+                    subtitle: 'Công nghệ trong đời sống, Đầu số khẩn cấp 111–115, An toàn điện thoại, Tủ lạnh & Đánh giá sản phẩm',
+                    status: 'ready',
+                    source: 'script',
+                    scriptSrc: './js/ontaphk1/data/congnghe-de3.js',
+                    variablePoints: true,
+                    totalCount: 12,
+                    partsCount: 2
                 }
             ]
         },
@@ -250,6 +315,19 @@
                     status: 'ready',
                     source: 'script',
                     scriptSrc: './js/ontaphk1/data/tienganh-de2.js',
+                    variablePoints: true,
+                    totalCount: 12,
+                    partsCount: 2
+                },
+                {
+                    examId: 'de3',
+                    number: 3,
+                    title: 'Đề 3',
+                    shortTitle: 'Đề 3',
+                    subtitle: 'Global Success Units 1–10 (Test 3): Hobbies, School Activities, Reading Đ/S, Schedule & Writing',
+                    status: 'ready',
+                    source: 'script',
+                    scriptSrc: './js/ontaphk1/data/tienganh-de3.js',
                     variablePoints: true,
                     totalCount: 12,
                     partsCount: 2
@@ -336,7 +414,7 @@
         const promise = new Promise((resolve, reject) => {
             const script = document.createElement('script');
             const sep = scriptSrc.includes('?') ? '&' : '?';
-            script.src = `${scriptSrc}${sep}v=2.1`;
+            script.src = `${scriptSrc}${sep}v=2.2`;
             script.async = true;
 
             script.onload = () => {

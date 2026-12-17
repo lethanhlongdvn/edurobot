@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edurobot-v40';
+const CACHE_NAME = 'edurobot-v41';
 const ASSET_EXTENSIONS = ['.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.mp3', '.wav', '.json'];
 
 self.addEventListener('install', (event) => {
